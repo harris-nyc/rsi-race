@@ -1,0 +1,14 @@
+Failure: the 1-NN rule has no uncertainty or trend. Every pending point whose nearest neighbour is the incumbent gets the same prediction, so the pick is a random draw from that cell. In the D03 trace it never improves on 0.660 across all 25 trials: it alternates between two known score levels and keeps sampling the region where feature 4 is above about 0.9, which had already returned the low value many times. In D05 it finds the optimum at trial 6 by chance, then spends trials 7–25 on a flat region; averaged over starts D05 is only 0.438 at trial 10. D02 and D11 plateau the same way.
+
+Change: replace the rule with Gaussian-process expected improvement.
+- **Kernel:** Matern-5/2 with a lengthscale per dimension.
+- **Fit:** MAP, by an isotropic grid plus fixed-count coordinate sweeps, with a lengthscale prior scaled by sqrt(d). No open-ended optimizer.
+- **Outputs:** low outliers clipped, then standardized.
+- **Acquisition:** EI over the best posterior mean; when all scores are equal it picks the highest-variance point.
+- **Safety:** any exception falls back to the old 1-NN rule.
+
+researcher.md now asks for step-by-step trace reading, a check for silent fallback, and desk-checking code that cannot be run.
+
+Unresolved: no tools were permitted, so this code has never been executed. Correctness and timing (estimated under 0.1 s per decision) are desk-checked only. Constants come from general arguments, not tuning. If dev scores match the old policy on most tasks, suspect the fallb
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.930, with 0 failures and max CPU per decision under 0.3 s. The largest gains are on D03 (above 0.75, incumbent passing 0.660 before trial 15) and D05 (above 0.80). D02 and D11 end above their current 0.894 and 0.869 at trial 25. No task drops by more than 0.02. The idea is wrong if the dev mean is below 0.92 or D03 stays at or below 0.70. If CPU per decision stays near 0.001 s, the GP path is failing and falling back.

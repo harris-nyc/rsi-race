@@ -1,0 +1,9 @@
+D02 has a 0.157 final gap and 0.026 discovery delay. Its illustrated start never improved after trial 8. Twelve of the remaining 17 choices share the same six displayed coordinates to rounding, including the final seven. The two hidden coordinates prevent establishing their full distances.
+
+The policy gives independent residual variation permanent acquisition credit even when spatial uncertainty is nearly exhausted. This can sustain repeated attempts in a promising region whose actual local variation is smaller than the globally fitted residual.
+
+I retained the fitted distributions and discounted only the residual contribution to acquisition. Under each geometry, spatial variance v implies an equivalent local observation count of 0.53/v in the extra-variance regime. Full credit through two equivalent observations allows initial confirmation. With eight coincident observations alone, acquisition variance before response scaling falls from 0.56625 to 0.19125. Flat responses and hypotheses without extra variance are unchanged.
+
+The unresolved issue is whether these hypotheses actually drove the repeated choices. The discount can also hurt when nearby configurations offer genuinely independent chances of an exceptional result. Kernel counts, blocking and sampling are unchanged, with only additional vector arithmetic. No execution or timing measurements were permitted.
+
+PREDICTION: On the original D02 first-start prefix before trial 20, I predict at least a 25% reduction in the winning row's acquisition and a different winner. On rerun, I predict fewer than 12 visits to the repeated displayed tuple during trials 9–25 and a D02 mean trial-25 incumbent above 0.843. Overall guardrails are zero failures and dev mean at least 0.9271. Negligible acquisition reduction would undermine the diagnosis.

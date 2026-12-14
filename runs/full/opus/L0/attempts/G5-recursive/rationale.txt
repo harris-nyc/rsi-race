@@ -1,0 +1,16 @@
+Failure: on D03 the plateau score is re-sampled in 13+ of 25 trials. After the best pick (x4=0.17, x3≈0.88, x5≈1), later picks copy x3 and x5 but return x4 to 0.52–0.78. Plateau results already cover that x4 band across many x1/x3/x5 values. The product SE kernel only transfers information between points close in all relevant columns, so it cannot rule the band out at new combinations. The linear trend cannot represent a step or plateau either.
+
+I also found that G3's docstring claims softmax(1/l²), but the code computes normalised 1/l² (ratio 7.7, not ~800, for l=0.36 vs 1). G4's "too sharp" premise was likely mistaken, so I left the trend unchanged and fixed the docstring.
+
+Change: a first-order additive kernel, a·(1/d)·Σ_j SE_1D(x_j; λ_j), with its own lengthscales. The amplitude a is fitted by MAP (median 1), and one optimiser start sits near the G3 solution. The part is switched off when scores are tied. It is stationary, with prior variance a everywhere, so it adds no corner or binary-level bias. The mechanism: main effects, which tend to dominate hyperparameter responses, are learned from every observation. Bad bands are ruled out globally and incidental columns of the incumbent are not credited.
+
+Guard: if m·d > 1.5e6, EI is scored on a seeded subset.
+
+Unresolved: nothing was executed. The gradients and edge cases are hand-checked only. Effect on D02 and on held-out tasks is uncertain.
+
+PREDICTION: Dev, three predictions:
+- D03 mean rises from 0.890 to ≥0.91, and its first-start trace returns the plateau score 0.7574 in ≤10 of 25 trials.
+- Dev mean ≥0.955, with no task more than 0.01 below G3 and 0 policy failures.
+- Max CPU per decision < 0.15 s.
+
+If D03 improves but the dev mean falls, the additive prior is too strong for interaction-driven tasks.

@@ -1,0 +1,49 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "fde5bf0be96e",
+ "parent_policy": "eba8c36db4d0",
+ "active_strategy": "de78bcac6a06",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 117.39570770785213,
+  "usage": {
+   "input_tokens": 22361,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6467,
+   "reasoning_output_tokens": 2601
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797181760.33294,
+  "request_chars": 25262,
+  "reply_chars": 15923,
+  "refusal": false
+ },
+ "proposed_policy": "d6184a5e218f",
+ "proposed_strategy": "8ae746760fc6",
+ "rationale": "The current fit assigns independent residual variance to recorded scores, but acquisition drops that variance when predicting whether a new recorded score will beat the incumbent. This disproportionately reduces expected improvement near well-observed, promising configurations.\n\nD02 and D11 contribute about 66% of development shortfall. On the displayed D11 start, seven of trials 12\u201324 had fourth coordinate at least 0.45, all scoring 0.7136, below the trial-10 incumbent of 0.7238. On D02, the displayed coordinates of trials 5 and 8 coincide despite a 0.034 score difference. Hidden coordinates limit conclusions about residual variation.\n\nI propagate the fitted residual into the predictive Student-t scale. Everything else remains unchanged. With four degrees of freedom, unit common scale and residual variance 0.09, a candidate with zero mean gap and latent variance 0.09 gains expected improvement from 0.150 to 0.212. A competitor with mean gap -1 and variance 1 moves from 0.171 to approximately 0.187. Their ordering reverses.\n\nThe unresolved risk is that residual variance reflects model error or varies locally. The change could then overexploit a misleading incumbent. No execution was permitted, so performance and runtime remain unverified.",
+ "prediction": "Untested. On identical nonflat development histories from trials 6\u201325, I predict at least 5% of choices change, with lower latent variance for at least 75% of changed choices. Across the 36 full development episodes, I predict mean score above 0.9650. A shift toward lower variance without a score gain would weaken the exploitation hypothesis.",
+ "format_flags": [],
+ "dev_score": 0.9629938638850989,
+ "sel_score": 0.9397269024213097,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03659003111111111,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eba8c36db4d0",
+   "strategy": "de78bcac6a06"
+  }
+ }
+}

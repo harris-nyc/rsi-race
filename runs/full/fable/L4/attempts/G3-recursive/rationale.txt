@@ -1,0 +1,14 @@
+Failure: the surrogate measures distance in min-max units, but both lowest traces have columns whose pool is piled into a sliver of the range. In the 2-feature trace, rows that print identically score anywhere from the failure level to the best, and 9 of 25 trials went to isolated rows in the sparse tail of feature 2, all returning the failure level. Those rows look most uncertain only because the scaling leaves them alone. In the 9-feature trace two columns print 0.00 for nearly every row, and trials 13-25 stayed on a plateau below the incumbent.
+
+G2 committed to one geometry fix for this; it gained little on dev and was rejected.
+
+Change: stop committing to one geometry. The same GP is fitted twice: on the raw columns, and on columns replaced by their empirical CDF over the whole pool. Log EI is averaged with weights exp(-negative log posterior) of each fit. No new tuned constant. Where columns are evenly spread the two geometries nearly coincide and behaviour stays close to G1. The rest of the policy is unchanged.
+
+Unresolved:
+- No tools were allowed, so the code is hand-traced, not run.
+- G2's code and per-task results were not supplied, so I cannot tell how much this overlaps with it.
+- The weights use MAP values, not a full marginal likelihood, and are noisy at 5-8 points.
+- The plateau task may not move: its best row may lie in columns the trace does not show.
+- researcher.md now tells the successor to abandon geometry if this is rejected and to work on early-trial reg
+
+PREDICTION: Dev: D08 mean rises from 0.854 to at least 0.90, with its incumbent after trial 10 at least 0.80 (was 0.676). Dev mean at least 0.945, no task falls by more than 0.02, 0 failures, max CPU per decision under 0.2 s. D11 is not predicted to move. Refuted if D08 at trial 10 stays below 0.75, or three or more tasks fall by more than 0.01: then input geometry is not the bottleneck and the next revision should change the acquisition.

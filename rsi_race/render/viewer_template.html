@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The RSI Race — viewer</title>
+<style>
+.viz-root{color-scheme:light;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--ref:#8a8a8a;--card:#f6f6f6}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--ref:#777;--card:#232323}}
+body{margin:0;font:15px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.viz-root{background:var(--surface-1);color:var(--text-primary);min-height:100vh;padding:20px;box-sizing:border-box;max-width:980px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:26px 0 4px} .sub{color:var(--text-secondary);font-size:13px;margin-bottom:12px}
+.sim{background:#ec4647;color:#fff;font-weight:700;padding:8px 12px;border-radius:6px;margin-bottom:12px}
+.row{display:flex;gap:16px;flex-wrap:wrap} .panel{flex:1 1 280px;min-width:260px} .ptitle{font-size:13px;font-weight:700;margin:4px 0}
+svg text{fill:var(--text-secondary);font-size:11px} .grid line{stroke:var(--grid)}
+.card{background:var(--card);border-radius:8px;padding:12px 14px;margin-top:18px;white-space:pre-wrap;font-size:13px}
+.card pre{white-space:pre-wrap;font-size:11.5px;overflow:auto;max-height:280px}
+.tip{position:fixed;pointer-events:none;background:var(--card);color:var(--text-primary);border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px #0003;display:none}
+table{border-collapse:collapse;font-size:12.5px;margin-top:10px} td,th{padding:4px 8px;border-bottom:1px solid var(--grid);text-align:right} td:first-child,th:first-child{text-align:left}
+.rank{font-size:14px;margin:4px 0}
+</style></head><body><div class="viz-root">
+<div id="simbanner"></div>
+<h1>The RSI Race: which AI improves its own research agent the most?</h1>
+<div class="sub" id="sub"></div>
+<div id="hero"></div><div id="ranking"></div>
+<h2>Each lineage</h2><div class="sub">Tap any point: what changed, why, and the code diff. Filled = rewrite promoted, hollow = rejected (score carried forward).</div>
+<div class="row" id="panels"></div>
+<div class="card" id="detail">Tap a point to see what changed.</div>
+<h2>How fast each final agent finds a good configuration</h2><div id="curves"></div>
+<h2>Did the promotion test predict held-out quality?</h2>
+<div class="sub">Every valid rewrite. x = score on selection tasks (used to decide), y = held-out score (computed after freezing, never used to decide).</div><div id="scatter"></div>
+<h2>What each model built</h2><div class="sub">Techniques detected in each model's accepted agents (count = distinct agents).</div><div id="tags"></div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const D=__DATA__;const $=s=>document.querySelector(s);
+if(D.split==="selection")$("#simbanner").innerHTML='<div class="sim">PILOT — selection split (biased). Sealed test not opened. Not results.</div>';
+if(D.simulated)$("#simbanner").innerHTML='<div class="sim">SIMULATED — scripted fixture contestants. Not model results.</div>';
+$("#sub").textContent=`Each model redesigned the same ML research agent ${D.G}× in a row, following instructions it wrote for itself (weights never change). ${D.n_tasks} held-out ML tasks · every trial replays a recorded result (nothing is trained) · ${D.budget.n_init} shared starts + ${D.budget.n_trials} picks · higher = better.`;
+function chart(models,W,H,big){const M={l:46,r:big?170:12,t:10,b:26};const G=D.G;
+ const x=g=>M.l+g*(W-M.l-M.r)/G,y=v=>M.t+(D.yhi-v)/(D.yhi-D.ylo)*(H-M.t-M.b);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%"><g class="grid">`;
+ for(let i=0;i<=4;i++){const v=D.ylo+i*(D.yhi-D.ylo)/4;s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.l-6}" y="${y(v)+4}" text-anchor="end">${v.toFixed(3)}</text>`}
+ s+="</g>";for(let g=0;g<=G;g++)s+=`<text x="${x(g)}" y="${H-6}" text-anchor="middle">G${g}</text>`;
+ const labels=[];
+ for(const [n,v] of Object.entries(D.baselines)){if(v<D.ylo||v>D.yhi)continue;s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ref)" stroke-dasharray="4 4"/>`;labels.push([y(v),n,"var(--text-secondary)"])}
+ for(const m of models){const c=D.colors[m];const pts=D.points.filter(p=>p.model===m);const lins=[...new Set(pts.map(p=>p.lineage))];
+  for(const l of lins){const ps=pts.filter(p=>p.lineage===l).sort((a,b)=>a.gen-b.gen);
+   s+=`<polyline fill="none" stroke="${c}" stroke-width="${big?1:2}" opacity="${big?0.3:0.7}" points="${ps.map(p=>x(p.gen)+","+y(p.score)).join(" ")}"/>`;
+   for(const p of ps){const i=D.points.indexOf(p);const f=p.status==="promoted"||p.status==="start";
+    s+=`<circle cx="${x(p.gen)}" cy="${y(p.score)}" r="12" fill="transparent" data-i="${i}" style="cursor:pointer"/><circle cx="${x(p.gen)}" cy="${y(p.score)}" r="${big?3:4.5}" fill="${f?c:"var(--surface-1)"}" stroke="${c}" stroke-width="1.5" opacity="${big?0.6:1}" pointer-events="none"/>`}}
+  if(big){const bg=D.byGen[m];s+=`<polyline fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" points="${bg.map((v,g)=>x(g)+","+y(v)).join(" ")}"/>`;labels.push([y(bg[G]),D.labels[m],c,true])}}
+ if(big){labels.sort((a,b)=>a[0]-b[0]);let last=-1e9;for(const [yy,n,c,mod] of labels){const ly=Math.max(yy,last+13);last=ly;s+=`<text x="${W-M.r+8}" y="${ly+4}" style="fill:${c};font-weight:${mod?700:400};font-size:${mod?12:10.5}px">${mod?"● ":""}${n}</text>`}}
+ return s+"</svg>"}
+$("#hero").innerHTML=chart(D.models,720,380,true);
+$("#ranking").innerHTML=D.ranking.map((m,i)=>{const [e,lo,hi]=D.vsgp[m];return `<div class="rank"><b style="color:${D.colors[m]}">${i+1}. ${D.labels[m]}</b> — final ${D.byGen[m][D.G].toFixed(3)} · ${e>=0?"+":""}${e.toFixed(1)} pts vs GP-EI (95% CI ${lo.toFixed(1)} to ${hi.toFixed(1)})</div>`}).join("");
+$("#panels").innerHTML=D.models.map(m=>`<div class="panel"><div class="ptitle" style="color:${D.colors[m]}">${D.labels[m]}</div>${chart([m],420,230,false)}</div>`).join("");
+const esc=s=>(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function show(p){$("#detail").innerHTML=`<b>${D.labels[p.model]} · ${p.lineage} · G${p.gen}</b> — held-out ${p.score.toFixed(4)} · ${p.status}\n${esc(p.reason)}\n\n<b>Rationale</b>: ${esc(p.rationale)||"—"}\n<b>Prediction</b>: ${esc(p.prediction)||"—"}\n<pre>${esc(p.diff)||"(no code change at this point)"}</pre>`}
+document.querySelectorAll("circle[data-i]").forEach(c=>{const p=D.points[+c.dataset.i];c.addEventListener("click",()=>show(p));
+ c.addEventListener("mousemove",ev=>{const t=$("#tip");t.style.display="block";t.style.left=(ev.clientX+12)+"px";t.style.top=(ev.clientY+12)+"px";t.textContent=`${D.labels[p.model]} ${p.lineage} G${p.gen}: ${p.score.toFixed(4)} (${p.status})`});
+ c.addEventListener("mouseleave",()=>$("#tip").style.display="none")});
+(function(){const C=D.curves||{};const names=Object.keys(C).filter(n=>C[n]&&C[n].length);if(!names.length)return;
+ const W2=680,H2=320,m={l:46,r:210,t:10,b:30};let all=[];names.forEach(n=>all=all.concat(C[n]));const lo=Math.min(...all),hi=Math.max(...all),T=C[names[0]].length;
+ const X=i=>m.l+i*(W2-m.l-m.r)/(T-1),Y=v=>m.t+(hi-v)/(hi-lo||1)*(H2-m.t-m.b);let ends=[];
+ let s=`<svg viewBox="0 0 ${W2} ${H2}" width="100%"><g class="grid">`;for(let i=0;i<=4;i++){const v=lo+i*(hi-lo)/4;s+=`<line x1="${m.l}" x2="${W2-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(3)}</text>`}s+="</g>";
+ for(let i=0;i<T;i+=Math.max(1,Math.floor(T/5)))s+=`<text x="${X(i)}" y="${H2-8}" text-anchor="middle">${i+1}</text>`;
+ for(const n of names){const mk=D.models.find(k=>n.startsWith(D.labels[k]));let col=mk?D.colors[mk]:(n.startsWith("G0")?"var(--text-primary)":"var(--ref)");const dash=(!mk&&!n.startsWith("G0"))?"4 4":"";
+  s+=`<polyline fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" points="${C[n].map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;ends.push([Y(C[n][T-1]),n,col])}
+ ends.sort((a,b)=>a[0]-b[0]);let last=-1e9;for(const [y,n,c] of ends){const yy=Math.max(y,last+12);last=yy;s+=`<text x="${W2-m.r+6}" y="${yy+4}" style="fill:${c}">${n}</text>`}
+ $("#curves").innerHTML=s+"</svg>"})();
+(function(){const P=(D.scatter||[]).filter(p=>D.models.includes(p.model));if(!P.length){$("#scatter").innerHTML="<div class='sub'>No valid rewrites yet.</div>";return}
+ const W2=560,H2=320,m={l:58,r:16,t:10,b:44};const xs=P.map(p=>p.sel),ys=P.map(p=>p.held);
+ const xl=Math.min(...xs),xh=Math.max(...xs),yl=Math.min(...ys),yh=Math.max(...ys),px=(xh-xl)*0.08||0.002,py=(yh-yl)*0.08||0.002;
+ const X=v=>m.l+(v-xl+px)/(xh-xl+2*px)*(W2-m.l-m.r),Y=v=>m.t+(yh+py-v)/(yh-yl+2*py)*(H2-m.t-m.b);
+ let s=`<svg viewBox="0 0 ${W2} ${H2}" width="100%"><g class="grid">`;
+ for(let i=0;i<=4;i++){const v=yl-py+i*(yh-yl+2*py)/4;s+=`<line x1="${m.l}" x2="${W2-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(3)}</text>`;
+  const u=xl-px+i*(xh-xl+2*px)/4;s+=`<text x="${X(u)}" y="${H2-20}" text-anchor="middle">${u.toFixed(3)}</text>`}
+ s+=`</g><text x="${W2/2}" y="${H2-4}" text-anchor="middle">selection score (decided promotion)</text><text x="12" y="${H2/2}" transform="rotate(-90 12 ${H2/2})" text-anchor="middle">held-out score</text>`;
+ for(const p of P){const f=p.status==="promoted",c=D.colors[p.model];s+=`<circle cx="${X(p.sel)}" cy="${Y(p.held)}" r="6" fill="${f?c:"var(--surface-1)"}" stroke="${c}" stroke-width="2"><title>${D.labels[p.model]} ${p.lineage} ${p.step}: ${p.status}</title></circle>`}
+ $("#scatter").innerHTML=s+"</svg><div class='sub'>filled = promoted · hollow = rejected · color = model</div>"})();
+(function(){const T=D.tags||{};const ms=Object.keys(T);if(!ms.length){$("#tags").innerHTML="<div class='sub'>No accepted rewrites yet.</div>";return}
+ const all=[...new Set(ms.flatMap(m=>Object.keys(T[m])))].sort();let h="<table><tr><th>Technique</th>"+ms.map(m=>`<th>${m}</th>`).join("")+"</tr>";
+ for(const t of all)h+=`<tr><td>${t}</td>`+ms.map(m=>`<td>${T[m][t]||""}</td>`).join("")+"</tr>";$("#tags").innerHTML=h+"</table>"})();
+</script></body></html>

@@ -1,0 +1,83 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "d72d2539505e",
+ "parent_policy": "c5f03cdfb40a",
+ "active_strategy": "5da124c29feb",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 129.5773557908833,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12435,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 14881,
+    "output_tokens_details": {
+     "thinking_tokens": 7592
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12435,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 14881,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12435,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12435
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.39761060000000004,
+   "num_turns": 1,
+   "duration_api_ms": 128840
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179494.5852401,
+  "request_chars": 23571,
+  "reply_chars": 16122,
+  "refusal": false
+ },
+ "proposed_policy": "971d10122845",
+ "proposed_strategy": "05393e0c5a59",
+ "rationale": "Failure: stalls on plateaus. In the D03 trace, the warm start has floor scores at high values of one feature and tied plateau scores at lower values. Trials 1-11 all returned the plateau value. Each one kept that feature in 0.54-0.75, next to the plateau points, while the other columns varied freely. The first lower pick (trial 12) improved, and later improvements stayed low.\n\nA zero-mean stationary GP reverts to its prior mean away from data. It cannot follow the slope from floor to plateau past the plateau, so EI re-samples the plateau neighbourhood. D03's averaged incumbent stayed at 0.770 from trial 5 to 10.\n\nChange: each of the two G2 representations also gets a fit with an added linear kernel (a Bayesian linear trend, weights integrated out). The kernel is centred at the cube centre and scaled by 4/d, so its prior variance at the farthest corner is sl2. sl2 has a log-normal prior and an analytic gradient.\n\nAll fitted models are averaged by exp(-MAP objective), as in G2. A trend gets weight only when the data support it; otherwise behaviour reverts to G2. Everything else is unchanged, including the fallback chain.\n\nThe code was not run (no tools). I checked it by hand only: parameter lengths, bounds and the gradient of the new term.\n\nUnresolved:\n- Linear variance grows toward the boundary, so corner picks may rise.\n- MAP objectives compare models without a volume correction.\n- Cost roughly doubles, estimated under 0.1 s per decision.",
+ "prediction": "- D03 should improve most: the averaged incumbent at trial 10 rises above 0.770, and the first-start trace has fewer than 11 consecutive plateau-valued picks after the warm start.\n- Tasks already near 1.0 (D06, D08-D10, D12) move by less than 0.01.\n- Mean dev score is at least 0.956.\n- Refuted if D03 is unchanged, or if D02 or D11 lose more than 0.02 with more floor-valued picks on the cube boundary.\n- Zero policy failures; max CPU per decision under 0.15 s.",
+ "format_flags": [],
+ "dev_score": 0.9552490225254623,
+ "sel_score": 0.9491872323717881,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.04700154888888889,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c5f03cdfb40a",
+   "strategy": "5da124c29feb"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+The current policy makes every candidate nearest to a best observation equally attractive. Large tied regions therefore produce nearly random choices even when many previous evaluations could inform the search. D03's first start never improves its initial incumbent in 25 trials. D05's first start reaches the optimum by trial 6, yet its mean incumbent across starts is only 0.438 at trial 10. That discrepancy makes early discovery a more compelling target than late refinement.
+
+I replaced nearest-neighbour selection with posterior expected improvement averaged over joint, additive and dominant-coordinate covariance assumptions. The observations determine their relative support. Midrank normal scores handle arbitrary scales and ties. With completely flat observations, the rule seeks uncertain configurations until informative results appear.
+
+The main risk is that smoothness and coordinate relevance may be misleading on irregular surfaces. Rank transformation also discards score-gap information. Prediction is blocked and very large pools are sampled to bound work. Runtime and performance remain unverified because development tools were prohibited.
+
+PREDICTION: Across the same development starts, I predict the average trial-10 incumbent of D03 and D05 will rise from 0.549 to at least 0.620, with overall anytime score above 0.915. If gains occur only after trial 15, the proposed early-discovery mechanism is unsupported.

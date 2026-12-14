@@ -1,0 +1,9 @@
+D03 contributes about 23% of the current development deficit. Its mean incumbent stays at 0.660 through trial five. In the illustrated start, seven successive choices reproduce the initial maximum. The fourth displayed coordinate separates the initial poor and better observations, yet the search moves only gradually toward smaller values before a substantial improvement at trial eight.
+
+The stationary kernel can lose directional evidence beyond sampled regions. For example, in warped coordinates, the axis-kernel similarity advantage of 0.70 over 0.95 falls from about 0.43 at 0.65 to 0.17 at 0.20.
+
+I added a linear covariance component whose strength is the fraction of observations tying the incumbent after excluding one winner. It shares learned feature weights, excludes unvarying observed axes and incorporates the corresponding predictive variance. This lets directional evidence persist beyond a plateau. Unique maxima and completely flat histories retain the original policy.
+
+The added covariance is positive semidefinite and contributes at most one unit of marginal variance. Its scoring cost fits the existing pair budget. No execution was permitted. The unresolved risk is that repeated maxima indicate genuine saturation, making additional boundary exploration wasteful.
+
+PREDICTION: On the same development starts, I predict D03's mean incumbent at trial five will exceed 0.75, versus 0.660 currently. Decisions with a unique maximum or completely flat history should match the parent on identical inputs. The main regression risk is delayed refinement on tasks with repeated near-optimal scores. I expect zero invalid episodes.

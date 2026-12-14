@@ -1,0 +1,83 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "192568b809f0",
+ "parent_policy": "5c9c756a851f",
+ "active_strategy": "cc4f0d31efc4",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 558.3865678748116,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13219,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 59372,
+    "output_tokens_details": {
+     "thinking_tokens": 50557
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13219,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 59372,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 13219,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13219
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 2.5871742,
+   "num_turns": 1,
+   "duration_api_ms": 556989
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797183026.2989912,
+  "request_chars": 26455,
+  "reply_chars": 21023,
+  "refusal": false
+ },
+ "proposed_policy": "2d925969f513",
+ "proposed_strategy": "5e317c6ddaf9",
+ "rationale": "Failure: the joint ARD kernel has to relearn each one-coordinate effect at every combination of the other coordinates. D02 (d=8): x2=0.54 scored norm 0.15 and x2=1.00 scored 0.06, yet trials 9 and 24 go to x2=0.77 and 0.98 at another x1 (0.08, 0.06). 9 of 25 trials explore and none improves; all four gains come from picks near earlier good points. D11 (d=9): picks with x4>=0.41 return exactly 0.7136 nine times (trials 8-12, 18, 21, 24, 25), always below the incumbent; the flat range is not carried across x1/x5/x6.\n\nChange (surrogate kernel only): K = (1-a)*joint Matern + a*mean over features of one-coordinate Matern kernels (main effects), with shared per-feature lengthscales (1-D scale = joint/sqrt(d)). a in {0, 0.5, 0.9} is chosen with the nugget by the existing MAP objective. a=0 is exactly the G2 model, so the data decide. Guard: mixture only if d>=2 and rows*d<=200000 (constant within an episode, about 6e6 kernel values worst case); otherwise the G2 path. If the mixed model raises, the G2 model is retried before the random fallback. Features, score transform, EI and the tie rule are unchanged.\n\nUnresolved: nothing was run, so correctness and timing (<0.3 s estimated) rest on reading the code. With 5 points the likelihood may pick a>0 spuriously; low-d tasks with interaction-shaped optima (D05, D08) are the risk. Traces print only 6 features, so unprinted ones may explain part of the scatter.",
+ "prediction": "Dev mean rises from 0.9566 to at least 0.960 with 0 failures and max CPU/decision below 0.3 s. Gains concentrate on d>=6 tasks: D02 >= 0.84 and D11 >= 0.91, and in the D11 first-start trace the value 0.7136 is returned at most 5 times (was 10). The d<=3 tasks (D01, D05, D08) stay within 0.01 of their current scores. The idea is wrong if D02 and D11 both fail to improve, or if D08 falls below 0.98; then try weights {0, 0.5} only.",
+ "format_flags": [],
+ "dev_score": 0.956587284420802,
+ "sel_score": 0.951865408844449,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.012504073777777777,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5c9c756a851f",
+   "strategy": "cc4f0d31efc4"
+  }
+ }
+}

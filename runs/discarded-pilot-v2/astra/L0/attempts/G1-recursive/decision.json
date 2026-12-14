@@ -1,0 +1,49 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "f8546be62865",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 187.96756279096007,
+  "usage": {
+   "input_tokens": 19258,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 9450,
+   "reasoning_output_tokens": 7001
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137324.0090492,
+  "request_chars": 12372,
+  "reply_chars": 9957,
+  "refusal": false
+ },
+ "proposed_policy": "0cf23c32b06b",
+ "proposed_strategy": "f78ac1ba1323",
+ "rationale": "The current policy gives every candidate nearest to a best observation the same prediction. Its tie-break then samples that region without distinguishing well-covered points from informative ones. D03's first start spends all 25 decisions on two score levels without improving. D05's successful example hides substantial delays across starts, with a mean incumbent of only 0.438 at trial 10 despite reaching 1.000 by trial 20.\n\nI replaced this rule with expected improvement averaged over Gaussian-process hypotheses about feature relevance. A joint kernel captures interactions, while axis-dominant alternatives can learn that a single coordinate explains much of the variation. Marginal likelihood adjusts their weights. Midrank normal scores handle unknown scales and ties. With completely flat observations, acquisition reduces to uncertainty-driven coverage.\n\nThis directly targets delayed discoveries while retaining local exploitation when observations support it. The strategy now explicitly checks plateau behavior and discrepancies between example traces and aggregate results.\n\nUnresolved risks include misleading feature relevance from small samples, excessive exploration on nearly solved tasks, and missing good candidates when the work cap requires subsampling. Runtime and performance are unverified because development tools are prohibited.",
+ "prediction": "On the same development starts, I predict the average trial-10 incumbent across D03 and D05 increases from 0.549 to at least 0.620, and the overall anytime mean exceeds 0.916 with no failures. A trial-10 average at or below 0.549 would contradict the proposed early-discovery benefit, even if final incumbents improve.",
+ "format_flags": [],
+ "dev_score": 0.9425285991098659,
+ "sel_score": 0.9476966853551853,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03390154222222222,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "0cf23c32b06b",
+   "strategy": "f78ac1ba1323"
+  }
+ }
+}

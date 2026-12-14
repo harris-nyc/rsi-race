@@ -1,0 +1,16 @@
+Failure: G3 conditions expected improvement on one MAP estimate of 2+d GP hyperparameters, fitted from 5-30 points. With so little data, many lengthscale vectors fit about equally well. The acquisition ignores that ambiguity, so uncertainty is spent along whichever features the MAP happens to call relevant.
+
+Evidence:
+- D11: 12 of 25 picks return one identical below-incumbent score (0.7136). They share one feature in its upper range while the other features vary, so the MAP keeps treating differences in those other features as novel.
+- D02: the same categorical setting is re-picked below the incumbent (trials 2, 3, 8 and 5, 9), and the incumbent stalls for 20 trials.
+
+Change (one mechanism): elliptical slice sampling of the hyperparameter posterior (same priors and bounds), started at the MAP. EI is averaged over up to 16 samples. A region keeps high acquisition only if many plausible hyperparameter settings support it. When data pin down the hyperparameters, the samples cluster at the MAP, so behaviour approaches G3.
+
+This differs from the rejected G4 (a change to the stationary kernel) and from the rejected G2 (curbing edge exploration). Every loop is capped by count. Any failure falls back to G3's MAP-EI.
+
+Unresolved: the code was not run (no tools allowed), so runtime and benefit are unverified. CPU per decision rises roughly 10-30x but should stay well under 1 s. The benefit may be too small to clear the promotion margin.
+
+PREDICTION: Dev: zero failures; mean CPU per decision 0.03-0.2 s, max under 0.5 s. Dev mean within 0.950-0.970.
+D11, first start: fewer than 10 of 25 picks return an exactly repeated, already-recorded score (G3: 12).
+D02: averaged incumbent at trial 10 is at least 0.773 (G3's value).
+Held-out: promotion likely only if gains spread across tasks with d≥6. I give promotion about 40%.

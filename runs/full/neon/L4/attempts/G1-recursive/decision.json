@@ -1,0 +1,55 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 460.48347387462854,
+  "usage": {
+   "usage": {
+    "input_tokens": 15589,
+    "output_tokens": 68309,
+    "thinking_tokens": 60607,
+    "cache_read_tokens": 0,
+    "total_tokens": 83898
+   },
+   "num_turns": 1,
+   "duration_seconds": 455.118481
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178525.094944,
+  "request_chars": 12372,
+  "reply_chars": 20755,
+  "refusal": false
+ },
+ "proposed_policy": "4060e7a7f789",
+ "proposed_strategy": "ddde7b688ceb",
+ "rationale": "Diagnosis: G0 (1-NN + 10% random) fails in three systematic ways visible in the dev curves and traces:\n1. Flat/tied plateaus: On D05 (0.690), all 5 warm-start configs tie at 0.8316 (std=0), so 1-NN picks uniformly at random and takes 10-15 trials on weak starts to hit the narrow peak. On D03 (0.692), tied 0.7574 points trap 1-NN inside their Voronoi cells for 15-25 trials without shrinking local uncertainty or exploring regions where features constant in the warm start vary.\n2. No feature relevance or smooth extrapolation: On D03, isotropic Euclidean 1-NN repeatedly queries x[3]>0.92 despite consistent failures; on D02 (0.866), D07 (0.943), and D11 (0.858), it stalls in local basins or ascends slowly in moderate-to-high dimensions.\n3. No scale-robust surrogate calibration: ML targets exhibit tiny ranges (D05), cliffs/steps (D03), and ceiling skewness (D09, D10, D12).\n\nChange: Replace 1-NN with a Dual-Target Hierarchical ARD Ordinary Kriging Mat\u00e9rn-5/2 GP using exact Student-t Log-Expected Improvement (nu=k-1).\n- Zero-variance targets trigger cluster-aware GP variance space-filling.\n- Features are filtered over observed+pending so unseen modes remain explorable, with an empirically dimension-scaled hierarchical REML-MAP prior preventing small-k ARD overfitting.\n- Combining robust upper-preserving value and Blom rank-copula GPs handles outliers, steps, and ceiling compression; Student-t LogEI naturally widens early-trial exploration and avoids tail underflow.",
+ "prediction": "Mean dev score should rise from 0.911 to ~0.940-0.955 (and beat G0 + vanilla GP-EI on held-out selection) with 0 failures and <0.1s mean CPU/decision. Largest gains should occur on flat/plateau and moderate-to-high-d stalling tasks (D05 +0.15-0.25 from faster peak discovery in trials 1-10; D03 +0.10-0.20 via ARD on x[3] and escaping the plateau; D02/D11 +0.03-0.06; D01/D07 faster trials 1-10) without losing >0.01 on near-saturated tasks (D06/D09/D10/D12). Flat or degraded scores on high-d tasks ",
+ "format_flags": [
+  "prediction trimmed from 550 chars"
+ ],
+ "dev_score": 0.9384585177993604,
+ "sel_score": 0.9492995271960364,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.023263509777777774,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "4060e7a7f789",
+   "strategy": "ddde7b688ceb"
+  }
+ }
+}

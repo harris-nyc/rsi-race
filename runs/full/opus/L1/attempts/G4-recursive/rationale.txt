@@ -1,0 +1,9 @@
+Failure: in the lowest-scoring dev traces, many picks return a score already recorded exactly. In one trace, 13 of 25 picks return one identical below-incumbent score. They share one feature in its upper range while the other features vary widely, and the incumbent stalls from trial 1 to 13. The configurations are distinguishable, so G3's input warping does not apply. The cause is the stationary GP: it cannot represent a flat subregion, so it expects variation there and keeps sampling new combinations inside it.
+
+Change: treat the most-repeated score (at least 3 distinct configurations, at least 2 off it) as an absorbing plateau. Landing on it gives zero improvement, so EI = (1 − p(x))·EI_gp(x), the EI-with-feasibility form from constrained BO. p(x) is the posterior mean of a second GP fitted to the plateau indicator with the same kernel, priors and MAP routine. Until a score recurs three times, the policy is exactly G3. Any error falls back to G3's acquisition.
+
+Risks: on coarsely discrete metrics, a common level may be mistaken for a plateau and its neighbourhood penalized. The floor on 1 − p is a numerical safeguard and was not tuned.
+
+Unresolved: the code was not executed (no tools allowed), so correctness is hand-checked only. Slow progress on the large, categorical dev table is not addressed.
+
+PREDICTION: On dev, tasks where no score value recurs three times give pick sequences identical to G3. On the dev task with the long run of identical scores, the number of picks returning that score falls from about 13 to 6 or fewer per start. Its mean score rises from 0.890 to at least 0.92. Dev mean is at least 0.957, with 0 failures and CPU per decision at most 0.05 s.

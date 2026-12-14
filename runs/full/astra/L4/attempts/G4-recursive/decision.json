@@ -1,0 +1,51 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "5dd7c4a2ce0d",
+ "parent_policy": "eba8c36db4d0",
+ "active_strategy": "de78bcac6a06",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 117.79470291733742,
+  "usage": {
+   "input_tokens": 22861,
+   "cached_input_tokens": 13696,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7520,
+   "reasoning_output_tokens": 3469
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180808.055556,
+  "request_chars": 25249,
+  "reply_chars": 16722,
+  "refusal": false
+ },
+ "proposed_policy": "f200a9d3dd29",
+ "proposed_strategy": "622161986bf2",
+ "rationale": "D02 and D11 account for about 66% of development shortfall. Both show a weakness in ordinary normal ranks. After D02 trial 2, the leading scores differ by 0.001, against a median pairwise difference of 0.022. The transformation assigns them a gap of about 0.67 normal-score units, regardless of how small their raw difference becomes. The runner-up's displayed feature combination then receives four visits at first-coordinate endpoints before an interior visit at trial 21. D11's initial leaders also differ by just 0.0017.\n\nI changed only the target transformation. Within a bandwidth of the median pairwise difference divided by sqrt(n), comparisons receive 75% linear partial credit and 25% ordinary rank weight. The D02 leading gap becomes approximately 0.22. Well-separated comparisons and exact ties retain their original votes. The change preserves positive affine scale invariance and adds O(n\u00b2) work on observed scores alone.\n\nMy hypothesis is that near-winners will provide stronger evidence for promising regions sooner. Hidden coordinates or genuine sharp optima could instead explain the delays. Smoothing may obscure meaningful small differences, and its effect on fitted geometry remains unresolved. The previous development gain followed by rejection cautions against assuming transfer. No execution or validation was performed.",
+ "prediction": "Untested. On the same 36 development starts, I predict at least four first choices will change, mean normalized incumbent at trial 10 will reach 0.974 or higher (currently about 0.971), and mean episode score will exceed 0.965. Changed first choices without an early incumbent gain would weaken the hypothesis.",
+ "format_flags": [
+  "researcher.md trimmed from 3051 chars"
+ ],
+ "dev_score": 0.9642344267397308,
+ "sel_score": 0.9486977687957207,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03019818222222222,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eba8c36db4d0",
+   "strategy": "de78bcac6a06"
+  }
+ }
+}

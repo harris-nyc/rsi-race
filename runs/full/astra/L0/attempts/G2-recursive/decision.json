@@ -1,0 +1,51 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "908de8c7e85a",
+ "parent_policy": "0148fa8f0e44",
+ "active_strategy": "69d81d81b208",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 87.34739787504077,
+  "usage": {
+   "input_tokens": 21109,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 5588,
+   "reasoning_output_tokens": 2497
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139642.5823622,
+  "request_chars": 19420,
+  "reply_chars": 12555,
+  "refusal": false
+ },
+ "proposed_policy": "f8fd5ff0115f",
+ "proposed_strategy": "9974af157fd7",
+ "rationale": "D08, D11 and D02 account for about 67% of the aggregate development deficit. D08's illustrated start was already optimal, while its average incumbent remained at 0.667 through trial 15. D11's illustrated start only improved at trial 25. Both traces show features crowded near zero at the displayed precision.\n\nThe current kernel assigns correlation above 0.998 to coordinates 0.01 apart. Even fitting a large relevance weight cannot recover much distinction within such a narrow range. If many distinct configurations occupy that range, the policy can underestimate uncertainty there and spend trials elsewhere.\n\nI added a monotone, tie-aware input transformation using pooled observed and pending coordinates. Each axis moves toward normalized empirical midranks just enough to limit maximum discrepancy to one third of the kernel length scale. Binary and nearly uniform axes retain their original geometry. The predictive fit and acquisition are unchanged.\n\nSorting adds work bounded by the existing candidate and feature caps. The revision is untested. Rounded coordinates may represent exact ties, and dense regions may genuinely have nearly constant responses. Either would weaken the proposed mechanism. Compressing sparse regions could also delay discovery of exceptional configurations.",
+ "prediction": "On the same development starts, I predict D08's mean incumbent at trial 10 will exceed 0.80, versus 0.667 currently, and the overall mean will exceed 0.935 with zero failures. A plausible regression is slower early discovery on tasks whose best configurations occupy sparsely sampled feature extremes.",
+ "format_flags": [
+  "researcher.md trimmed from 3034 chars"
+ ],
+ "dev_score": 0.9592442004188952,
+ "sel_score": 0.9428796212813744,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.01781742266666667,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f8fd5ff0115f",
+   "strategy": "9974af157fd7"
+  }
+ }
+}

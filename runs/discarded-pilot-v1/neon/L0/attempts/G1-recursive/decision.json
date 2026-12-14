@@ -1,0 +1,52 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "f8546be62865",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 385.52885229187086,
+  "usage": {
+   "usage": {
+    "input_tokens": 15589,
+    "output_tokens": 66033,
+    "thinking_tokens": 58081,
+    "cache_read_tokens": 0,
+    "total_tokens": 81622
+   },
+   "num_turns": 1,
+   "duration_seconds": 381.451414
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797136752.6317701,
+  "request_chars": 12372,
+  "reply_chars": 21210,
+  "refusal": false
+ },
+ "proposed_policy": "b35ae5304d5d",
+ "proposed_strategy": "07a6294d8e9b",
+ "rationale": "Diagnosis of G0 failures from dev traces:\n1. 1-NN assigns the exact same predicted score (max y) to every pending point in the best observed point's Voronoi cell, reducing exploitation to uniform random sampling inside that cell with zero trend extrapolation, zero uncertainty awareness, and isotropic treatment of irrelevant features.\n2. On flat warm starts (e.g., D05 with 5 tied initial points), 1-NN collapses to uniform random sampling instead of space-filling exploration, delaying discovery of narrow optima.\n3. On stepped/high-dimensional spaces (e.g., D03 where two columns stay 0 across all 30 trials and y stalls on a 0.660 plateau, plus 8D-10D tasks D02/D07/D11), 1-NN neither identifies active coordinates nor gives exploratory bonus to unobserved feature subspaces.\n\nCoherent change:\nReplace 1-NN with a warped Bayesian Model-Averaged GP + exact Log-Expected Improvement:\n- Target transform blends asymmetric lower-tail compression (bounding diverged outliers while preserving upper breakthroughs) with tie-preserving normal scores; flat targets trigger prior-GP max-variance space-filling.\n- Three REML-MAP Mat\u00e9rn GPs (Isotropic 5/2, ARD 5/2, ARD 3/2) with dimension-scaled LogNormal lengthscale priors (0.5*sqrt(d_eff)) keep unobserved columns exploratory and regularize high-d ARD, weighted via exact Universal Kriging LOO-CV log predictive density.\n- Exact underflow-free LogEI over denoised max(mu_obs), aggregated via log-sum-exp in chunked O(m) passes.",
+ "prediction": "Mean dev score should improve from 0.911 to ~0.945-0.960 (and beat G0 on held-out selection by >= +0.015) with 0 failures and max CPU/decision < 0.15s. Largest gains should occur on flat-start/plateau tasks (D05 +0.15 to +0.25; D03 +0.10 to +0.20 via ARD + variance-driven probing of unseen coordinates) and 8D-10D tasks (D02, D07, D11 +0.03 to +0.08 in trials 1-15). The hypothesis is wrong if mean dev score stays below 0.935 or high-d tasks (d>=9) regress relative to G0.",
+ "dev_score": 0.9389023763340795,
+ "sel_score": 0.9512555007094579,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.016982296444444444,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "b35ae5304d5d",
+   "strategy": "07a6294d8e9b"
+  }
+ }
+}

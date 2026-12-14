@@ -1,0 +1,9 @@
+D02 has a 0.130 final gap and 0.049 discovery delay. Its illustrated start scored 0.858, leaving about 0.803 for the other starts on average. On trials 2 and 3, configurations nearly identical in the six displayed coordinates scored 0.753 and 0.715. Two coordinates are hidden, so the full distance is uncertain.
+
+Every existing kernel assumes the same small residual variance. If those locations were coincident, their rank-transformed contrast alone would force the fitted scale squared above 4 after trial 3. A local disagreement can therefore inflate uncertainty across the search space, encouraging costly exploration.
+
+I added one alternative residual regime with variance equal to half the spatial variance and prior probability 0.25. Observations determine its posterior weight. Its independent variation also enters expected improvement because the objective rewards recorded outcomes. The original kernels, response transformation and flat-response behavior remain intact.
+
+This could oversmooth genuine sharp optima. It cannot improve decisions before any response contrast appears. The work cap counts both regimes, reducing candidate coverage on large inputs. Runtime and performance remain unverified because development tools were prohibited.
+
+PREDICTION: On the same three D02 starts, I predict the mean incumbent at trial 10 will rise from 0.810 to at least 0.825 and the episode mean will exceed 0.830. An unchanged or lower trial-10 mean would contradict the proposed early benefit. I predict overall dev mean at least 0.9324 with zero policy failures.

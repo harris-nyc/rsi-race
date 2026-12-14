@@ -1,0 +1,9 @@
+The current policy learns which coordinates matter but assumes their supplied numeric spacing is meaningful. Two configurations differing only by 0.005 on one coordinate have prior correlation above 0.9998 even under the most sensitive kernel. Distinct configurations in compressed regions can consequently receive little exploration.
+
+D08 loses approximately 13 normalized incumbent-trials across three starts despite its displayed start being perfect. That trace contains widely different outcomes around a displayed second coordinate of 0.00. Compression is a plausible contributor, although rounding and the missing starts prevent establishing causality.
+
+I added an alternative geometry that equally spaces distinct coordinate levels when their displacement is substantial. The policy averages expected improvement across both geometries using their joint posterior evidence. Flat scores retain equal geometry priors. Regular grids and binary columns remain unchanged.
+
+The risk is that uneven spacing reflects genuine response smoothness, or that limited observations favor the wrong geometry. I halved the candidate work allowance and capped unusually wide inputs to accommodate the extra computation. Runtime and gains are unmeasured. The successor instructions also address the previous submission's character-limit rejection.
+
+PREDICTION: On the same development starts, I predict D08's mean incumbent at trial 10 will exceed 0.80, versus 0.667 currently, and overall mean score will exceed 0.945. An unchanged D08 plateau through trial 10 would weaken the proposed explanation. Aggregate regression despite earlier discovery would indicate excessive disruption of useful geometry elsewhere.

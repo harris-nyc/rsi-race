@@ -1,0 +1,9 @@
+D02 accounts for approximately 27% of the development deficit. Its mean incumbent rises only from 0.810 to 0.819 over the first five trials. The illustrated search initially extrapolates from a good observation to a poor result, then makes its first gain at trial six. The other two starts average approximately 0.882 over the episode, so the difficulty extends beyond the illustrated start.
+
+The current policy learns relative feature importance while fixing the correlation length on every transformed axis. At a separation of one third, the axis correlation is always about 0.48. Changing relevance cannot independently adjust how quickly similarity decays. This can make the search extrapolate too far on locally variable surfaces or too little on smoother ones. Unshown features and score noise are competing explanations.
+
+I marginalize over three geometrically spaced lengths, retaining half the prior mass on the original length. Shared relevance weights maximize regularized mixture evidence. Acquisition averages each component's expected improvement using its posterior probability. Flat histories retain the original search behavior.
+
+The three kernels reuse one exponential per coordinate pair. Sampling limits, batching and optimization caps remain unchanged. Execution was prohibited, so runtime and performance remain unverified. A particular risk is that a few conflicting scores could favor excessive localization.
+
+PREDICTION: On D02's illustrated start, I predict the shortest length receives more than its 25% prior mass on the first decision. Across its three starts, I predict a trial-five mean incumbent of at least 0.835, versus 0.819 currently. Broad score plateaus may regress if shorter correlations delay exploration beyond them.

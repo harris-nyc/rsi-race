@@ -1,0 +1,11 @@
+Failure diagnosed: G1 loses most of its remaining anytime score to local-optimum and noisy-plateau trapping in moderate/high-dimensional spaces with large pools or multiple branches (D02 stuck in one narrow pocket for 20 straight trials at 0.842; D11 stalled at 0.917 for 15 trials; D04 stalled through trials 1-5; D07 stuck around 0.90 on 2 of 3 starts). Three tightly coupled flaws in G1 cause this trap:
+1. Target scale collapse: _transform_y scales by upper-half RMS above the median with log compression starting at z=0. Once BO concentrates >50% of samples in a local basin, the median enters that basin and s_hi collapses to local noise (e.g., ~0.002 on D02), magnifying local ripples across most of the warped range while compressing distant basins.
+2. Plug-in EI under noise: evaluating EI against fixed f_best=max(mu_obs) with marginal latent variance leaves non-vanishing EI right on top of already-evaluated noisy points, causing repeated local re-sampling.
+3. Static myopic margin (xi=0): pure greedy EI exhausts nearby minor-feature combinations before probing distant basins.
+
+Coherent change:
+- Stabilize _transform_y using scale=max(s_hi, IQR/1.349) and linear [-1,+inf) with C1 log compression only for z<-1.
+- Add a 3rd smooth/noisy MAP start (eta upper bound 1.0) so BMA captures noisy modes.
+- Replace plug-in LogEI on noisy models (eta_eff>2e-3) with exact Rao-Blackwellized LogNEI (16 antithetic draws of latent f_o|y), which vanishes at visited points and reduces identically 
+
+PREDICTION: Mid-to-late trials (trials 5-25) on multimodal, multi-branch, and noisy tasks (especially D02, D07, D11, and D04) should escape local stalls earlier, lifting mean dev score by ~+0.015 to +0.030 (toward ~0.97) with negligible regression (<0.005) on already-fast tasks (D01, D03, D06, D08-D10, D12) and max CPU/decision staying under 0.08s. The hypothesis is falsified if stalled tasks fail to improve by trial 15 or if cyclic exploration degrades fast-converging tasks enough to lower mean selection s

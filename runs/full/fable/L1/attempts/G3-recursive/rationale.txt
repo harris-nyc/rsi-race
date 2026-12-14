@@ -1,0 +1,15 @@
+Failure: on D11 (n=200), 13 of 25 picks in the shown start returned the same exact score (norm 0.750), all below the incumbent from trial 4 on. The table mean sits at 0.869 from trial 5 to 25, so the other two starts probably never left 0.821. Printed scores fall on a grid of step 0.0017, so the ties are exact. Every pick with the fourth feature >= 0.5 returns that one value. A stationary GP cannot express "exactly v here". Roughness elsewhere keeps variance high on the plateau, and its level is above the prior mean, so EI keeps returning.
+
+Change: detect a dominant tied level (>= 3 exact ties, >= 2x any other level, >= 2 distinct better levels seen). Fit a second GP to the 0/1 indicator using the existing fit and posterior code. Add log P(not on level) to log EI, floored at 1/(n+2) by the rule of succession. Any failure drops the gate. With no dominant level, no random number is drawn and picks are identical to G2.
+
+Not separable from the trace: short lengthscales versus a noisy incumbent as the cause. The gate acts on the symptom in both cases. Runner-up: a plug-in incumbent under learned noise.
+
+Not executed: nothing was run. The code was checked by reading only.
+
+Unresolved:
+- D02 stalls at 0.884 and is untouched.
+- Several tied levels, or a level equal to the incumbent, are not handled.
+- Early on the indicator GP may be unsure. The penalty is then near-uniform and has no effect.
+- The floor may be too weak when only 3 ties exist.
+
+PREDICTION: On D11 start 1, picks returning the dominant tied score fall from 13 to at most 7 of 25, and D11's mean rises above 0.863. Any episode where the gate never fires (no level with >= 3 exact ties, >= 2x any other level and >= 2 better levels) reproduces G2's picks exactly; D02 start 1 should stay at 0.827. Dev mean >= 0.9512, zero failures, mean CPU per decision < 0.03 s. If D11 still stalls with few plateau picks, the plateau diagnosis was wrong.

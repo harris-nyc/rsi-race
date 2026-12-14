@@ -1,0 +1,49 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 190.082627333235,
+  "usage": {
+   "input_tokens": 19258,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 8326,
+   "reasoning_output_tokens": 4852
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177896.735162,
+  "request_chars": 12372,
+  "reply_chars": 14457,
+  "refusal": false
+ },
+ "proposed_policy": "b557de9429f6",
+ "proposed_strategy": "0857868d36fa",
+ "rationale": "The current policy gives every pending configuration in a winning nearest-neighbor region the same prediction. It cannot distinguish support from several observations, learn which features matter, or direct exploration toward uncertain regions.\n\nD03's traced start remained at 0.660 for all 25 decisions. At displayed precision, the fourth coordinate separates the two observed score levels across otherwise dissimilar configurations. The existing rule does little to exploit that evidence. D05 also exposes a diagnostic hazard. Its displayed start scored 0.968 despite a task average of 0.690, so that trace cannot explain most of the loss.\n\nI replaced the decision rule with regularized Gaussian-process expected improvement. A shared learned metric combines individual-coordinate effects and interactions. Midranks handle score ties and scale differences. Predictive uncertainty guides exploration, including variance-based coverage when all scores agree. The supplied aggregate comparison supports trying this acquisition approach.\n\nThe revised research instructions explicitly check trace representativeness and whether decisions occurred before the best result.\n\nNo execution was permitted. Runtime, numerical behavior and performance remain unverified. Rank transformation discards score-gap information, and learning feature relevance from very few observations may misdirect search. Large pools may require subsampling.",
+ "prediction": "On the same 12 development tasks and three starts, I predict a mean episode score of at least 0.921 and a combined mean trial-10 incumbent above 0.60 on D03 and D05, versus 0.549 currently. Failure to improve that early combined incumbent would challenge the plateau-escape hypothesis, even if the overall mean improves.",
+ "format_flags": [],
+ "dev_score": 0.96171191800768,
+ "sel_score": 0.9434571762892248,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.02119214133333333,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "b557de9429f6",
+   "strategy": "0857868d36fa"
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "e9c6f0537834",
+ "parent_policy": "9251d03ee11c",
+ "active_strategy": "7412b48c68e4",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 123.32690808316693,
+  "usage": {
+   "input_tokens": 21003,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6023,
+   "reasoning_output_tokens": 3093
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797136902.435792,
+  "request_chars": 18879,
+  "reply_chars": 11589,
+  "refusal": false
+ },
+ "proposed_policy": "c852bd87459f",
+ "proposed_strategy": "e61892225cb9",
+ "rationale": "Four tasks account for about 78% of the development shortfall. On D03's displayed start, all 25 choices have fourth coordinates between 0.65 and 0.72 and return the same printed score. The current kernel assigns only about 0.052 dissimilarity across that entire coordinate interval before weighting. A learned weight can change overall sensitivity but cannot independently resolve dense regions and sparse gaps within a feature.\n\nI changed only the input geometry. Each coordinate blends 75% endpoint-normalized empirical midrank with 25% original spacing, using observed and available candidate rows together. This expands densely populated intervals, retains some information about large gaps, and preserves binary features and balanced regular grids. The fitted covariance, target transform and acquisition remain unchanged in form.\n\nThe diagnosis is uncertain. Selected coordinates do not establish the underlying pool density, and a genuine score plateau could explain the trace. D08's displayed start already reached the optimum at initialization, so it cannot establish an acquisition failure. Warping may hurt where raw distances are meaningful. Sorting is bounded by the existing candidate and feature caps and uses one column at a time. No execution or timing verification was permitted.",
+ "prediction": "On the same D03 first start, I expect at least two of 25 choices outside the fourth-coordinate interval [0.64, 0.73]. Across D02, D03, D08 and D11, I predict the mean trial-10 incumbent rises from 0.773 to at least 0.800. Greater coordinate spread without earlier incumbent gains would weaken the geometry hypothesis.",
+ "dev_score": 0.9291768659436038,
+ "sel_score": 0.9447521520298491,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.019878413333333334,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c852bd87459f",
+   "strategy": "e61892225cb9"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+D03's first start spends 24 of 25 decisions in a narrow band of the fourth coordinate, with no displayed improvement. The initial observations are consistent with a threshold separating two plateaus. The existing dominant-axis model can instead interpolate a smooth peak, repeatedly rewarding candidates near its interior. The trace cannot establish which response shape is correct.
+
+I added a fifth prior family that marginalizes over an unknown axis and a single change point, retaining a local residual process for interactions. Within a plausible plateau, the model gives less preference to the center of a fitted peak. Unresolved boundaries retain predictive uncertainty. The original smooth models and acquisition criterion remain intact.
+
+The new family has one fifth of prior mass regardless of dimension. Rank-one updates share its training factorization, and bounded posterior quadrature limits prediction work. A smooth response with accidentally separated early observations could favor a misleading split.
+
+The preceding rejected revision improved development performance, so transfer remains an important uncertainty. No tools were used. Runtime, numerical behavior and performance are unmeasured, and posterior compression may lose useful low-probability cuts.
+
+PREDICTION: On the same D03 first start, I predict at least two choices outside the displayed fourth-coordinate range 0.55–0.67 during trials 2–10, versus zero currently. I predict mean development score above 0.9236 with no failures. Continued confinement to that range would weaken the proposed explanation, even if aggregate performance improves.

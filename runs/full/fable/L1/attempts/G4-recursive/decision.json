@@ -1,0 +1,83 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "9a4ea78dfb65",
+ "parent_policy": "02dde05502a9",
+ "active_strategy": "edbe3527e748",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 315.37919837469235,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14249,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 32448,
+    "output_tokens_details": {
+     "thinking_tokens": 23468
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14249,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 32448,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 14249,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 14249
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.5266942,
+   "num_turns": 1,
+   "duration_api_ms": 314128
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797182668.806881,
+  "request_chars": 27654,
+  "reply_chars": 19974,
+  "refusal": false
+ },
+ "proposed_policy": "46359d6fa9dc",
+ "proposed_strategy": "faf363b575e4",
+ "rationale": "Nothing was executed; the change was checked by reading only.\n\nFailure: once good picks cluster, trials keep going to far or known-mediocre regions. In the D02 trace, 6 of the last 17 picks leave the good region and none improves. The GP is zero-mean after standardizing, so an unexplored point is predicted at the sample mean of observed scores. The policy oversamples good regions, so that mean is biased upward, more with every exploiting pick. Example: 12 clustered picks at +0.67 and 8 scattered at -1.0 give mean 0. EI far away (sigma 1, incumbent 1) is 0.083 against about 0.045 beside the incumbent, so it explores.\n\nChange (one component, the prior mean): a constant mean m = 1'C^-1 y / (1'C^-1 1 + 1), with a unit normal prior in standardized units, clipped to the observed range. A tight cluster counts roughly once, so in the example m is about -0.5 and far EI drops to about 0.03. m is profiled inside the marginal likelihood; the existing analytic gradient stays exact by the envelope theorem. For evenly spread points m = 0 and the policy is unchanged.\n\nThis starts from the active policy and drops G3's assumption that the worst task's plateau is common.\n\nUnresolved: the traces cannot show whether the best configuration lies in an unexplored region; if it does, this change hurts. D11's plateau is not addressed.\n\nresearcher.md now ranks mechanisms by breadth and carries a ledger with ordered runner-ups.",
+ "prediction": "Dev: 0 failures, max CPU/decision under 0.05 s. Incumbent after trials 1 and 3 moves by less than 0.02 on every task, because the mean estimate stays near 0 while points are spread. D02 and D07 mean scores each rise by at least 0.01; dev mean lands in 0.952-0.960. D11 stays within 0.02 of 0.863. If D03 or D04 fall by more than 0.02, late exploration was needed and the diagnosis is wrong.",
+ "format_flags": [],
+ "dev_score": 0.9521749210126749,
+ "sel_score": 0.9488233860606259,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.013620274222222223,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "46359d6fa9dc",
+   "strategy": "faf363b575e4"
+  }
+ }
+}

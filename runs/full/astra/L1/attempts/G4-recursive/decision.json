@@ -1,0 +1,51 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "dde900fcfc4c",
+ "parent_policy": "1a07a372f35d",
+ "active_strategy": "a05570f96a5c",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 123.27965758321807,
+  "usage": {
+   "input_tokens": 21567,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6821,
+   "reasoning_output_tokens": 3609
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180389.634551,
+  "request_chars": 21049,
+  "reply_chars": 12964,
+  "refusal": false
+ },
+ "proposed_policy": "117a5bfb7b92",
+ "proposed_strategy": "2490570d6ae0",
+ "rationale": "D02 has a 0.157 final gap and 0.026 discovery delay. Its illustrated start never improved after trial 8. Twelve of the remaining 17 choices share the same six displayed coordinates to rounding, including the final seven. The two hidden coordinates prevent establishing their full distances.\n\nThe policy gives independent residual variation permanent acquisition credit even when spatial uncertainty is nearly exhausted. This can sustain repeated attempts in a promising region whose actual local variation is smaller than the globally fitted residual.\n\nI retained the fitted distributions and discounted only the residual contribution to acquisition. Under each geometry, spatial variance v implies an equivalent local observation count of 0.53/v in the extra-variance regime. Full credit through two equivalent observations allows initial confirmation. With eight coincident observations alone, acquisition variance before response scaling falls from 0.56625 to 0.19125. Flat responses and hypotheses without extra variance are unchanged.\n\nThe unresolved issue is whether these hypotheses actually drove the repeated choices. The discount can also hurt when nearby configurations offer genuinely independent chances of an exceptional result. Kernel counts, blocking and sampling are unchanged, with only additional vector arithmetic. No execution or timing measurements were permitted.",
+ "prediction": "On the original D02 first-start prefix before trial 20, I predict at least a 25% reduction in the winning row's acquisition and a different winner. On rerun, I predict fewer than 12 visits to the repeated displayed tuple during trials 9\u201325 and a D02 mean trial-25 incumbent above 0.843. Overall guardrails are zero failures and dev mean at least 0.9271. Negligible acquisition reduction would undermine the diagnosis.",
+ "format_flags": [
+  "researcher.md trimmed from 3111 chars"
+ ],
+ "dev_score": 0.9272499324393434,
+ "sel_score": 0.9392444921750133,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06079411066666666,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "1a07a372f35d",
+   "strategy": "a05570f96a5c"
+  }
+ }
+}

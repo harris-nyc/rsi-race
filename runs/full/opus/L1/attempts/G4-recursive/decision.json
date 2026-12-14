@@ -1,0 +1,85 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "383c3a36fcf4",
+ "parent_policy": "8f3926dd48ff",
+ "active_strategy": "cdabbcdda9b3",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 213.53580729104578,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13300,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 23627,
+    "output_tokens_details": {
+     "thinking_tokens": 15534
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13300,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 23627,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 13300,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13300
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.5794505999999999,
+   "num_turns": 1,
+   "duration_api_ms": 212944
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180389.245152,
+  "request_chars": 25038,
+  "reply_chars": 17834,
+  "refusal": false
+ },
+ "proposed_policy": "9f9747937b56",
+ "proposed_strategy": "f326d93d6630",
+ "rationale": "Failure: in the lowest-scoring dev traces, many picks return a score already recorded exactly. In one trace, 13 of 25 picks return one identical below-incumbent score. They share one feature in its upper range while the other features vary widely, and the incumbent stalls from trial 1 to 13. The configurations are distinguishable, so G3's input warping does not apply. The cause is the stationary GP: it cannot represent a flat subregion, so it expects variation there and keeps sampling new combinations inside it.\n\nChange: treat the most-repeated score (at least 3 distinct configurations, at least 2 off it) as an absorbing plateau. Landing on it gives zero improvement, so EI = (1 \u2212 p(x))\u00b7EI_gp(x), the EI-with-feasibility form from constrained BO. p(x) is the posterior mean of a second GP fitted to the plateau indicator with the same kernel, priors and MAP routine. Until a score recurs three times, the policy is exactly G3. Any error falls back to G3's acquisition.\n\nRisks: on coarsely discrete metrics, a common level may be mistaken for a plateau and its neighbourhood penalized. The floor on 1 \u2212 p is a numerical safeguard and was not tuned.\n\nUnresolved: the code was not executed (no tools allowed), so correctness is hand-checked only. Slow progress on the large, categorical dev table is not addressed.",
+ "prediction": "On dev, tasks where no score value recurs three times give pick sequences identical to G3. On the dev task with the long run of identical scores, the number of picks returning that score falls from about 13 to 6 or fewer per start. Its mean score rises from 0.890 to at least 0.92. Dev mean is at least 0.957, with 0 failures and CPU per decision at most 0.05 s.",
+ "format_flags": [
+  "researcher.md trimmed from 3122 chars"
+ ],
+ "dev_score": 0.9575045987486385,
+ "sel_score": 0.9436715226649652,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.020190694666666665,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "8f3926dd48ff",
+   "strategy": "cdabbcdda9b3"
+  }
+ }
+}

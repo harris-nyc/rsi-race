@@ -1,0 +1,427 @@
+"""Generation 2 search policy: Regularized ARD Matern-5/2 GP with Stall-Adaptive LogEI.
+
+Builds on G1's regularized REML ARD Matern-5/2 GP + Ordinary Kriging posterior by fixing
+two coupled causes of local-basin lock-in on noisy, quantized, and multi-modal landscapes:
+  1. Observed-incumbent acquisition target: uses the actual observed best transformed
+     score y_best = max(y_norm) rather than the noise-shrunk denoised mean max(mu_obs),
+     preventing LogEI from repeatedly re-sampling suboptimal plateaus below the true
+     incumbent when REML fits a non-trivial nugget.
+  2. Stall-adaptive cyclic exploration margin: tracks consecutive non-improving trials
+     after the initial design and keeps pure greedy LogEI (xi = 0) during active progress
+     (stall < 2). When stalled, cycles through medium exploration, broad global escape,
+     and local refinement (xi = 0), with xi scaled by the 75th percentile of predictive
+     standard deviation over the pending pool for scale invariance across tasks and
+     kernel parameterizations.
+"""
+import math
+import numpy as np
+from scipy.linalg import LinAlgError, cho_factor, cho_solve, solve_triangular
+from scipy.optimize import minimize
+from scipy.special import erfcx, ndtr
+
+_SQRT5 = math.sqrt(5.0)
+_INV_SQRT2 = 1.0 / math.sqrt(2.0)
+_INV_SQRT2PI = 1.0 / math.sqrt(2.0 * math.pi)
+_LOG_2PI = math.log(2.0 * math.pi)
+_CHUNK_SIZE = 4096
+
+
+def _argmax_tiebreak(scores, rng):
+    finite = np.isfinite(scores)
+    if not np.any(finite):
+        return int(rng.integers(len(scores)))
+    max_val = float(np.max(scores[finite]))
+    tol = 1e-12 * max(1.0, abs(max_val))
+    best = np.flatnonzero(finite & (scores >= max_val - tol))
+    if len(best) == 1:
+        return int(best[0])
+    return int(rng.choice(best))
+
+
+def _maximin_index(Xo, Xp, rng):
+    m = Xp.shape[0]
+    Xo_sq = np.sum(Xo * Xo, axis=1)
+    min_d2 = np.empty(m, dtype=np.float64)
+    for start in range(0, m, _CHUNK_SIZE):
+        end = min(start + _CHUNK_SIZE, m)
+        Xc = Xp[start:end]
+        d2 = np.sum(Xc * Xc, axis=1)[:, None] + Xo_sq[None, :] - 2.0 * (Xc @ Xo.T)
+        min_d2[start:end] = np.min(np.maximum(d2, 0.0), axis=1)
+    return _argmax_tiebreak(min_d2, rng)
+
+
+def _transform_targets(y):
+    """C1-smooth lower-tail log-compression followed by standardization.
+
+    Returns None when all observed targets are effectively tied.
+    """
+    y_max = float(np.max(y))
+    y_min = float(np.min(y))
+    y_range = y_max - y_min
+    if y_range <= 1e-12 * max(1.0, abs(y_max), abs(y_min)):
+        return None
+
+    y_med = float(np.median(y))
+    if y_max - y_med > 1e-9 * y_range:
+        anchor = y_med
+        scale = y_max - y_med
+    else:
+        y_q25 = float(np.quantile(y, 0.25))
+        if y_max - y_q25 > 1e-9 * y_range:
+            anchor = y_q25
+            scale = y_max - y_q25
+        else:
+            anchor = y_min
+            scale = y_range
+
+    thresh = anchor - scale
+    excess = np.maximum(0.0, (thresh - y) / scale)
+    y_t = np.where(y >= thresh, y, thresh - scale * np.log1p(excess))
+
+    std = float(np.std(y_t))
+    if std <= 1e-12:
+        return None
+    return (y_t - float(np.mean(y_t))) / std
+
+
+def _stall_count(y_norm, n_init=5):
+    """Count consecutive post-init trials without a strict incumbent improvement."""
+    k = y_norm.shape[0]
+    start = min(n_init, k)
+    if start <= 0:
+        return 0
+    best = float(np.max(y_norm[:start]))
+    stall = 0
+    for i in range(start, k):
+        val = float(y_norm[i])
+        if val > best + 1e-9:
+            best = val
+            stall = 0
+        else:
+            stall += 1
+    return stall
+
+
+def _exploration_alpha(stall):
+    """Cyclic stall-adaptive exploration margin in units of predictive std scale.
+
+    Stays greedy (0.0) during active progress (stall < 2) and on every third stalled
+    trial to preserve local refinement, while pulsing medium and broad global jumps
+    to escape plateaus and exhausted local basins.
+    """
+    if stall < 2:
+        return 0.0
+    step = stall - 2
+    phase = step % 3
+    cycle = step // 3
+    if phase == 0:
+        return min(0.35 + 0.15 * cycle, 1.0)
+    if phase == 1:
+        return min(1.0 + 0.5 * cycle, 2.5)
+    return 0.0
+
+
+def _fit_gp(Xo, y):
+    """Fit ARD Matern-5/2 GP via regularized REML with analytical gradients."""
+    k, d = Xo.shape
+    diff2 = (Xo[:, None, :] - Xo[None, :, :]) ** 2
+    eye_k = np.eye(k, dtype=np.float64)
+
+    sqrt_d = math.sqrt(float(d))
+    log_l0 = math.log(0.5 * sqrt_d)
+    log_l_lo = math.log(0.01)
+    log_l_hi = math.log(25.0 * sqrt_d)
+    sigma_l2 = 1.25 * 1.25
+
+    log_eta0 = math.log(1e-3)
+    log_eta_lo = math.log(1e-6)
+    log_eta_hi = math.log(2.0)
+    sigma_eta2 = 2.0 * 2.0
+
+    bounds = [(log_l_lo, log_l_hi)] * d + [(log_eta_lo, log_eta_hi)]
+    dof = float(k - 1)
+
+    def nll_and_grad(theta):
+        log_l = theta[:d]
+        log_eta = float(theta[d])
+        inv_l2 = np.exp(-2.0 * log_l)
+        eta = math.exp(log_eta)
+
+        r2 = np.tensordot(diff2, inv_l2, axes=([2], [0]))
+        np.maximum(r2, 0.0, out=r2)
+        a = _SQRT5 * np.sqrt(r2)
+        exp_a = np.exp(-a)
+        C = (1.0 + a + (a * a) / 3.0) * exp_a
+        C.flat[:: k + 1] += eta
+
+        try:
+            L, lower = cho_factor(C, lower=True, check_finite=False)
+        except LinAlgError:
+            return 1e12, np.zeros(d + 1, dtype=np.float64)
+
+        diag_L = np.diag(L)
+        if np.any(diag_L <= 0.0):
+            return 1e12, np.zeros(d + 1, dtype=np.float64)
+
+        C_inv = cho_solve((L, lower), eye_k, check_finite=False)
+        v1 = C_inv.sum(axis=1)
+        s1 = float(v1.sum())
+        if s1 <= 1e-12:
+            return 1e12, np.zeros(d + 1, dtype=np.float64)
+
+        vy = C_inv @ y
+        mu_hat = float(vy.sum()) / s1
+        resid = y - mu_hat
+        alpha = vy - mu_hat * v1
+        q = float(resid @ alpha)
+        if q <= 1e-12:
+            return 1e12, np.zeros(d + 1, dtype=np.float64)
+
+        sigma_f2 = q / dof
+        logdet = 2.0 * float(np.sum(np.log(diag_L)))
+
+        dl = log_l - log_l0
+        deta = log_eta - log_eta0
+        nll = (
+            0.5 * logdet
+            + 0.5 * math.log(s1)
+            + 0.5 * dof * math.log(sigma_f2)
+            + 0.5 * float(np.sum(dl * dl)) / sigma_l2
+            + 0.5 * (deta * deta) / sigma_eta2
+        )
+
+        W = 0.5 * (C_inv - np.outer(v1, v1) / s1 - np.outer(alpha, alpha) / sigma_f2)
+        G = W * ((5.0 / 3.0) * (1.0 + a) * exp_a)
+
+        grad = np.empty(d + 1, dtype=np.float64)
+        grad[:d] = np.tensordot(G, diff2, axes=([0, 1], [0, 1])) * inv_l2 + dl / sigma_l2
+        grad[d] = eta * float(np.trace(W)) + deta / sigma_eta2
+        return float(nll), grad
+
+    start1 = np.empty(d + 1, dtype=np.float64)
+    start1[:d] = np.clip(math.log(0.35 * sqrt_d), log_l_lo, log_l_hi)
+    start1[d] = math.log(1e-4)
+
+    start2 = np.empty(d + 1, dtype=np.float64)
+    start2[:d] = np.clip(log_l0, log_l_lo, log_l_hi)
+    start2[d] = math.log(1e-2)
+
+    col_mean = Xo.mean(axis=0)
+    col_std = Xo.std(axis=0)
+    corr = np.zeros(d, dtype=np.float64)
+    nz = col_std > 1e-12
+    if np.any(nz):
+        corr[nz] = np.abs(((Xo[:, nz] - col_mean[nz]) / col_std[nz]).T @ y) / float(k)
+    start3 = np.empty(d + 1, dtype=np.float64)
+    start3[:d] = log_l0
+    if np.any(nz):
+        start3[:d][nz] = np.clip(log_l0 + 0.75 * (0.35 - corr[nz]), log_l_lo, log_l_hi)
+    start3[d] = math.log(1e-3)
+
+    if d <= 40:
+        starts = (start1, start2, start3)
+        maxiter = 50
+    elif d <= 100:
+        starts = (start1, start2)
+        maxiter = 35
+    else:
+        starts = (start2,)
+        maxiter = 25
+
+    best_theta = start2.copy()
+    best_val, _ = nll_and_grad(best_theta)
+
+    for x0 in starts:
+        try:
+            res = minimize(
+                nll_and_grad,
+                x0,
+                method="L-BFGS-B",
+                jac=True,
+                bounds=bounds,
+                options={"maxiter": maxiter, "ftol": 1e-7},
+            )
+            if np.isfinite(res.fun) and res.fun < best_val and np.all(np.isfinite(res.x)):
+                best_val = float(res.fun)
+                best_theta = res.x.copy()
+        except Exception:
+            continue
+
+    lengthscales = np.exp(best_theta[:d])
+    eta = math.exp(float(best_theta[d]))
+
+    inv_l2 = 1.0 / (lengthscales * lengthscales)
+    r2 = np.tensordot(diff2, inv_l2, axes=([2], [0]))
+    np.maximum(r2, 0.0, out=r2)
+    a = _SQRT5 * np.sqrt(r2)
+    R = (1.0 + a + (a * a) / 3.0) * np.exp(-a)
+
+    L = None
+    lower = True
+    for jitter in (0.0, 1e-6, 1e-4, 1e-2):
+        C = R.copy()
+        C.flat[:: k + 1] += eta + jitter
+        try:
+            L, lower = cho_factor(C, lower=True, check_finite=False)
+            break
+        except LinAlgError:
+            continue
+
+    if L is None:
+        return None
+
+    ones = np.ones(k, dtype=np.float64)
+    v1 = cho_solve((L, lower), ones, check_finite=False)
+    s1 = float(v1.sum())
+    if s1 <= 1e-12:
+        return None
+
+    vy = cho_solve((L, lower), y, check_finite=False)
+    mu_hat = float(vy.sum()) / s1
+    resid = y - mu_hat
+    alpha = vy - mu_hat * v1
+    sigma_f2 = max(float(resid @ alpha) / dof, 1e-8)
+
+    return lengthscales, L, v1, s1, mu_hat, alpha, sigma_f2
+
+
+def _log_ei(mu, std, target):
+    """Numerically exact log Expected Improvement without underflow."""
+    out = np.full(mu.shape, -np.inf, dtype=np.float64)
+    pos = std > 1e-12
+    if np.any(~pos):
+        diff = mu[~pos] - target
+        imp = diff > 0.0
+        if np.any(imp):
+            out[np.flatnonzero(~pos)[imp]] = np.log(diff[imp])
+    if not np.any(pos):
+        return out
+
+    s = std[pos]
+    z = (mu[pos] - target) / s
+    log_h = np.empty_like(z)
+
+    m1 = z > -1.0
+    if np.any(m1):
+        z1 = z[m1]
+        h1 = z1 * ndtr(z1) + _INV_SQRT2PI * np.exp(-0.5 * z1 * z1)
+        log_h[m1] = np.log(np.maximum(h1, 1e-300))
+
+    m2 = (~m1) & (z >= -25.0)
+    if np.any(m2):
+        z2 = z[m2]
+        u = -z2 * _INV_SQRT2
+        bracket = _INV_SQRT2PI - u * _INV_SQRT2 * erfcx(u)
+        log_h[m2] = -0.5 * z2 * z2 + np.log(np.maximum(bracket, 1e-300))
+
+    m3 = z < -25.0
+    if np.any(m3):
+        z3 = z[m3]
+        inv_z2 = 1.0 / (z3 * z3)
+        log_h[m3] = (
+            -0.5 * z3 * z3
+            - 0.5 * _LOG_2PI
+            - 2.0 * np.log(-z3)
+            + np.log(1.0 - 3.0 * inv_z2 + 15.0 * inv_z2 * inv_z2)
+        )
+
+    out[pos] = np.log(s) + log_h
+    return out
+
+
+def suggest(X_observed, y_observed, X_pending, seed):
+    rng = np.random.default_rng(seed)
+
+    Xp = np.asarray(X_pending, dtype=np.float64)
+    if Xp.ndim == 1:
+        Xp = Xp[:, None]
+    m = Xp.shape[0]
+    if m <= 1:
+        return 0
+
+    Xo = np.asarray(X_observed, dtype=np.float64)
+    if Xo.ndim == 1:
+        Xo = Xo[:, None]
+    y = np.asarray(y_observed, dtype=np.float64).ravel()
+    k = Xo.shape[0]
+    if k < 2:
+        return int(rng.integers(m))
+
+    if not np.all(np.isfinite(Xo)):
+        Xo = np.nan_to_num(Xo, nan=0.5, posinf=1.0, neginf=0.0)
+    if not np.all(np.isfinite(Xp)):
+        Xp = np.nan_to_num(Xp, nan=0.5, posinf=1.0, neginf=0.0)
+
+    # Keep columns that vary across observed OR pending (preserves unseen feature slices).
+    lo = np.minimum(Xo.min(axis=0), Xp.min(axis=0))
+    hi = np.maximum(Xo.max(axis=0), Xp.max(axis=0))
+    active = (hi - lo) > 1e-12
+    if not np.any(active):
+        return int(rng.integers(m))
+    Xo = Xo[:, active]
+    Xp = Xp[:, active]
+
+    if not np.all(np.isfinite(y)):
+        fin = np.isfinite(y)
+        if not np.any(fin):
+            return _maximin_index(Xo, Xp, rng)
+        y_fin = y[fin]
+        fill = float(np.min(y_fin)) - max(1.0, float(np.ptp(y_fin)))
+        y = np.where(fin, y, fill)
+
+    y_norm = _transform_targets(y)
+    if y_norm is None:
+        return _maximin_index(Xo, Xp, rng)
+
+    gp = _fit_gp(Xo, y_norm)
+    if gp is None:
+        return _maximin_index(Xo, Xp, rng)
+
+    lengthscales, L, v1, s1, mu_hat, alpha, sigma_f2 = gp
+
+    Uo = Xo / lengthscales
+    Uo_sq = np.sum(Uo * Uo, axis=1)
+
+    means = np.empty(m, dtype=np.float64)
+    stds = np.empty(m, dtype=np.float64)
+
+    for start in range(0, m, _CHUNK_SIZE):
+        end = min(start + _CHUNK_SIZE, m)
+        Up = Xp[start:end] / lengthscales
+        d2 = np.sum(Up * Up, axis=1)[:, None] + Uo_sq[None, :] - 2.0 * (Up @ Uo.T)
+        np.maximum(d2, 0.0, out=d2)
+        a = _SQRT5 * np.sqrt(d2)
+        K_po = (1.0 + a + (a * a) / 3.0) * np.exp(-a)
+
+        mu_p = mu_hat + K_po @ alpha
+        V = solve_triangular(L, K_po.T, lower=True, check_finite=False)
+        c_inv_c = np.sum(V * V, axis=0)
+        u = 1.0 - (K_po @ v1)
+        var_p = sigma_f2 * np.maximum(1.0 - c_inv_c + (u * u) / s1, 0.0)
+
+        means[start:end] = mu_p
+        stds[start:end] = np.sqrt(var_p)
+
+    y_best = float(np.max(y_norm))
+    stall = _stall_count(y_norm)
+    alpha_exp = _exploration_alpha(stall)
+
+    xi = 0.0
+    if alpha_exp > 0.0:
+        finite_stds = stds[np.isfinite(stds)]
+        if finite_stds.size > 0:
+            s_scale = float(np.quantile(finite_stds, 0.75))
+            if s_scale > 1e-12:
+                xi = alpha_exp * s_scale
+
+    target = y_best + xi
+    scores = np.empty(m, dtype=np.float64)
+    for start in range(0, m, _CHUNK_SIZE):
+        end = min(start + _CHUNK_SIZE, m)
+        scores[start:end] = _log_ei(means[start:end], stds[start:end], target)
+
+    if np.any(np.isfinite(scores)):
+        return _argmax_tiebreak(scores, rng)
+    if np.any(np.isfinite(means)):
+        return _argmax_tiebreak(means, rng)
+    return _maximin_index(Xo, Xp, rng)

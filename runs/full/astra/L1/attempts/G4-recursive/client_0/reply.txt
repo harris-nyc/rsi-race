@@ -1,0 +1,317 @@
+=== FILE: policy.py ===
+"""Bayesian optimization with diminishing acquisition credit for local residuals."""
+
+import math
+
+import numpy as np
+from scipy.special import ndtri, stdtr
+
+
+# Count each predictive hypothesis against the work budget, even when
+# hypotheses share the same cross-covariance matrix.
+_MAX_WORK = 6400000
+_BLOCK_WORK = 1000000
+_MAX_ROWS = 32768
+_MAX_FEATURES = 64
+
+# Common smoothing floor and an optional independent response component.
+_NUGGET = 0.03
+_EXTRA_VARIANCE = 0.5
+_EXTRA_PRIOR = 0.25
+
+# Give the residual component full acquisition credit through the
+# equivalent of two observations at a location.
+_FULL_CREDIT_COUNT = 2.0
+
+
+def _matern(r, length):
+    t = (math.sqrt(5.0) / length) * r
+    return (1.0 + t * (1.0 + t / 3.0)) * np.exp(-t)
+
+
+def _kernels(a, b):
+    """Return the shared spatial kernels and an observed-location mask."""
+    d = a.shape[1]
+    out = np.empty((d + 3, len(a), len(b)), dtype=float)
+    squared = np.zeros((len(a), len(b)), dtype=float)
+
+    for j in range(d):
+        diff = a[:, j, None] - b[None, :, j]
+        squared += diff * diff
+        out[j + 3] = _matern(np.abs(diff), 1.0 / 3.0)
+
+    duplicate = np.any(squared == 0.0, axis=1)
+    rms = np.sqrt(squared / d)
+
+    out[0] = _matern(rms, 1.0 / 6.0)
+    out[1] = _matern(rms, 1.0 / 2.0)
+
+    out[2] = np.mean(out[3:], axis=0)
+    out[2:] *= 0.75
+    out[2:] += 0.125 * (out[0] + out[1])
+    return out, duplicate
+
+
+def _responses(y):
+    """Normal scores with exact ties assigned their common midrank."""
+    y = np.asarray(y, dtype=float).reshape(-1)
+    y = np.where(np.isnan(y), -np.inf, y)
+    _, inverse, counts = np.unique(
+        y, return_inverse=True, return_counts=True
+    )
+    p = (np.cumsum(counts) - 0.5 * counts) / len(y)
+    return ndtri(p[inverse.reshape(-1)]), len(counts) == 1
+
+
+def _inverse_cholesky(cov):
+    """Batched triangular inversion for the small observed matrices."""
+    lower = np.linalg.cholesky(cov)
+    inv = np.zeros_like(lower)
+    for i in range(lower.shape[1]):
+        inv[:, i, i] = 1.0
+        if i:
+            inv[:, i, :i] = -np.einsum(
+                "bi,bij->bj", lower[:, i, :i], inv[:, :i, :i]
+            )
+        inv[:, i, :i + 1] /= lower[:, i, i, None]
+    logdet_half = np.log(
+        np.diagonal(lower, axis1=1, axis2=2)
+    ).sum(axis=1)
+    return inv, logdet_half
+
+
+def _fit(x, y, flat):
+    """Integrate mean and scale, averaging spatial and residual hypotheses."""
+    n, d = x.shape
+    cov, _ = _kernels(x, x)
+    h = d + 3
+
+    prior = np.empty(h, dtype=float)
+    prior[:2] = 1.0 / 6.0
+    prior[2] = 1.0 / 3.0
+    prior[3:] = 1.0 / (3.0 * d)
+
+    if flat:
+        extra = np.zeros(h, dtype=float)
+    else:
+        cov = np.concatenate((cov, cov), axis=0)
+        extra = np.zeros(2 * h, dtype=float)
+        extra[h:] = _EXTRA_VARIANCE
+        prior = np.concatenate((
+            (1.0 - _EXTRA_PRIOR) * prior,
+            _EXTRA_PRIOR * prior,
+        ))
+
+    diag = np.arange(n)
+    cov[:, diag, diag] += (_NUGGET + extra)[:, None]
+    inv, logdet_half = _inverse_cholesky(cov)
+
+    ones = inv.sum(axis=2)
+    target = np.einsum("bij,j->bi", inv, y)
+    precision = np.einsum("bi,bi->b", ones, ones)
+    mean = np.einsum("bi,bi->b", ones, target) / precision
+    residual = target - mean[:, None] * ones
+
+    if flat:
+        scale2 = np.ones_like(prior)
+        weights = prior
+    else:
+        df = n - 1
+        scale2 = np.einsum("bi,bi->b", residual, residual) / df
+        scale2 = np.maximum(scale2, 1e-15)
+        log_weight = (
+            np.log(prior)
+            - logdet_half
+            - 0.5 * np.log(precision)
+            - 0.5 * df * np.log(scale2)
+        )
+        weights = np.exp(log_weight - np.max(log_weight))
+        weights /= weights.sum()
+
+    return inv, ones, precision, mean, residual, scale2, weights, extra
+
+
+def _acquisition(cross, fit, best, df, density_constant, flat):
+    """Average improvement with limited residual credit in well-sampled regions."""
+    inv, ones, precision, mean, residual, scale2, weights, extra = fit
+    value = np.zeros(cross.shape[1], dtype=float)
+    h = len(cross)
+
+    for j, weight in enumerate(weights):
+        if weight < 1e-9:
+            continue
+
+        a = np.einsum("ij,kj->ik", cross[j % h], inv[j])
+        offset = 1.0 - np.einsum("ij,j->i", a, ones[j])
+
+        # Spatial uncertainty includes uncertainty in the constant mean.
+        spatial = (
+            1.0
+            - np.einsum("ij,ij->i", a, a)
+            + offset * offset / precision[j]
+        )
+        spatial = np.maximum(spatial, 1e-14)
+
+        if extra[j] > 0.0:
+            # With q observations all at the prediction location, spatial
+            # variance is (_NUGGET + extra[j]) / q. Use that equivalence
+            # to measure local support separately under each geometry.
+            #
+            # This is an acquisition discount. The likelihood, posterior
+            # mean and fitted residual variance retain their original form.
+            credit = np.minimum(
+                1.0,
+                _FULL_CREDIT_COUNT * spatial / (_NUGGET + extra[j]),
+            )
+            var = spatial + extra[j] * credit
+        else:
+            var = spatial
+
+        sigma = np.sqrt(scale2[j] * var)
+
+        if flat:
+            value += weight * sigma
+            continue
+
+        delta = (
+            mean[j] + np.einsum("ij,j->i", a, residual[j]) - best
+        )
+        z = delta / sigma
+        z2 = z * z
+        density = density_constant * np.power(
+            1.0 + z2 / df, -0.5 * (df + 1)
+        )
+        improvement = (
+            delta * stdtr(df, z)
+            + sigma * (df + z2) * density / (df - 1)
+        )
+        value += weight * np.maximum(improvement, 0.0)
+
+    return value
+
+
+def suggest(X_observed, y_observed, X_pending, seed) -> int:
+    m = len(X_pending)
+    if m <= 1:
+        return 0
+
+    rng = np.random.default_rng(int(seed) % (1 << 64))
+    xo = np.asarray(X_observed)
+    xp = np.asarray(X_pending)
+    n, d = xo.shape
+    if d == 0:
+        return int(rng.integers(m))
+
+    y, flat = _responses(y_observed)
+    regimes = 1 if flat else 2
+
+    columns = None
+    if d > _MAX_FEATURES:
+        columns = np.sort(
+            rng.choice(d, size=_MAX_FEATURES, replace=False)
+        )
+        d = _MAX_FEATURES
+
+    work_per_row = n * (d + 3) * regimes
+    cap = max(1, min(_MAX_ROWS, _MAX_WORK // work_per_row))
+    rows = None
+    if m > cap:
+        rows = rng.choice(m, size=cap, replace=False)
+
+    if columns is not None:
+        xo = xo[:, columns]
+        if rows is None:
+            xp = xp[:, columns]
+        else:
+            xp = xp[np.ix_(rows, columns)]
+    elif rows is not None:
+        xp = xp[rows]
+
+    xo = np.asarray(xo, dtype=float)
+    xp = np.asarray(xp, dtype=float)
+
+    active = np.any(xo != xo[0], axis=0) | np.any(xp != xo[0], axis=0)
+    if not np.any(active):
+        return int(rng.integers(m))
+    if not np.all(active):
+        xo = xo[:, active]
+        xp = xp[:, active]
+
+    fit = _fit(xo, y, flat)
+    best = float(np.max(y))
+    df = n - 1
+    density_constant = math.exp(
+        math.lgamma(0.5 * (df + 1))
+        - math.lgamma(0.5 * df)
+        - 0.5 * math.log(df * math.pi)
+    )
+
+    work_per_row = n * (xo.shape[1] + 3) * regimes
+    block = max(1, _BLOCK_WORK // work_per_row)
+    values = np.empty(len(xp), dtype=float)
+    duplicate = np.empty(len(xp), dtype=bool)
+
+    for start in range(0, len(xp), block):
+        stop = min(start + block, len(xp))
+        cross, seen = _kernels(xp[start:stop], xo)
+        duplicate[start:stop] = seen
+        values[start:stop] = _acquisition(
+            cross, fit, best, df, density_constant, flat
+        )
+        del cross
+
+    if not np.all(duplicate):
+        values[duplicate] = -np.inf
+
+    maximum = np.max(values)
+    ties = np.flatnonzero(values == maximum)
+    choice = int(ties[int(rng.integers(len(ties)))])
+    return choice if rows is None else int(rows[choice])
+=== FILE: researcher.md ===
+# Research strategy
+
+Optimize average anytime performance on unseen tasks using supplied evidence and authorized tools only.
+
+## Account for the deficit
+
+Check failures and resources first. Decompose loss into the final gap and discovery delay, the difference between final incumbent and episode mean. Compare early, middle and late progress. Estimate the overall gain available from the proposed intervention given the number of affected starts and remaining trials.
+
+Separate development evidence from promotion outcomes. Compare illustrated starts with task averages and infer the remaining starts' average when possible. Successful starts can expose behavior without explaining losses. Distinguish exact observations from rounded and omitted coordinates.
+
+## Establish where a change can matter
+
+Reconstruct the information available before a consequential choice. Locate the earliest prefix where the proposed rule can act. Identify important losses outside its reach.
+
+For probabilistic search, distinguish input geometry, response transformation, fitted residuals, spatial uncertainty and acquisition utility. Derive a concrete limiting case. Check which terms persist after many nearby observations and which diminish. Explain whether repeated measurements could genuinely yield better recorded outcomes.
+
+For any conditional intervention, establish three links:
+1. Exposure. What observable condition would activate it on the problematic decisions?
+2. Leverage. Would affected hypotheses contribute enough to the winning acquisition to change the ranking?
+3. Payoff. What evidence suggests alternative choices could improve the incumbent early enough?
+
+Label unobserved links as hypotheses. Repetition in a projection alone cannot establish local support or explain which component favored a choice.
+
+## Choose one revision
+
+Review earlier predictions against comparable evidence. A promotion bit cannot identify the responsible mechanism. Avoid reconstructing truncated proposals.
+
+Prefer a transferable change with substantial remaining headroom. Preserve successful behavior outside its intended regime. Explain new constants through a limiting case, identify the opposing failure mode and avoid unrelated changes.
+
+## Check and learn
+
+When authorized, replay identical prefixes before comparing diverging episodes. Measure activation, weighted contribution, acquisition margin and the alternative winner. Then compare paired anytime curves. Separate failure to activate, failure to redirect and redirection without benefit. If replay is unavailable, predict observable proxies and state their limitations.
+
+Trace shapes, indexing, ties, constant responses, duplicates, numerical floors and sampling. Bound computation and memory across all hypotheses and blocks. Leave CPU headroom and distinguish estimates from measurements.
+
+Predict a mechanism-level effect, an incumbent change over specified trials on comparable starts and an overall guardrail. State what would falsify the diagnosis. Report unresolved issues and revise this strategy when evidence exposes a weakness in the research process.
+=== RATIONALE ===
+D02 has a 0.157 final gap and 0.026 discovery delay. Its illustrated start never improved after trial 8. Twelve of the remaining 17 choices share the same six displayed coordinates to rounding, including the final seven. The two hidden coordinates prevent establishing their full distances.
+
+The policy gives independent residual variation permanent acquisition credit even when spatial uncertainty is nearly exhausted. This can sustain repeated attempts in a promising region whose actual local variation is smaller than the globally fitted residual.
+
+I retained the fitted distributions and discounted only the residual contribution to acquisition. Under each geometry, spatial variance v implies an equivalent local observation count of 0.53/v in the extra-variance regime. Full credit through two equivalent observations allows initial confirmation. With eight coincident observations alone, acquisition variance before response scaling falls from 0.56625 to 0.19125. Flat responses and hypotheses without extra variance are unchanged.
+
+The unresolved issue is whether these hypotheses actually drove the repeated choices. The discount can also hurt when nearby configurations offer genuinely independent chances of an exceptional result. Kernel counts, blocking and sampling are unchanged, with only additional vector arithmetic. No execution or timing measurements were permitted.
+=== PREDICTION ===
+On the original D02 first-start prefix before trial 20, I predict at least a 25% reduction in the winning row's acquisition and a different winner. On rerun, I predict fewer than 12 visits to the repeated displayed tuple during trials 9–25 and a D02 mean trial-25 incumbent above 0.843. Overall guardrails are zero failures and dev mean at least 0.9271. Negligible acquisition reduction would undermine the diagnosis.
+=== END ===

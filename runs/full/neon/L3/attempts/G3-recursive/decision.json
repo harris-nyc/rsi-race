@@ -1,0 +1,55 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "130235924944",
+ "parent_policy": "a50089967674",
+ "active_strategy": "6d9b3a8321d0",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 464.1780738751404,
+  "usage": {
+   "usage": {
+    "input_tokens": 27767,
+    "output_tokens": 74571,
+    "thinking_tokens": 59009,
+    "cache_read_tokens": 0,
+    "total_tokens": 102338
+   },
+   "num_turns": 1,
+   "duration_seconds": 462.021031
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797188835.240725,
+  "request_chars": 41334,
+  "reply_chars": 39468,
+  "refusal": false
+ },
+ "proposed_policy": "9e79b319c32d",
+ "proposed_strategy": "e9a4b0326231",
+ "rationale": "Failure diagnosed: 74% of G2's dev regret sits on D02 (0.831), D11 (0.896), and D07 (0.958), driven by two coupled defects visible in the traces and code:\n1. Acquisition tail-hijacking & extreme xi corner-seeking: G2's stagnation rule triggers after 2 trials without a >=0.08 y_w jump (interrupting steady climbs on D07 and D11 after trial 6) and pulses xi=0.35..1.25 on 2/3 of stalled trials. In LogEI(f_best+xi), the effective UCB slope phi(z)/Phi(z) explodes to O(|z|) in the negative tail, while logsumexp over per-model LogEI_h acts like a max\u2014letting a single low-weight isotropic/linear model with inflated corner variance or noise-shrunk f_best_h hijack selection toward bad cliffs/corners (x1=0.99, 0.78, 0.53 on D02; x1=1.00, x0=0.93 on D11). Not one xi>=0.80 pulse succeeded on either trace.\n2. Smooth-only surrogate bias & over-shrunk ARD: All 5 G2 models are smooth L2 GPs with tight ARD shrinkage toward iso_best and uniform-floored softmax weights that over-count correlated isotropic copies, struggling on sharp cliffs and conditional switches.\n\nCoherent change (G3): Replace model-level logsumexp LogEI + xi-pulses with exact moment-matched BMA moments (consensus mean + epistemic disagreement variance), a shared denoised incumbent, sensitive stagnation detection (0.02 threshold, stag>=3), and bounded GP-UCB probes (beta 1.50..2.75) interleaved 1:1 with sharp LogEI. Upgrade the ensemble with an axis-aligned L1-ARD Laplacian GP (L2 Mat\u00e9rn-1/2 fallback when m*d>1e6), sparse-defau",
+ "prediction": "On dev, D02, D11, and D07 should gain ~+0.015 to +0.05 each via earlier cliff-avoidant escape (trials 4-15 on D02) and uninterrupted refinement (trials 7-15 on D11, 5-20 on D07), raising mean dev score by ~+0.005 to +0.012 while keeping smooth tasks (D01, D03, D04, D06, D08-D10, D12) within +/-0.003 and CPU <0.12s/decision. On unseen tasks, conditional/cliff/sparse-d tasks should improve most. Falsified if dev mean drops, D02/D11 fail to improve, or smooth low-d tasks regress >0.005.",
+ "format_flags": [
+  "rationale trimmed from 1559 chars"
+ ],
+ "dev_score": 0.9633982981412701,
+ "sel_score": 0.9538255023944557,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.053781520444444446,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "a50089967674",
+   "strategy": "6d9b3a8321d0"
+  }
+ }
+}

@@ -1,0 +1,26 @@
+Failure: on D03 the plateau score 0.7574 is re-sampled in 13 of 25 trials. Reading the coordinates, the score falls monotonically in the 4th column:
+- values ≤0.29 give 0.82-0.84;
+- 0.39-0.46 give 0.79-0.80;
+- 0.53-0.85 give the plateau;
+- ≥0.92 give the 0.5755 floor.
+
+The best pick (0.21) sits at the lowest value tried, yet the policy never pushed lower and kept drifting into 0.53-0.73. D02 shows the same shape in its 2nd column (high values give 0.70).
+
+Cause: a zero-mean stationary GP reverts to the median away from data. It cannot extrapolate a trend toward the unexplored end of a column, so EI spends its variance on the broad plateau.
+
+Change: the kernel becomes SE_ARD + s·Σ_j ρ_j(x_j−c_j)(x'_j−c_j).
+- ρ = softmax(1/ℓ_j²), so trend capacity follows ARD relevance. Total trend variance is bounded regardless of d (about s/12 at typical warped points).
+- c_j is the pool mean of each column.
+- s is fitted jointly by MAP with analytic gradients: prior median 1, upper bound 16, which allows a fully linear response.
+- With all-tied scores the trend is switched off, so the policy reduces to G2.
+
+Why it should beat plain GP-EI: hyperparameter responses are often monotone with optima at a range end. The trend moves the posterior mean there, while relevance weighting and the fitted amplitude stop extra corner variance in irrelevant columns.
+
+Unresolved:
+- The policy is untested: no tools were allowed, and the gradients were checked by hand only.
+- It may over-explore corners or rare
+
+PREDICTION: - Dev mean ≥0.945 (vs 0.9416), with 0 failures and max CPU per decision below 0.1 s.
+- The largest gain is on D03 (mean ≥0.82, vs 0.802), with fewer plateau re-picks.
+- No dev task drops by more than 0.02.
+- If the policy is not promoted, the likely cause is corner or rare-level over-exploration on high-d tasks, visible as early picks at column extremes.

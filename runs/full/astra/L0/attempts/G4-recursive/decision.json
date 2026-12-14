@@ -1,0 +1,51 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "415529a4efb7",
+ "parent_policy": "f8fd5ff0115f",
+ "active_strategy": "9974af157fd7",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 175.1382377082482,
+  "usage": {
+   "input_tokens": 22144,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 9362,
+   "reasoning_output_tokens": 6001
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139942.715014,
+  "request_chars": 21996,
+  "reply_chars": 13651,
+  "refusal": false
+ },
+ "proposed_policy": "89bdc3c7552c",
+ "proposed_strategy": "81498b579e1d",
+ "rationale": "D02 accounts for approximately 27% of the development deficit. Its mean incumbent rises only from 0.810 to 0.819 over the first five trials. The illustrated search initially extrapolates from a good observation to a poor result, then makes its first gain at trial six. The other two starts average approximately 0.882 over the episode, so the difficulty extends beyond the illustrated start.\n\nThe current policy learns relative feature importance while fixing the correlation length on every transformed axis. At a separation of one third, the axis correlation is always about 0.48. Changing relevance cannot independently adjust how quickly similarity decays. This can make the search extrapolate too far on locally variable surfaces or too little on smoother ones. Unshown features and score noise are competing explanations.\n\nI marginalize over three geometrically spaced lengths, retaining half the prior mass on the original length. Shared relevance weights maximize regularized mixture evidence. Acquisition averages each component's expected improvement using its posterior probability. Flat histories retain the original search behavior.\n\nThe three kernels reuse one exponential per coordinate pair. Sampling limits, batching and optimization caps remain unchanged. Execution was prohibited, so runtime and performance remain unverified. A particular risk is that a few conflicting scores could favor excessive localization.",
+ "prediction": "On D02's illustrated start, I predict the shortest length receives more than its 25% prior mass on the first decision. Across its three starts, I predict a trial-five mean incumbent of at least 0.835, versus 0.819 currently. Broad score plateaus may regress if shorter correlations delay exploration beyond them.",
+ "format_flags": [
+  "researcher.md trimmed from 3034 chars"
+ ],
+ "dev_score": 0.9611828437116537,
+ "sel_score": 0.9492519921498249,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.029800509333333336,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "89bdc3c7552c",
+   "strategy": "81498b579e1d"
+  }
+ }
+}

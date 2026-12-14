@@ -1,0 +1,9 @@
+D02 and D11 account for about 64% of the total development shortfall. D02's traced start is representative of its mean. It found 0.847 at trial 2 and never improved. In 12 of the remaining 23 trials, its first coordinate was at most 0.01 or at least 0.99 at displayed precision. D11's trace is considerably better than its average, limiting what it explains.
+
+My hypothesis is that the smooth covariance can extrapolate local trends too confidently and undervalue nearby alternatives when performance changes sharply. Hidden coordinates and pool composition are competing explanations.
+
+I added a regularized, learned mixture of smooth and exponential correlations, shared across the existing additive and joint components. Both correlations match at one fitted length. At one tenth of that length, an equal mixture reduces correlation from approximately 0.992 to 0.965, allowing more local uncertainty. The acquisition, target transform and flat-score behavior remain unchanged.
+
+The risk is weaker exploitation of genuinely smooth objectives. The added exponential evaluations and analytic gradients are untested under the tool restriction. The existing work and memory caps remain in place.
+
+PREDICTION: Untested. On the same D02 traced start, I predict at most 9 of trials 3–25 at the specified first-coordinate extremes, down from 12. Across all starts of D02 and D11, I predict a mean trial-15 incumbent above 0.870, versus 0.861 currently. Reduced boundary concentration without a score gain would weaken the proposed mechanism.

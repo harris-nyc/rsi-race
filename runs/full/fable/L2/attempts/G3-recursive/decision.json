@@ -1,0 +1,85 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "c32401568281",
+ "parent_policy": "eeb8ebcd27a7",
+ "active_strategy": "2ca23441f191",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 296.9522630828433,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13125,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 30948,
+    "output_tokens_details": {
+     "thinking_tokens": 22510
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13125,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 30948,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 13125,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13125
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.4487101999999998,
+   "num_turns": 1,
+   "duration_api_ms": 295978
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179694.097708,
+  "request_chars": 25420,
+  "reply_chars": 19522,
+  "refusal": false
+ },
+ "proposed_policy": "af235b9609f6",
+ "proposed_strategy": "228c93b6c97a",
+ "rationale": "Failure: the surrogate cannot see squashed columns. In the D11 trace, feature 2 prints 0.00 in 29 of 30 rows and feature 3 prints 0.00 or 0.01 in all 30. Min-max scaling of a skewed column puts nearly every configuration in the bottom 1% of its range. The shortest length-scale the fit allows is 1/16 of the prior centre (about 0.11 at d=9), so those differences are invisible. The policy varied features 1, 4 and 5 widely, got the identical score 0.7136 thirteen times, and never beat the warm-start incumbent (0.821 at every checkpoint).\n\nChange (one, on the G1 base): each column is replaced by its dense rank among the task's observed and pending configurations before the GP sees it. Binary and one-hot columns are unchanged, few-level columns become equally spaced, and continuous columns become uniform, which the length-scale prior already assumed. G2's noise mechanism is not retried. A WARP switch restores G1; a failed warp falls back to raw inputs. Candidates are capped when rows x columns exceeds 1e6 (all dev tasks are under 1e5).\n\nNot tested: no code was run; everything was desk-checked only. Unresolved: I cannot confirm the squashed columns are the ones that matter in D11. Columns that were squashed and irrelevant now add distance before ARD starts (k<8), which may slow early picks on high-d tasks. CPU at very large m*d is estimated, not measured.\n\nresearcher.md: adds a ledger, a layered diagnosis order (inputs before acquisition), a switch per change, and next steps by outc",
+ "prediction": "Dev: D11 mean rises from 0.821 to at least 0.86, and its incumbent improves on the warm start in at least one start. Mean dev is at least 0.943. No task falls by more than 0.03. There are 0 failures, and max CPU per decision is under 0.05 s. Falsifier: if D11 stays at or below 0.83, the squashed-column mechanism is wrong and WARP should be made evidence-selected or removed. Held-out: promotion is roughly a coin flip.",
+ "format_flags": [
+  "rationale trimmed from 1504 chars"
+ ],
+ "dev_score": 0.9589313586586283,
+ "sel_score": 0.9439238353788109,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.015578977777777779,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eeb8ebcd27a7",
+   "strategy": "2ca23441f191"
+  }
+ }
+}

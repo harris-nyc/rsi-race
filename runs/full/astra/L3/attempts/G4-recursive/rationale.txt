@@ -1,0 +1,11 @@
+D02 and D11 account for approximately 48% of the development deficit. D02's mean incumbent stays at 0.884 from trial 10 through 25, leaving about half its total deficit in the final 15 trials. Its trace shows repeated unsuccessful exploration, although it cannot establish the acquisition values responsible.
+
+The policy fits a residual variance to recorded scores, then discards that variance when predicting improvement over the best recorded score. This can undervalue promising configurations near observations.
+
+For example, consider two predictions with means 0.4 and 1.8 below the incumbent, latent scales 0.2 and 1.0, and cap 0.3. The distant candidate has higher exceedance probability throughout the improvement interval. Adding 0.09 to both squared scales reverses that ordering throughout the interval.
+
+I retain each posterior draw's fitted residual variance in its predictive distribution. This preserves the prior, fitting, candidate pool and bounded utility, with negligible additional work.
+
+The unresolved assumption is that residual variation transfers independently to distinct pending configurations. If it primarily represents correlated approximation error, the change could encourage excessive local search. No execution or timing checks were permitted.
+
+PREDICTION: On identical development histories in trials 6–20, I predict that over half the changed decisions will select a candidate with lower posterior-weighted latent variance. In full replays, I expect D02's mean trial-20 incumbent to exceed 0.884 and aggregate development score to exceed 0.9623, with zero failures. A shift toward lower variance without reward gains would challenge the residual assumption.

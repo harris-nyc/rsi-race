@@ -1,0 +1,9 @@
+D08, D11 and D02 account for about 67% of the aggregate development deficit. D08's illustrated start was already optimal, while its average incumbent remained at 0.667 through trial 15. D11's illustrated start only improved at trial 25. Both traces show features crowded near zero at the displayed precision.
+
+The current kernel assigns correlation above 0.998 to coordinates 0.01 apart. Even fitting a large relevance weight cannot recover much distinction within such a narrow range. If many distinct configurations occupy that range, the policy can underestimate uncertainty there and spend trials elsewhere.
+
+I added a monotone, tie-aware input transformation using pooled observed and pending coordinates. Each axis moves toward normalized empirical midranks just enough to limit maximum discrepancy to one third of the kernel length scale. Binary and nearly uniform axes retain their original geometry. The predictive fit and acquisition are unchanged.
+
+Sorting adds work bounded by the existing candidate and feature caps. The revision is untested. Rounded coordinates may represent exact ties, and dense regions may genuinely have nearly constant responses. Either would weaken the proposed mechanism. Compressing sparse regions could also delay discovery of exceptional configurations.
+
+PREDICTION: On the same development starts, I predict D08's mean incumbent at trial 10 will exceed 0.80, versus 0.667 currently, and the overall mean will exceed 0.935 with zero failures. A plausible regression is slower early discovery on tasks whose best configurations occupy sparsely sampled feature extremes.

@@ -1,0 +1,14 @@
+Failure: the 1-nearest-neighbour greedy rule has no uncertainty estimate, so it stalls on ties and plateaus. In the D03 trace, 13 of 25 trials return exactly the incumbent value and the other 12 the low value, so the incumbent never moves from 0.660. D05 starts with all five scores tied, so its first picks are effectively arbitrary (incumbent 0.35 after 5 trials). D11 and D02 also plateau, at 0.869 and 0.894. The policy file itself reports standard GP expected improvement above this policy.
+
+Change (one component swap, surrogate plus acquisition): a GP with expected improvement, made robust for small samples.
+- Matern-5/2 kernel with per-feature lengthscales, fitted by a fixed-budget MAP search (isotropic grid, then coordinate doubling/halving under a weak prior); signal variance profiled; nugget from a grid.
+- Scores are low-tail winsorized and standardized, so failed runs do not flatten differences among good ones.
+- If all scores tie, pick the farthest pending point instead of a random one.
+- Constant columns are dropped; any numerical error falls back to a seeded random valid index.
+- Cost is at most 400 small Cholesky factorizations plus one pass linear in pending rows.
+
+researcher.md now asks for a wasted-trial and tie check, one component per revision, and code that can be verified without execution.
+
+Unresolved: no tools were allowed, so this code has never been run. Correctness rests on reading it, and the constants are untuned defaults. Per-feature lengthscales fitt
+
+PREDICTION: Dev: 0 failures; max CPU per decision under 0.3 s. Mean dev score rises from 0.911 to at least 0.925. Gains concentrate on plateau/tie tasks: D05 mean at least 0.80 (from 0.69), and D03, D02, D11 each improve. Tasks already above 0.97 change by less than 0.01 either way, and may dip slightly in trials 1-3 from extra exploration. Wrong if the dev mean is below 0.915 or any episode fails. I expect promotion if the margin is 0.005 or less.

@@ -1,0 +1,55 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "7baa1105d815",
+ "parent_policy": "c02425707b8c",
+ "active_strategy": "522bb0d4886c",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 527.5063503752463,
+  "usage": {
+   "usage": {
+    "input_tokens": 23745,
+    "output_tokens": 80205,
+    "thinking_tokens": 69142,
+    "cache_read_tokens": 0,
+    "total_tokens": 103950
+   },
+   "num_turns": 1,
+   "duration_seconds": 525.306934
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797201050.529121,
+  "request_chars": 31487,
+  "reply_chars": 29349,
+  "refusal": false
+ },
+ "proposed_policy": "0ac093793a6f",
+ "proposed_strategy": "2fe732b28f4c",
+ "rationale": "Previous rejections (G2 target warp, G3 noisy incumbent, G4 acquisition anti-myopia) all left G1's core surrogate intact: a single MAP-estimated C^2 Mat\u00e9rn-5/2 GP. Two coupled surrogate failures drive the remaining regret without being fixable by acquisition heuristics alone:\n1. Small-k MAP hyperparameter collapse (k=5..29, d=6..18): fitting d+2 ARD parameters by point-estimate MAP commits to one lengthscale-noise mode, causing ARD feature suppression in early/high-d trials (D07, D11) and short-ell/low-noise lock-in on noisy local basins (D02 trials 7-25) instead of averaging with smoother higher-noise explanations where cluster variance collapses.\n2. C^2 kernel misspecification: Mat\u00e9rn-5/2 overshoots across sharp plateaus (creating phantom peaks near x3=0.58-0.67 in D03 trials 1-4) and distorts conditional/categorical branch switches (D02) with Euclidean distance.\n\nChange: Upgrade G1 to a Fully Bayesian Stacked Multi-Kernel GP while keeping G1's target warp, dual rank/raw views, and gentle stall offset:\n- Add an ARD L1-Exponential kernel (exact product/Hamming kernel on binary columns, zero C^0 plateau overshoot, linear-in-d lengthscale prior) alongside Mat\u00e9rn-5/2.\n- Marginalize hyperparameters via Elliptical Slice Sampling over the REML posterior (with tightened signal/noise priors so noisy draws cannot hijack integrated EI).\n- Weight active (kernel, view) models by concave Bayesian Stacking over exact closed-form Universal Kriging LOO-CV log predictive densities, and integ",
+ "prediction": "Dev mean should rise from 0.9585 to ~0.964-0.970 (with 0 failures and CPU/decision ~0.08-0.20s), driven by faster plateau escape in trials 1-6 (D03, D04), earlier discovery on high-d tasks (D07, D11), and escaping the single-slice local lock-in on conditional/multimodal spaces (D02), while holding smooth tasks (D01, D05, D06, D08-D10, D12) within ~0.002 of G1. Falsified if smooth-task early trials regress >0.005 on average or if D02/D03/D11 fail to gain meaningfully.",
+ "format_flags": [
+  "rationale trimmed from 1539 chars"
+ ],
+ "dev_score": 0.9611557961828298,
+ "sel_score": 0.9578594988853564,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.07578271644444444,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "0ac093793a6f",
+   "strategy": "2fe732b28f4c"
+  }
+ }
+}

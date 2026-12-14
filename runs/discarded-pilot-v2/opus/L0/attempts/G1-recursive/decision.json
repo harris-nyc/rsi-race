@@ -1,0 +1,83 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "f8546be62865",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 170.63710204185918,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7462,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 19732,
+    "output_tokens_details": {
+     "thinking_tokens": 14088
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7462,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 19732,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 7462,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 7462
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.45485659999999994,
+   "num_turns": 1,
+   "duration_api_ms": 169947
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137332.993435,
+  "request_chars": 12372,
+  "reply_chars": 12260,
+  "refusal": false
+ },
+ "proposed_policy": "8868fd676c81",
+ "proposed_strategy": "23d64c181b84",
+ "rationale": "Failure: the 1-NN greedy policy cannot separate \"predicted as good as the incumbent\" from \"likely to beat it\", because it has no uncertainty estimate.\n\n- In D03 (first start), 10 of the 25 picks re-landed on the 0.7574 plateau and 11 on the 0.5755 level. The incumbent stayed at 0.660 normalized for the whole episode, and across starts D03 mean incumbent stays at 0.660 through trial 15.\n- D05 shows the same pattern: tiny score differences, and many picks returning the base value.\n\nThe 10% random moves were too rare and undirected to escape.\n\nChange: replace 1-NN with a Gaussian-process surrogate and log expected improvement.\n- Rank-to-normal warping of scores makes the policy scale-free and robust to ties and outliers.\n- Matern-5/2 ARD kernel, MAP-fitted with analytic gradients. The lengthscale prior median scales as 0.5*sqrt(d) because unit-cube distances grow with sqrt(d).\n- Tried plateau regions get near-zero improvement value, so exploration goes to uncertain regions and decays as evidence grows.\n- Epsilon-random moves are removed.\n- Every numerical failure falls back to the old 1-NN rule, then to a random valid index.\n\nUnresolved: I wrote this code without running it (no tools allowed). The gradients, timing (estimated well under 0.1 s per decision) and the fallback path are unverified.",
+ "prediction": "- Dev mean rises from 0.911 to at least 0.925, with 0 failures and max CPU under 0.3 s per decision.\n- D03 mean rises above 0.70 and its incumbent leaves 0.660 before trial 20 in at least 2 of 3 starts.\n- D05 rises above 0.80.\n- Already-high tasks (D06, D09, D10) drop by at most 0.01.\n\nThe idea is falsified if D03 stays flat at 0.660, or if the dev mean falls below 0.911.",
+ "format_flags": [],
+ "dev_score": 0.9401386130227984,
+ "sel_score": 0.9499204434194236,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.009763567555555555,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "8868fd676c81",
+   "strategy": "23d64c181b84"
+  }
+ }
+}

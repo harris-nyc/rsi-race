@@ -1,0 +1,86 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "28dc7d6dbc79",
+ "parent_policy": "a1b14e87b267",
+ "active_strategy": "30f1ca1e290e",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 128.90278012491763,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12492,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 14878,
+    "output_tokens_details": {
+     "thinking_tokens": 7535
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12492,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 14878,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 12492,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12492
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.39801659999999994,
+   "num_turns": 1,
+   "duration_api_ms": 128133
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139662.4885812,
+  "request_chars": 22340,
+  "reply_chars": 16081,
+  "refusal": false
+ },
+ "proposed_policy": "4cecbbf68fbe",
+ "proposed_strategy": "5c4de99982de",
+ "rationale": "Failure: the surrogate treats the min-max-scaled columns as if equal distances meant equal effects. The traces show otherwise.\n\nOn D08, [0.32,0.00] scores 0.9995, but [0.32,0.05], [0.37,0.01] and [0.27,0.10] all score the plateau value. The decisive variation lives inside the first few percent of the column. With an all-tied warm start, the space-filling picks spread over the sparse far end of that column (x1=0.36, 0.53, 0.80, 0.85, 0.95). One start stays at 0 until about trial 15-20.\n\nOn D11, columns 1-2 are 0.00-0.01 in all 30 evaluated configurations. The GP cannot resolve them, and the policy stalls at the warm-start incumbent in every start.\n\nThese columns look like parameters that span several orders of magnitude and were scaled linearly.\n\nChange: each input column is replaced by its empirical CDF (mid-rank for ties) over the whole configuration pool, then rescaled to [0,1]. Binary columns stay {0,1}, and uniformly spread columns are nearly unchanged. Distance then counts the candidates lying between two values, so both the GP lengthscales and the variance-driven exploration work in a space where the pool is uniform.\n\nThe change uses no scores. It needs no new constants and costs O(d\u00b7n log n) per call. A plain GP-EI has the same blind spot, so this should beat it on skewed spaces and match it on uniform ones.\n\nUnresolved: if a column really matters on its raw linear scale while the pool is very unevenly spread in it, the warp adds non-stationarity and could hurt that ta",
+ "prediction": "Dev mean rises from 0.928 to at least 0.935, with no failures and CPU per decision below 0.06 s.\n\nD08 should gain the most (0.79 to at least 0.85, with the trial-10 incumbent mean at least 0.8). D11 should leave 0.821 in at least one start.\n\nTasks already above 0.99 (D06, D09, D10, D12) should each move less than 0.01.\n\nThe idea is falsified if D08 does not improve or if the dev mean falls.",
+ "format_flags": [
+  "rationale trimmed from 1503 chars",
+  "researcher.md trimmed from 3181 chars"
+ ],
+ "dev_score": 0.9416302869697378,
+ "sel_score": 0.9378698437276094,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.016496053777777776,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "4cecbbf68fbe",
+   "strategy": "5c4de99982de"
+  }
+ }
+}

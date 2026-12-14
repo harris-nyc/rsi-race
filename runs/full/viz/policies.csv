@@ -1,0 +1,104 @@
+policy,used_as,heldout_score,valid,cpu_mean_s,cpu_max_s,loc,chars,tags,sel_score
+0148fa8f0e44,astra/L0:G1,0.9193359547651612,False,0.03948912520431514,0.3827619999999996,160,7028,gaussian process;expected improvement;kernel regression,0.938472986857646
+02dde05502a9,fable/L1:G2;fable/L1:G3,0.9240869620038098,True,0.03267104390243903,0.23776300000000017,339,13489,gaussian process;expected improvement;kernel regression;nearest neighbours,0.947697460303259
+03a954b07017,rejected candidate (post-hoc),0.9196053694702638,True,0.16325344975609757,0.5986860000000003,271,11382,gaussian process;expected improvement;kernel regression,0.9444432664866641
+07c70dc726bc,rejected candidate (post-hoc),0.9232047588315664,True,0.02667531756097561,0.18398899999999996,340,15035,gaussian process;expected improvement;kernel regression,0.9496843086331201
+0ac093793a6f,neon/L2:G5,0.9333368816986916,False,0.1816591246935774,1.047281,604,24427,expected improvement;kernel regression;ensemble of surrogates,0.9578594988853564
+0c3e3faa8b7d,rejected candidate (post-hoc),0.917397015140748,True,0.2757928378861789,0.8590809999999998,222,8806,gaussian process;expected improvement;kernel regression,0.9377700736997051
+0cc7eb4b6e48,fable/L3:G1,0.9191301725930778,True,0.015591701788617886,0.11233899999999974,248,9595,gaussian process;expected improvement;kernel regression,0.9451095742850161
+0e3154755d94,opus/L1:G5,0.9187605500461731,True,0.1392893463414634,0.594638,376,15544,gaussian process;expected improvement;rank / quantile transform,0.9511531305070878
+117a5bfb7b92,rejected candidate (post-hoc),0.9199397400841599,True,0.1067644081300813,0.535973,206,7947,gaussian process;expected improvement;kernel regression,0.9392444921750133
+168e18fab1db,rejected candidate (post-hoc),0.9238607141766402,True,0.04692556292682927,0.24071100000000012,223,9202,gaussian process;expected improvement;kernel regression;rank / quantile transform;exploration schedule,0.9461107812565259
+17efdfa1cbc7,neon/L0:G5,0.9388219530184104,True,0.16119647528455283,0.7631300000000003,635,24427,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.9568462381984376
+197429d906f5,rejected candidate (post-hoc),0.9300802920042432,True,0.10465652341463415,0.7260790000000004,512,20209,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.9500788895279775
+1a07a372f35d,astra/L1:G3;astra/L1:G4;astra/L1:G5,0.9184928471820998,True,0.11649012780487804,0.6270519999999999,197,7571,gaussian process;expected improvement;kernel regression,0.9457393557296815
+1b7ec4243c59,opus/L0:G5,0.926010501252502,True,0.08595900682926828,0.45454600000000056,364,16212,gaussian process;kernel regression,0.9497082114052947
+1c0e753e8ae0,rejected candidate (post-hoc),0.9118139887848716,True,0.10937398894308943,0.37724899999999995,241,10045,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9336513647203935
+1f06ae0d85ae,rejected candidate (post-hoc),0.9219764992218622,True,0.027423962113821136,0.15625699999999965,418,17004,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9482651046871673
+29111a4ef3c7,astra/L1:G1;astra/L1:G2,0.9173525821784987,True,0.0978601024390244,0.4279470000000001,179,7151,gaussian process;expected improvement;kernel regression,0.9400711810137995
+291d87c11404,astra/L2:G1;astra/L2:G2;astra/L2:G3;astra/L2:G4;astra/L2:G5,0.9154164483794244,True,0.13692632829268295,0.5008159999999999,161,7125,gaussian process;expected improvement;kernel regression,0.9502409713697173
+2d925969f513,rejected candidate (post-hoc),0.9222682967713088,True,0.030981673170731704,0.18295899999999987,380,16267,gaussian process;expected improvement;kernel regression,0.951865408844449
+316faddde8f2,rejected candidate (post-hoc),0.934630654302366,True,0.17689468845528458,0.8132950000000001,912,36052,gaussian process;expected improvement;ucb / optimism;kernel regression;rank / quantile transform,0.9552342269649109
+36d42b99d78c,neon/L0:G1,0.9282590101556305,True,0.05478713658536586,0.3272010000000005,352,13789,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.950291256053521
+3bb7792f0a1f,rejected candidate (post-hoc),0.9105235485395289,True,0.02307292,0.12570199999999998,204,8060,gaussian process;expected improvement;rank / quantile transform,0.9265529149402282
+4060e7a7f789,neon/L4:G1;neon/L4:G2,0.920265462972799,True,0.04761016032520325,0.23414499999999983,409,16067,gaussian process;expected improvement;rank / quantile transform,0.9492995271960364
+46359d6fa9dc,fable/L1:G4;fable/L1:G5,0.9235218716051836,True,0.02900198699186992,0.16311500000000034,380,15241,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9488233860606259
+46de73efa8d8,rejected candidate (post-hoc),0.9321084767397034,True,0.06602815918699187,0.18406499999999992,626,25076,gaussian process;expected improvement;rank / quantile transform;ensemble of surrogates,0.9553756715943639
+4cecbbf68fbe,opus/L0:G2,0.9205393791451205,True,0.037368277398373985,0.1739360000000003,256,10901,gaussian process,0.9378698437276094
+4d2c0f332610,opus/L0:G3;opus/L0:G4,0.9213205420892574,True,0.049583765203252035,0.19891799999999993,303,12936,gaussian process;kernel regression,0.9466477118909072
+506aa1b9272f,rejected candidate (post-hoc),0.9343450804319741,True,0.18420361154471543,0.8959080000000013,734,29050,gaussian process;expected improvement;tree ensemble;kernel regression;rank / quantile transform;ensemble of surrogates,0.9485410125094219
+53702585bf02,opus/L2:G2,0.915607876496619,True,0.023248338536585367,0.14828800000000042,202,7926,gaussian process;expected improvement;rank / quantile transform,0.9415977188735437
+54cd227f7ebb,neon/L1:G3;neon/L1:G4;neon/L1:G5,0.928406255445568,True,0.024384841626016257,0.11394100000000007,434,17092,gaussian process;expected improvement;rank / quantile transform,0.9578535233951063
+5c9c756a851f,fable/L3:G2;fable/L3:G3;fable/L3:G4;fable/L3:G5,0.9223365632090902,True,0.02864151528455285,0.18622099999999975,302,12341,gaussian process;expected improvement;kernel regression,0.9525516973509649
+60b7b412d358,rejected candidate (post-hoc),0.9274673252992724,True,0.03303927463414634,0.2041769999999996,273,11880,gaussian process;expected improvement,0.9536839215367283
+640caa63dd18,fable/L1:G1,0.9164728064265132,True,0.015102464227642276,0.08456099999999989,287,10584,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9420592259494127
+64f75b922b02,neon/L3:G1,0.9198836002211966,True,0.042093862601626016,0.21628900000000062,405,15920,gaussian process;expected improvement;rank / quantile transform,0.9446422611919928
+657d7714c1d2,opus/L2:G3,0.9191714876199243,True,0.03936871154471545,0.21868899999999947,233,9251,gaussian process;expected improvement;rank / quantile transform,0.949489633512026
+659774051bb6,opus/L3:G1,0.9180424313236857,True,0.02458071691056911,0.15407100000000007,196,8107,gaussian process;expected improvement;rank / quantile transform,0.9479076832806432
+69d189a982e4,rejected candidate (post-hoc),0.9235123789805544,True,0.10978249772357722,0.6104339999999997,490,18913,gaussian process;expected improvement;rank / quantile transform,0.948535657147426
+6ac1b72c1575,neon/L4:G4;neon/L4:G5,0.9335745779234774,True,0.1390837954471545,0.6353740000000005,616,23869,gaussian process;expected improvement;ucb / optimism;kernel regression;rank / quantile transform,0.9567734606898157
+6cb13a03c9ca,rejected candidate (post-hoc),0.9250428155201944,True,0.1547915531707317,0.565766,208,8463,gaussian process;expected improvement;kernel regression,0.9456125821770988
+6ec0645a1fef,astra/L3:G3;astra/L3:G4;astra/L3:G5,0.9249732324830822,True,0.11572751560975608,0.45306399999999947,210,8589,gaussian process;expected improvement;kernel regression,0.9548788310606681
+844d8cb9d762,opus/L2:G4,0.9233227121659547,True,0.11374021252032519,0.5082150000000001,292,11377,gaussian process;expected improvement;rank / quantile transform,0.9520127405046159
+85a06d9a3da1,opus/L4:G1;opus/L4:G2;opus/L4:G3,0.9123989585115017,True,0.06116963788617886,0.22431299999999954,175,7253,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9428056830293592
+85d380aaf54f,fable/L0:G1;fable/L0:G2;fable/L0:G3;fable/L0:G4;fable/L0:G5,0.9217449124444526,True,0.01637169918699187,0.08873200000000003,232,9440,gaussian process;expected improvement,0.9532187593293489
+87efc1d7f459,fable/L4:G3,0.9292297096866542,True,0.08199938081300813,0.4358310000000003,310,13632,gaussian process;expected improvement,0.9503742649765239
+89bdc3c7552c,astra/L0:G4;astra/L0:G5,0.9266704012999789,True,0.05946340682926828,0.2884349999999998,219,8770,gaussian process;expected improvement;kernel regression;rank / quantile transform;exploration schedule,0.9492519921498249
+8aef23fc4dc5,rejected candidate (post-hoc),0.9330451003223317,True,0.14920697365853658,0.7077740000000006,975,37871,gaussian process;expected improvement;ucb / optimism;kernel regression;rank / quantile transform;ensemble of surrogates,0.9469997150538488
+8e727ff84b9c,rejected candidate (post-hoc),0.9365082161471197,True,0.08296856601626017,0.447673,393,18461,gaussian process;expected improvement,0.9571024828906385
+8f3926dd48ff,opus/L1:G3;opus/L1:G4,0.9144719466264848,True,0.038457005365853655,0.2183900000000003,259,10891,gaussian process;expected improvement;rank / quantile transform,0.9443299087807719
+9127e80722cb,fable/L4:G1;fable/L4:G2,0.9218860059183537,True,0.02190438731707317,0.10929000000000011,247,10439,gaussian process;expected improvement,0.9444553465257872
+96dc7aa4a870,rejected candidate (post-hoc),0.8979015541279076,True,0.02359526780487805,0.16304700000000016,311,12408,gaussian process;expected improvement;rank / quantile transform;trust region / local search,0.9124697774943801
+971d10122845,rejected candidate (post-hoc),0.9205883643191145,True,0.1335914125203252,0.6135790000000014,291,11112,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9491872323717881
+97bd18b5d60b,astra/L0:G0;astra/L1:G0;astra/L2:G0;astra/L3:G0;astra/L4:G0;fable/L0:G0;fable/L1:G0;fable/L2:G0;fable/L3:G0;fable/L4:G0;neon/L0:G0;neon/L1:G0;neon/L2:G0;neon/L3:G0;neon/L4:G0;opus/L0:G0;opus/L1:G0;opus/L2:G0;opus/L2:G1;opus/L3:G0;opus/L4:G0,0.8902070406329808,True,0.0033397543089430898,0.028916999999999998,26,1500,,
+9b321696ef3f,rejected candidate (post-hoc),0.9242400796205789,True,0.0689742169105691,0.3001800000000001,443,18627,gaussian process;expected improvement,0.9539455908825213
+9d1169286112,rejected candidate (post-hoc),0.917465459720939,True,0.08305703479674797,0.38046500000000005,243,9926,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9424218770990814
+9e79b319c32d,rejected candidate (post-hoc),0.9273207153831675,True,0.1478379325203252,0.5828000000000007,882,34385,gaussian process;expected improvement;ucb / optimism;kernel regression;rank / quantile transform;ensemble of surrogates,0.9538255023944557
+9e79c9f7fa02,rejected candidate (post-hoc),0.9158078045125504,True,0.01882686601626016,0.0951160000000002,263,11155,gaussian process;expected improvement,0.9483753148906778
+9f9747937b56,rejected candidate (post-hoc),0.9193556545968895,True,0.05784008,0.33716400000000046,308,12928,gaussian process;expected improvement;rank / quantile transform,0.9436715226649652
+a1b14e87b267,opus/L0:G1,0.91369044083252,True,0.02565936617886179,0.10346599999999961,231,10169,gaussian process,0.9363464250212157
+a50089967674,neon/L3:G2;neon/L3:G3;neon/L3:G4;neon/L3:G5,0.9255877706477326,True,0.12860799089430897,0.5974230000000009,704,27550,gaussian process;expected improvement;kernel regression;rank / quantile transform;ensemble of surrogates,0.953847452910167
+a52df5e362c0,fable/L4:G4;fable/L4:G5,0.9352024944870961,True,0.08276837821138211,0.4655509999999996,342,15629,gaussian process;expected improvement,0.9561750240359135
+a580455cc04b,rejected candidate (post-hoc),0.922242407809591,True,0.06218140016260163,0.308787,378,15465,gaussian process;expected improvement;kernel regression,0.9472521877419016
+a7167fffeab6,opus/L3:G5,0.9297842903241765,True,0.07610800520325203,0.3812440000000006,286,11065,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9598524711407668
+a8a6b4106a4b,rejected candidate (post-hoc),0.9205575254347365,True,0.016843926666666665,0.09429299999999996,240,10280,gaussian process;expected improvement,0.9522037008782267
+aca24ed604f2,rejected candidate (post-hoc),0.9217090825976464,True,0.06561199544715447,0.2418960000000001,266,11410,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9495374595417932
+af235b9609f6,rejected candidate (post-hoc),0.9261722465801893,True,0.02541177333333334,0.13740599999999992,342,14679,gaussian process;expected improvement,0.9439238353788109
+af71f8fbb64f,neon/L1:G2,0.9186743573664029,True,0.019169637723577236,0.10068199999999994,355,13548,gaussian process;expected improvement;rank / quantile transform,0.9539416399556147
+b211e3c79f69,rejected candidate (post-hoc),0.9315622331943867,True,0.08236912130081302,0.6233799999999992,530,20934,gaussian process;expected improvement;rank / quantile transform,0.9513635697097226
+b41c8d84e4a7,rejected candidate (post-hoc),0.9216179347196846,True,0.012264784715447155,0.05665399999999998,333,14505,gaussian process;expected improvement;exploration schedule,0.9446872895972879
+b557de9429f6,astra/L4:G1,0.9211969844558882,True,0.045611094146341465,0.17951000000000006,226,9869,gaussian process;expected improvement;nearest neighbours,0.9434571762892248
+b5d7eb1e65e6,rejected candidate (post-hoc),0.9257475374142212,True,0.02395968325203252,0.1534730000000002,322,14282,gaussian process;expected improvement,0.9526934604073812
+bdf064f38684,astra/L3:G1,0.9258489167278834,True,0.04430643398373983,0.1850240000000003,148,6779,gaussian process;expected improvement,0.940502904807828
+c02425707b8c,neon/L2:G1;neon/L2:G2;neon/L2:G3;neon/L2:G4,0.9277881945903661,True,0.0689107206504065,0.3057750000000006,421,17709,gaussian process;expected improvement,0.9540864020145506
+c0b70eaf8023,rejected candidate (post-hoc),0.9207291775878073,True,0.11754576341463416,0.5338129999999999,204,8238,gaussian process;expected improvement;kernel regression,0.933102004427355
+c3ebc9c13c3c,rejected candidate (post-hoc),0.9196032475682694,True,0.19359565317073174,0.6977720000000005,312,12409,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9396443983437712
+c52f268730d2,opus/L4:G4;opus/L4:G5,0.9187626487896041,True,0.08186223512195122,0.3516080000000006,208,8672,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9481012015044537
+c5dcb823f33c,rejected candidate (post-hoc),0.9210679553162459,True,0.17917300341463413,0.6587800000000001,194,7793,gaussian process;expected improvement;kernel regression,0.9477710152768197
+c5f03cdfb40a,opus/L3:G2;opus/L3:G3;opus/L3:G4,0.9224886054742603,True,0.0742972375609756,0.3760980000000007,256,9844,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9494169123942253
+c66d537ab78b,opus/L1:G1;opus/L1:G2,0.9071575957368214,True,0.023247130731707318,0.13199899999999998,224,9200,gaussian process;expected improvement;rank / quantile transform,0.9341725283472201
+c6b1b3aa3126,rejected candidate (post-hoc),0.92547905239073,True,0.03448920032520325,0.23513099999999998,428,17572,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9478984785775569
+c84340b4710f,rejected candidate (post-hoc),0.9228268831495463,True,0.13740327853658538,0.737555,225,8497,gaussian process;expected improvement;kernel regression,0.9454397103320277
+ce61ea981a43,neon/L4:G3,0.9271630673042667,True,0.1437442261788618,0.675241999999999,553,21861,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.9538514507684863
+d23329a4e90b,rejected candidate (post-hoc),0.9090432175672453,True,0.06242644471544715,0.24388900000000024,202,8408,gaussian process;expected improvement;ucb / optimism;rank / quantile transform,0.9388539805659248
+d57eefbbed76,rejected candidate (post-hoc),0.924410478255639,True,0.038023763252032515,0.214105,290,12411,gaussian process;expected improvement,0.9434195185246117
+d6184a5e218f,rejected candidate (post-hoc),0.9220616143832261,True,0.06540288097560976,0.2427569999999999,265,11253,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9397269024213097
+dbaacee7b219,neon/L1:G1,0.9166431978341818,True,0.019568718373983742,0.10032999999999981,310,11936,gaussian process;expected improvement;rank / quantile transform,0.9504900592375642
+dd78bc5f91d4,astra/L3:G2,0.9260849278965835,True,0.08956243658536585,0.3791020000000005,202,8238,gaussian process;expected improvement;kernel regression,0.949078556775558
+e280138b29b1,rejected candidate (post-hoc),0.9142839164258666,True,0.012810841138211383,0.05899600000000005,335,14724,gaussian process;expected improvement,0.9372022166694314
+e66d888ad57e,rejected candidate (post-hoc),0.9206665249079553,True,0.054296660162601616,0.2236060000000002,333,14216,gaussian process;kernel regression,0.9456090025761102
+ea2944c5c7a0,rejected candidate (post-hoc),0.9259053756008309,True,0.11306272552845527,0.4442889999999995,229,9001,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.9540346216234977
+eb702d17ef15,rejected candidate (post-hoc),0.9307963733476065,True,0.07032766569105692,0.31769800000000004,458,19435,gaussian process;expected improvement;rank / quantile transform,0.9543329280365793
+eba8c36db4d0,astra/L4:G2;astra/L4:G3;astra/L4:G4;astra/L4:G5,0.921017954205188,True,0.06446681268292682,0.24339000000000022,265,10946,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9508088307093492
+ee57f6d903f6,rejected candidate (post-hoc),0.919873543133764,True,0.1233054393495935,0.46366899999999944,211,8972,gaussian process;expected improvement;kernel regression,0.9543584794887315
+ee8ed1e5ee19,opus/L2:G5,0.9252526927867576,True,0.11500674455284553,0.4978530000000001,333,13036,gaussian process;expected improvement;rank / quantile transform,0.9536776326969031
+eeb8ebcd27a7,fable/L2:G1;fable/L2:G2;fable/L2:G3;fable/L2:G4;fable/L2:G5,0.9172191430102371,True,0.012229762113821138,0.057872000000000146,289,11658,gaussian process;expected improvement,0.9444407287964154
+f04061901672,rejected candidate (post-hoc),0.9266395457556944,True,0.03150560682926829,0.17885600000000013,225,9096,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.94276035078408
+f200a9d3dd29,rejected candidate (post-hoc),0.9230374555610084,True,0.06108197235772358,0.230421,284,11913,gaussian process;expected improvement;kernel regression;nearest neighbours,0.9486977687957207
+f43ab8336a63,rejected candidate (post-hoc),0.9256689684751797,True,0.017490155772357723,0.13346599999999986,372,15500,gaussian process;expected improvement,0.9451515336770077
+f8445b4e9d70,neon/L0:G2;neon/L0:G3;neon/L0:G4,0.9329463462969406,True,0.0723292024390244,0.6709990000000001,453,17888,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.953243856970581
+f8fd5ff0115f,astra/L0:G2;astra/L0:G3,0.9283859831964164,True,0.03052963934959349,0.170674,184,7823,gaussian process;expected improvement;kernel regression;rank / quantile transform,0.9428796212813744
+fff8e2c1b3a5,rejected candidate (post-hoc),0.9311515930375164,True,0.15880173577235773,0.6983719999999991,688,29106,gaussian process;expected improvement,0.9507645910151586
+baseline:random,frozen baseline,0.8788097309737165,True,0.000656968292682927,0.022939,,,,
+baseline:extratrees_ucb,frozen baseline,0.8906616385389886,True,0.08252276829268293,0.38446599999999975,,,,
+baseline:gp_ei,frozen baseline,0.9114594606597974,True,0.04926316211382114,0.1362779999999999,,,,

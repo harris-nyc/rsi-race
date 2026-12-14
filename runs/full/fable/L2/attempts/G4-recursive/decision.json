@@ -1,0 +1,83 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "fd3944ae65ed",
+ "parent_policy": "eeb8ebcd27a7",
+ "active_strategy": "2ca23441f191",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 597.6292633749545,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13309,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 58492,
+    "output_tokens_details": {
+     "thinking_tokens": 49706
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13309,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 58492,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 13309,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13309
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 2.5534141999999997,
+   "num_turns": 1,
+   "duration_api_ms": 596819
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797182044.432907,
+  "request_chars": 25862,
+  "reply_chars": 20119,
+  "refusal": false
+ },
+ "proposed_policy": "f43ab8336a63",
+ "proposed_strategy": "1ee0b3615533",
+ "rationale": "Failure: stalls. About 60% of dev loss is an incumbent that stops improving (D11 flat at 0.821 for all 25 trials, D02 at 0.866, D03 at 0.887; D08 flat for 10+ trials). In the D11 trace 13 picks return the identical 0.7136; in D02 the last 9 picks stay in one cluster. G2 and G3 each fixed one inferred cause, raised dev and were rejected, so this revision targets the symptom the policy can observe at run time.\n\nChange: count trials since the incumbent last improved. After 4 straight misses, every second decision is an exploratory pick: among pending rows with posterior mean in the top half, the row farthest from every tried row, with distance on per-column ranks so skewed or flattened columns still count. All other decisions are G1's expected-improvement pick, unchanged. An improvement resets the counter, so EI gets 4 trials to exploit it. Best-so-far cannot drop, so the cost is delayed exploitation only.\n\nNot tested: no code was run; STALL_MIN=4, the alternation, the top-half gate and the rank-size cap are unvalidated. Unresolved: the stall count assumes rows arrive in evaluation order; tasks where EI finds a late jump by itself may be delayed; a best configuration in the low-mean half is still missed.",
+ "prediction": "Dev: incumbents after trials 1 and 3 are identical to the current policy on all 12 tasks (the first exploratory pick is trial 5). D11 >= 0.821. Mean dev score rises to at least 0.945, with the gain from D03, D08, D11 or D02; no task now at >= 0.985 falls by more than 0.005; 0 failures; max CPU/decision under 0.1 s. If D08 falls by more than 0.03, the alternation is delaying EI and should be removed. Held-out: promotion is uncertain; I put it below 50%.",
+ "format_flags": [],
+ "dev_score": 0.9378255738618768,
+ "sel_score": 0.9451515336770077,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.0072386840000000004,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eeb8ebcd27a7",
+   "strategy": "2ca23441f191"
+  }
+ }
+}

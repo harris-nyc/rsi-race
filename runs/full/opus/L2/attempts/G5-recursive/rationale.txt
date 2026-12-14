@@ -1,0 +1,23 @@
+Failure: D03 (0.864) stays flat at 0.807 for trials 1-15 across starts.
+
+In the trace, columns 2 and 6 are 0 in all 5 initial points and in every pick until trial 16. The stall breaks right after they are flipped: trial 18 reaches 0.989 with column 6 = 1.
+
+A column that is constant over the observed points gives the likelihood no information. Its lengthscale is pure prior, so the GP shrinks predictions for the other level toward the mean. Myopic EI keeps refining the explored slice, which here is a step-like plateau of tied 0.7574 scores.
+
+Change (component: coverage of zero-information columns; the item "structure of categorical/conditional columns" in the strategy):
+- A column qualifies if it is constant over the observed points and the fraction q of pending rows differing in it satisfies q × (remaining trials) ≥ 1. That is, random search would expect to visit that slice at least once in the rest of the budget.
+- When a column qualifies, the pick is restricted to those rows. The one with the largest q wins.
+- The usual integrated-EI argmax chooses within the slice.
+- Each probe makes the column vary, so it cannot fire twice. Total probes are at most the number of such columns.
+- With no trigger, the code path and random-number use are identical to G4.
+- The restriction is honoured in every fallback.
+
+Unresolved:
+- The policy is untested, because no tools were allowed.
+- I cannot see whether D03's other starts share this pattern.
+- Unseen levels of categoricals that already 
+
+PREDICTION: - Dev picks are identical to G4 on every decision where no observed-constant column qualifies. Tasks without such columns keep exactly their G4 scores.
+- D03's start-averaged incumbent at trial 5 rises above 0.807, and its task score rises by at least 0.03.
+- No new failures; max CPU per decision stays under 0.1 s.
+- Mean dev change is about +0.003 to +0.008, so held-out promotion is uncertain.

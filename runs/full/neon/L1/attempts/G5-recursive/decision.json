@@ -1,0 +1,55 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "b7a0808b59dc",
+ "parent_policy": "54cd227f7ebb",
+ "active_strategy": "c96aa2b0a3e9",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 529.2662174580619,
+  "usage": {
+   "usage": {
+    "input_tokens": 23256,
+    "output_tokens": 83592,
+    "thinking_tokens": 72534,
+    "cache_read_tokens": 0,
+    "total_tokens": 106848
+   },
+   "num_turns": 1,
+   "duration_seconds": 526.935552
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797201714.070438,
+  "request_chars": 31322,
+  "reply_chars": 30072,
+  "refusal": false
+ },
+ "proposed_policy": "46de73efa8d8",
+ "proposed_strategy": "9d5f4c00cd38",
+ "rationale": "Failure diagnosed: G3 fits a single-MAP ARD Matern-5/2 GP under a tight isotropic Gaussian prior N(log(0.5*sqrt(d)), 1.25^2) and compensates for small-sample miscalibration with stall-induced LogEI margins up to 2.5*s_scale. This causes three coupled failures seen across the traces and trajectories:\n1. In d=8..10 spaces (D11, D02, D07), the tight quadratic prior penalizes sparse ARD solutions by 8-14 nats, preventing irrelevant dimensions from lengthening and sharp active dimensions from shrinking; on D11, even greedy EI (trial 22) jumps from the peak x3=0.06 into the flat x3>=0.42 plateau (visited 11 times) once other coordinates change, and on D02 linear-correlation warm-starts miss non-monotonic peaks.\n2. Single-MAP hyperparameter collapse ignores lengthscale and noise uncertainty at k=5..15, slowing early discovery on low- and mid-d tasks (D05 trials 1-5, D03 trials 1-5).\n3. Aggressive phase-1 margins (alpha up to 2.5) push LogEI into the blind Gaussian tail, sending stalled trials into proven-bad boundary corners (D02 trials 13, 25; D11 trials 10, 13, 16, 19).\n\nChange made: Replaced single-MAP tight-Gaussian GP fitting with a heavy-tailed Student-t (df=4, center 0.8*sqrt(d), hi 50*sqrt(d)) ARD REML posterior ensemble sampled via exact multi-move slice sampling (coupled scale+noise, hit-and-run, noise, and per-coordinate ARD moves), warm-started with linear + top-subset concentration relevance, and aggregated via exact logsumexp Integrated LogEI with per-sample scaled, bo",
+ "prediction": "On dev and held-out tasks, sparse heavy-tailed ARD + slice-sampled Integrated LogEI will reduce repeated plateau/bad-corner visits on D11 and D02 and speed up early trials (1-5) on D05, D03 and D07, raising mean dev score above 0.960 while staying within 0.003 of G3 on the already-saturated tasks (>=0.978). Worst-case CPU/decision will stay below 0.15s (well under the 1.0s limit) with zero policy failures.",
+ "format_flags": [
+  "rationale trimmed from 1520 chars"
+ ],
+ "dev_score": 0.9535556092364387,
+ "sel_score": 0.9553756715943639,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03312697466666667,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "54cd227f7ebb",
+   "strategy": "c96aa2b0a3e9"
+  }
+ }
+}

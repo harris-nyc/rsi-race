@@ -1,0 +1,49 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "06f2d22989aa",
+ "parent_policy": "291d87c11404",
+ "active_strategy": "7e6ea9471abd",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 150.5260042496957,
+  "usage": {
+   "input_tokens": 21339,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7976,
+   "reasoning_output_tokens": 4583
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180074.3746078,
+  "request_chars": 20322,
+  "reply_chars": 13420,
+  "refusal": false
+ },
+ "proposed_policy": "0c3e3faa8b7d",
+ "proposed_strategy": "09753bd95438",
+ "rationale": "The current acquisition treats the first and last trials alike. It values uncertainty at the chosen configuration without considering how much observing it would teach us about other available choices. In D08's displayed start, trials 2\u20136 all returned the displayed floor despite probing widely separated configurations. That start already had the optimum, so it illustrates the behavior without establishing a score loss. D03 shows a different problem with potentially redundant searches. Two previous revisions motivated by that trace improved development scores but missed promotion.\n\nI retained the response models and expected improvement, adding a horizon-dependent multiplier based on the estimated fractional variance reduction across a uniform sample of pending configurations. This favors informative choices among competing improvement opportunities. The multiplier decays to one on the final trial. Reference rows receive no credit for predicting themselves.\n\nThe heuristic can undervalue isolated optima or reward information about poor regions. Reference sampling also introduces estimation error. Extra covariance work is capped at 4.8 million kernel entries per decision and blocked for memory. Runtime, correctness and generalization remain unverified because local execution is prohibited.",
+ "prediction": "On D08's displayed start, at least one of trials 2\u20136 will have a second coordinate below 0.10, versus none previously. I predict mean development score above 0.930 with no invalid episodes. If early choices become more informative by the proposed measure but mean incumbent scores through trial 10 decline, that would challenge the usefulness of this information bonus.",
+ "format_flags": [],
+ "dev_score": 0.9227374210944858,
+ "sel_score": 0.9377700736997051,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.11361960177777779,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "291d87c11404",
+   "strategy": "7e6ea9471abd"
+  }
+ }
+}

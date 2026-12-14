@@ -1,0 +1,49 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "52ad0876a560",
+ "parent_policy": "e9c45a7e789b",
+ "active_strategy": "f4495c795576",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 101.5419094581157,
+  "usage": {
+   "input_tokens": 21727,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 5954,
+   "reasoning_output_tokens": 3065
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137888.712615,
+  "request_chars": 20381,
+  "reply_chars": 11584,
+  "refusal": false
+ },
+ "proposed_policy": "7d4700d5eaf3",
+ "proposed_strategy": "b3d2b433513e",
+ "rationale": "D02 and D11 account for about 56% of total development shortfall. In the displayed D02 start, the initial incumbent survives 17 decisions before a better region is discovered and immediately refined. D11 never improves its initial incumbent.\n\nThe current policy varies relevant coordinates and spacing but gives every joint response the same dimension-adjusted smoothness. At effective dimension six, two points separated by 0.2 have joint prior correlation about 0.953. This can leave too little uncertainty for local improvement around promising observations.\n\nI added a competing covariance family with 70% of the original response and 30% independent variation at one quarter of the joint length scale. The example correlation falls to about 0.828. Marginal likelihood determines whether this flexibility earns weight, starting from one third of prior mass. Constant-score exploration is unchanged.\n\nThe traces omit coordinates, so local variation remains a hypothesis. Independent noise could instead explain score conflicts, and reduced correlation can weaken useful extrapolation. Prediction work roughly doubles while temporary array sizes remain bounded. Runtime and quality are untested under the no-tools rule.",
+ "prediction": "Across the same development starts, I predict D02's mean trial-10 incumbent will rise from 0.847 to at least 0.860 and overall mean score will reach at least 0.955. An unchanged or worse D02 trial-10 result together with longer plateaus on D11 would weaken the local-variation hypothesis.",
+ "format_flags": [],
+ "dev_score": 0.9530128900845928,
+ "sel_score": 0.9493791228224967,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.07239743555555556,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "e9c45a7e789b",
+   "strategy": "f4495c795576"
+  }
+ }
+}

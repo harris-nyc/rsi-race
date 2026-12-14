@@ -1,0 +1,12 @@
+name: full
+manifest: hpob-core
+contestants: [astra, fable, opus, neon]   # 4 models x 5 lineages x 5 generations = 100 requests (Neon only for Google, by choice)
+lineages: 5                     # raised 3 -> 5 on Dec 13 after the pilot, BEFORE any test-split scoring; lineage 1 doubles as the pilot (make pilot-lab); if anything changes after it, ALL labs' lineage 1 is discarded
+order_seed: 2
+final_split: test               # make score-pilot overrides this to 'selection'; test opens once, in make score-full
+# Which Anthropic model represents the lab in the headline chart. Must be fixed BEFORE the run starts
+# and is copied into run.json; it cannot be chosen after seeing results.
+#   both  -> both Anthropic models appear in every chart and in the pooled estimate (recommended)
+#   fable -> Fable 5.2 is the Anthropic entrant; Opus 5.5 appears only in the appendix table
+#   opus  -> the reverse
+headline: both

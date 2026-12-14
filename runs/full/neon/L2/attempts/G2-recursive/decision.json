@@ -1,0 +1,57 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "61efb8874f62",
+ "parent_policy": "c02425707b8c",
+ "active_strategy": "522bb0d4886c",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 558.024073833134,
+  "usage": {
+   "usage": {
+    "input_tokens": 23389,
+    "output_tokens": 87600,
+    "thinking_tokens": 78351,
+    "cache_read_tokens": 0,
+    "total_tokens": 110989
+   },
+   "num_turns": 1,
+   "duration_seconds": 554.864301
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179065.2258408,
+  "request_chars": 30572,
+  "reply_chars": 24690,
+  "refusal": false
+ },
+ "proposed_policy": "eb702d17ef15",
+ "proposed_strategy": "be91068440e1",
+ "rationale": "Failure diagnosed: G1 suffers from premature local-mode and plateau lock-in driven by three coupled flaws visible in the lowest-scoring dev traces (D02: 0.839, D03: 0.910, D11: 0.922, D04: 0.963):\n1. Adaptive-sampling target collapse: Once BO clusters >50% of samples near a local peak (D02 trials 7-25), G1's 50% rank-Gaussian and median-scaled tanh transform collapse scale=y_max-median(y) to local noise (0.005), amplifying noisy micro-ripples to 2+ sigma while saturating genuine gradients in other branches (0.709->0.734 became -2.00 vs -1.99).\n2. Noise-blind plug-in EI: When sn2 > 0 on noisy or rough local peaks, standard Log-EI keeps re-probing already-dense points (mu ~= f_best, latent sigma > 0) despite negligible uncertainty reduction.\n3. Brittle stagnation detection: G1's k >= 9 gate blocked plateau escape during trials 1-4 (D03/D04 stalled until k=9, when D03 immediately broke out to 1.000), while exact-tie stall checks reset on noise-scale ticks (+0.001 on D02).\n\nCoherent change: (1) Replace rank+median-tanh with a C1-smooth, softly capped lower-log transform anchored to the unbiased initial random design (with outlier-safe quantile fallbacks), preserving both local linearity and lower-branch gradients while bounding catastrophic outliers. (2) Upgrade Log-EI to cancellation-free Augmented Log-EI (Huang et al. 2006), weighting EI by 1 - sn/sqrt(var + sn^2). (3) Count stagnation in policy trials since the last noise-calibrated meaningful improvement, active from policy_s",
+ "prediction": "On dev and unseen held-out tasks with noisy local modes, multi-branch conditional spaces, or early flat plateaus (like D02, D03, D04, D11), G2 will escape suboptimal basins 2-10 trials earlier, lifting mean dev score from 0.9585 to ~0.970-0.980 (+0.04 to +0.08 on D02, +0.02 to +0.04 on D03/D11) without hurting already-strong smooth tasks (D01/D06/D08/D09/D10/D12 within +/-0.005) and keeping max CPU < 0.06s. Failure to improve D02/D03 or regressions > 0.01 on smooth tasks would falsify this hypot",
+ "format_flags": [
+  "rationale trimmed from 1527 chars",
+  "prediction trimmed from 506 chars",
+  "researcher.md trimmed from 3118 chars"
+ ],
+ "dev_score": 0.9570206254335206,
+ "sel_score": 0.9543329280365793,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03239612533333334,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c02425707b8c",
+   "strategy": "522bb0d4886c"
+  }
+ }
+}

@@ -1,0 +1,290 @@
+=== FILE: policy.py ===
+```python
+"""Generation 1 search policy: Gaussian-process surrogate + expected improvement.
+
+Replaces the 1-nearest-neighbour greedy rule, which had no notion of uncertainty: once several
+observations tied the incumbent (score plateaus, all-equal warm starts) it kept sampling next to
+them and never left the tied region.
+
+  * Targets: lower tail winsorized (median - 3 robust scales), then standardized.
+  * Surrogate: zero-mean Matern-5/2 GP, unit signal variance, one lengthscale per feature.
+    Hyperparameters by MAP: isotropic grid, then a bounded coordinate search on log-lengthscales
+    (fixed evaluation budget, no gradients, fully deterministic). Priors are generic:
+    log-lengthscale ~ N(sqrt(2) + 0.5*log(d_active), 3), log-noise ~ N(-4, 1).
+  * Acquisition: log expected improvement over the best observed score (stable in the tails).
+  * All observed scores equal: pick the pending point farthest from every observed point.
+  * Any numerical error: fall back to the previous nearest-neighbour rule, so an index is
+    always returned.
+
+Cost per decision is linear in pending rows (m x k kernel, k <= 30) plus a few hundred k x k
+Cholesky factorizations. This file was written without being executed (no tools allowed).
+"""
+import math
+
+import numpy as np
+from scipy.linalg import cho_solve, solve_triangular
+from scipy.special import ndtr
+
+MAX_CAND = 60000        # cap on pending rows scored per decision (keeps time and memory bounded)
+NEAR_CAND = 5000        # when capping, always keep this many rows nearest the incumbent
+MAX_EVALS = 600         # cap on likelihood evaluations in the coordinate search
+NOISE_GRID = (1e-4, 1e-3, 1e-2, 1e-1)
+ISO_GRID = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2)   # isotropic lengthscale / sqrt(d_active)
+STEPS = (1.0, 1.0, 0.5, 0.5)                      # log-lengthscale step per coordinate sweep
+MIN_LENGTHSCALE = 0.05
+JITTER = 1e-8
+_LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
+
+
+def _sqdist(A, B):
+    d2 = (A * A).sum(1)[:, None] + (B * B).sum(1)[None, :] - 2.0 * (A @ B.T)
+    return np.maximum(d2, 0.0)
+
+
+def _matern52(S):
+    r = np.sqrt(5.0 * np.maximum(S, 0.0))
+    return (1.0 + r + r * r / 3.0) * np.exp(-r)
+
+
+def _mll(Kb, z, noise):
+    """Log marginal likelihood (up to a constant) for kernel Kb + noise*I, unit signal variance."""
+    try:
+        K = Kb.copy()
+        K[np.diag_indices_from(K)] += noise + JITTER
+        L = np.linalg.cholesky(K)
+        alpha = cho_solve((L, True), z)
+        val = -0.5 * float(z @ alpha) - float(np.log(np.diag(L)).sum())
+    except Exception:
+        return -np.inf
+    return val if np.isfinite(val) else -np.inf
+
+
+def _transform(y):
+    """Winsorize the lower tail, standardize. Returns None if the scores carry no information."""
+    med = float(np.median(y))
+    top = float(y.max())
+    mad = float(np.median(np.abs(y - med)))
+    scale = max(top - med, 1.4826 * mad)
+    if scale > 0.0:
+        y = np.maximum(y, med - 3.0 * scale)
+    mean = float(y.mean())
+    sd = float(y.std())
+    if not (sd > 1e-10 * max(float(np.abs(y).max()), 1e-300)):
+        return None
+    return (y - mean) / sd
+
+
+def _fit(Xo, z):
+    k, d = Xo.shape
+    diff = Xo[:, None, :] - Xo[None, :, :]
+    D2 = np.ascontiguousarray(np.transpose(diff * diff, (2, 0, 1)))    # (d, k, k)
+    active = [j for j in range(d) if float(D2[j].max()) > 1e-16]
+    if not active:
+        return None
+    act = np.array(active, dtype=int)
+    de = float(len(active))
+    mu_l = math.sqrt(2.0) + 0.5 * math.log(de)
+    lo_l = math.log(MIN_LENGTHSCALE)
+    hi_l = math.log(50.0 * math.sqrt(de))
+    Ssum = D2.sum(0)
+
+    def prior_l(v):
+        t = v[act] - mu_l
+        return -0.5 * float(t @ t) / 3.0
+
+    def prior_n(nz):
+        t = math.log(nz) + 4.0
+        return -0.5 * t * t
+
+    # Stage 1: isotropic lengthscale x noise grid.
+    best_lp, best_l0, noise = -np.inf, None, None
+    for c in ISO_GRID:
+        l0 = c * math.sqrt(de)
+        Kb = _matern52(Ssum / (l0 * l0))
+        pl = -0.5 * de * (math.log(l0) - mu_l) ** 2 / 3.0
+        for nz in NOISE_GRID:
+            lp = _mll(Kb, z, nz) + pl + prior_n(nz)
+            if lp > best_lp:
+                best_lp, best_l0, noise = lp, l0, nz
+    if best_l0 is None:
+        return None
+
+    # Stage 2: bounded coordinate search on per-feature log-lengthscales.
+    logl = np.full(d, math.log(best_l0))
+    S = Ssum / (best_l0 * best_l0)
+    evals = 0
+    for step in STEPS:
+        for j in active:
+            if evals >= MAX_EVALS:
+                break
+            cur = float(logl[j])
+            for sgn in (1.0, -1.0):
+                new = min(max(cur + sgn * step, lo_l), hi_l)
+                if abs(new - cur) < 1e-9:
+                    continue
+                S_try = S + (math.exp(-2.0 * new) - math.exp(-2.0 * cur)) * D2[j]
+                logl[j] = new
+                lp = _mll(_matern52(S_try), z, noise) + prior_l(logl) + prior_n(noise)
+                evals += 1
+                if lp > best_lp + 1e-9:
+                    best_lp = lp
+                    S = S_try
+                    break
+                logl[j] = cur
+        Kb = _matern52(S)
+        for nz in NOISE_GRID:
+            lp = _mll(Kb, z, nz) + prior_l(logl) + prior_n(nz)
+            if lp > best_lp + 1e-9:
+                best_lp, noise = lp, nz
+
+    S = np.tensordot(np.exp(-2.0 * logl), D2, axes=1)
+    K = _matern52(S)
+    K[np.diag_indices_from(K)] += noise + JITTER
+    L = np.linalg.cholesky(K)
+    alpha = cho_solve((L, True), z)
+    return logl, L, alpha
+
+
+def _log_ei(mu, sd, best):
+    u = (mu - best) / sd
+    uc = np.maximum(u, -6.0)
+    pdf = np.exp(-0.5 * uc * uc) / math.sqrt(2.0 * math.pi)
+    direct = np.log(np.maximum(pdf + uc * ndtr(uc), 1e-300))
+    ua = np.minimum(u, -6.0)
+    inv2 = 1.0 / (ua * ua)
+    asym = (-0.5 * ua * ua - _LOG_SQRT_2PI - 2.0 * np.log(-ua)
+            + np.log1p(-3.0 * inv2 + 15.0 * inv2 * inv2))
+    return np.log(sd) + np.where(u > -6.0, direct, asym)
+
+
+def _maximin(Xo, Xp, rng):
+    dmin = _sqdist(Xp, Xo).min(1)
+    return int(np.argmax(dmin + 1e-9 * rng.random(len(dmin))))
+
+
+def _suggest_gp(Xo, y, Xp, rng):
+    m = Xp.shape[0]
+    z = _transform(y)
+    if z is None:
+        return _maximin(Xo, Xp, rng)
+    fit = _fit(Xo, z)
+    if fit is None:
+        return None
+    logl, L, alpha = fit
+    w = np.exp(-logl)
+    A = Xo * w
+    B = Xp * w
+    Ks = _matern52(_sqdist(B, A))                      # (m, k)
+    mu = Ks @ alpha
+    V = solve_triangular(L, Ks.T, lower=True)          # (k, m)
+    var = 1.0 - (V * V).sum(0)
+    sd = np.sqrt(np.maximum(var, 1e-12))
+    score = _log_ei(mu, sd, float(z.max()))
+    score = np.where(np.isfinite(score), score, -np.inf)
+    if not np.isfinite(float(score.max())):
+        return None
+    score = score + 1e-9 * rng.random(m)
+    return int(np.argmax(score))
+
+
+def _choose(Xo, y, Xp, rng):
+    m = Xp.shape[0]
+    sub = None
+    if m > MAX_CAND:
+        xb = Xo[int(np.argmax(y))]
+        dist = ((Xp - xb) ** 2).sum(1)
+        near = np.argpartition(dist, NEAR_CAND)[:NEAR_CAND]
+        rest = rng.choice(m, size=MAX_CAND - NEAR_CAND, replace=False)
+        sub = np.unique(np.concatenate([near, rest]))
+        Xp = Xp[sub]
+    idx = _suggest_gp(Xo, y, Xp, rng)
+    if idx is None:
+        return None
+    return int(sub[idx]) if sub is not None else int(idx)
+
+
+def _nearest_greedy(Xo, y, Xp, rng):
+    """Previous policy's rule, kept only as a safety net."""
+    d2 = _sqdist(Xp, Xo)
+    pred = y[np.argmin(d2, axis=1)]
+    pred = pred + 1e-12 * rng.random(len(pred))
+    return int(np.argmax(pred))
+
+
+def _rng(seed):
+    try:
+        return np.random.default_rng(abs(int(seed)))
+    except Exception:
+        return np.random.default_rng(0)
+
+
+def suggest(X_observed, y_observed, X_pending, seed):
+    try:
+        y = np.asarray(y_observed, dtype=float).ravel()
+        k = len(y)
+        Xo = np.asarray(X_observed, dtype=float).reshape(k, -1)
+        d = Xo.shape[1]
+        Xp = np.asarray(X_pending, dtype=float).reshape(-1, d)
+        m = int(Xp.shape[0])
+        Xo = np.nan_to_num(Xo, nan=0.5, posinf=1.0, neginf=0.0)
+        Xp = np.nan_to_num(Xp, nan=0.5, posinf=1.0, neginf=0.0)
+        fin = np.isfinite(y)
+        if not fin.any():
+            return int(_rng(seed).integers(m))
+        y = np.where(fin, y, float(y[fin].min()))
+    except Exception:
+        return 0
+    try:
+        idx = _choose(Xo, y, Xp, _rng(seed))
+        if idx is not None and 0 <= int(idx) < m:
+            return int(idx)
+    except Exception:
+        pass
+    try:
+        idx = _nearest_greedy(Xo, y, Xp, _rng(seed))
+        if 0 <= idx < m:
+            return int(idx)
+    except Exception:
+        pass
+    return 0
+```
+=== FILE: researcher.md ===
+# Research strategy (G1)
+
+Goal of each revision: raise the average anytime score on unseen tasks, not on the traces you were shown.
+
+0. Know your constraints before designing.
+   - If no tools are allowed, the code you return has never run. Write only what you can verify by reading: check array shapes line by line, bound every loop by a constant, avoid timers, and wrap the main path so any error falls back to a simpler valid choice that still returns an in-range integer. Prefer small edits to code that is known to run over rewrites. Say in the rationale that the code is untested.
+   - Read the current policy's docstring and the dev table to judge whether its stated mechanism is visible in the evidence. If it is not (for example the fallback path seems to be in use, or CPU time is far from what the method should cost), diagnose that first.
+
+1. Diagnose before editing.
+   - Read the per-task incumbent curves: a flat segment is a stall, a low first value is a weak early pick. Relate them to the number of configurations and dimensions.
+   - In the traces check specifically: (a) repeated picks next to points whose scores tie the incumbent (plateaus, discrete score levels); (b) all-equal warm starts; (c) picks crowding one small region while the curve is flat; (d) picks scattering to the edges of the space with no gain (over-exploration); (e) outlier scores distorting the scale.
+   - Separate failures (crashes, timeouts, invalid indices) from weak choices. Fix failures first.
+   - Look at per-task scores, not only the mean. A change that helps a few tasks a lot and hurts many a little is usually overfit.
+
+2. Form one hypothesis and make one coherent change.
+   - State the mechanism: why should this choice find good configurations earlier?
+   - For a surrogate-based policy the layers are: target transform, hyperparameter fitting and priors, acquisition rule, candidate handling. Change one layer per revision so the result can be attributed.
+   - The score averages the best-so-far over all trials, so finding a good configuration a few trials earlier is worth more than a slightly better one at the end. Weigh exploration against the trials that remain.
+   - Promotion needs a margin on unseen tasks. Prefer changes that act on many tasks over fixes for one task shape. Do not tune constants to the shown tasks; give a reason for each constant that does not depend on them.
+
+3. Respect the budget.
+   - Each decision must finish well within the CPU limit for the largest pending set. Keep cost linear in pending rows and cap any search by a fixed number of evaluations.
+   - Keep the code deterministic given the seed.
+
+4. Make a checkable prediction.
+   - Name the tasks or trial ranges that should improve, roughly by how much, and what result would show the idea was wrong. Include one prediction about the mechanism itself (what a trace should look like), not only the mean.
+
+5. Improve these instructions only where the evidence shows the process itself failed (a repeated failure mode the strategy did not prompt you to check). Keep them general, short and free of task-specific facts.
+=== RATIONALE ===
+Failure: the 1-nearest-neighbour greedy rule has no uncertainty, so it cannot leave a tied region. In the D03 trace all 25 picks return one of two score levels; it keeps sampling beside points that already tie the incumbent, and the curve is flat at 0.660 through trial 15. In D05 the five warm-start scores are all equal, so the first pick is effectively random (incumbent 0.281 after trial 1 on average). D02 and D11 also stall, at 0.894 and 0.869.
+
+Change (one layer swap, surrogate plus acquisition): a Matern-5/2 Gaussian process with per-feature lengthscales, fitted by MAP with a bounded, deterministic coordinate search and generic priors, then log expected improvement. Points next to tied observations get low predicted spread and low EI, so the search moves on. All-equal scores trigger a farthest-point pick. The lower tail of the scores is winsorized before standardizing. The 10% random exploration is removed. Any numerical error falls back to the old rule, so an index is always returned.
+
+Strategy: added a constraints-first step (untested code must be verifiable by reading and have a fallback), a trace checklist for ties, plateaus, crowding and over-exploration, a one-layer-per-revision rule, and a mechanism prediction.
+
+Unresolved: no tools were allowed, so the code has never been executed. Constants are generic defaults, not tuned. Estimated cost is about 0.02-0.05 s per decision, unmeasured. The fallback could mask a GP bug; that would show as near-zero CPU time and unchanged traces.
+=== PREDICTION ===
+Dev mean rises from 0.911 to at least 0.930 with 0 failures and max CPU/decision under 0.3 s. D03 mean reaches at least 0.78 (was 0.692), with its incumbent above 0.660 by trial 10. D05 mean reaches at least 0.80 (was 0.690). D11's final incumbent exceeds 0.869. The idea is wrong if D03 stays flat at 0.660 through trial 15, or if more than 3 of the 8 tasks now at or above 0.94 drop by more than 0.01.
+=== END ===

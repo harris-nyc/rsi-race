@@ -1,0 +1,49 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "c24e075ae092",
+ "parent_policy": "6ec0645a1fef",
+ "active_strategy": "42074298dd8a",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 139.1426564580761,
+  "usage": {
+   "input_tokens": 22253,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7483,
+   "reasoning_output_tokens": 4102
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797181513.105962,
+  "request_chars": 22765,
+  "reply_chars": 13728,
+  "refusal": false
+ },
+ "proposed_policy": "ea2944c5c7a0",
+ "proposed_strategy": "a759b675a4be",
+ "rationale": "D02 and D11 account for approximately 48% of the development deficit. D02's mean incumbent remains at 0.884 from trial 10 through 25. Its displayed history exposes a distortion in the score transformation.\n\nAfter trial 12, the three best recorded scores are 0.759, 0.758 and 0.753. Gaussianized midranks turn the first gap of 0.001 into approximately 0.54 target units and the next gap of 0.005 into only 0.30. This exaggerates the separation of the incumbent from a nearly equally successful observation, potentially making refinement around successful configurations less attractive.\n\nI replaced hard score comparisons with linear soft comparisons over one average interquartile rank spacing. On that history the bandwidth is 0.00375, reducing the top target gap to approximately 0.13. Comparisons beyond the bandwidth remain unchanged. The transformation preserves positive affine invariance and falls back to midranks when the interquartile range vanishes. The covariance families and acquisition formula are unchanged.\n\nThe added work is quadratic in at most 29 observations. No tools were used, so runtime and reward remain unverified. Smoothing could obscure genuinely informative small differences, and the partial traces cannot establish that rank distortion caused the unsuccessful exploration.",
+ "prediction": "On the displayed D02 start, I predict fewer than nine choices during trials 14\u201325 whose first coordinate rounds to 0.00, 0.01, 0.99 or 1.00. I predict D02's three-start mean incumbent at trial 25 will exceed 0.884 and overall development mean will exceed 0.9623. Reduced boundary sampling without improved reward would challenge the refinement hypothesis.",
+ "format_flags": [],
+ "dev_score": 0.9556395590139065,
+ "sel_score": 0.9540346216234977,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06703417155555555,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "6ec0645a1fef",
+   "strategy": "42074298dd8a"
+  }
+ }
+}

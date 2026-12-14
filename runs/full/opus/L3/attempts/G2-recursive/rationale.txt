@@ -1,0 +1,9 @@
+Failure: G1 places its GP in min-max scaled feature space, so EI exploration follows geometric volume rather than where candidate rows lie. In the D08 trace, most candidates (and every non-floor score) sit at a point mass of feature 2 near 0. Even so, 8 of 25 trials went to the sparsely populated range 0.27–0.95 of that feature and all returned the floor value, and the averaged incumbent stayed at 0.667 through trial 10. D02 shows similar floor-valued picks at extreme values of one column (trials 12, 13, 16).
+
+Change (one idea: density-aware input scaling, hedged): each column is mapped through its empirical CDF over all rows (average ranks, rescaled to [0, 1]). The map is monotone, leaves binary columns unchanged and is near-identity for evenly spread columns. Distances then count candidates in between, so exploration goes where rows exist. The best configuration is a row, so this is the right place to spend it. Because I could not test, the G1 raw-scale GP is kept. Both GPs are fitted with identical priors, and their EI surfaces are averaged with weights proportional to exp(-MAP objective). Tied warm starts use maximin in the warped space.
+
+Everything else, including the fallback chain, is G1's. Cost is about 2x G1 plus O(n log n) ranking per column, well under 1 s.
+
+Unresolved: the weights come from MAP objectives, not true marginal likelihoods. Repeated sampling on tied top plateaus is not addressed. No code was run, so all correctness checks were done by hand.
+
+PREDICTION: Dev mean rises by at least 0.005 over 0.9432. The largest gains come in trials 1–10 on D08 and on the large-candidate tasks (D02, D03, D07). No dev task drops by more than 0.02, there are 0 failures, and max CPU per decision stays below 0.1 s. Trace check: in D08, at most 3 trials have feature 2 above 0.2. If D08 and D02 do not improve, or the mean falls, the density-warp hypothesis is wrong.

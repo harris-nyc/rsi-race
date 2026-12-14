@@ -1,0 +1,9 @@
+The current policy gives every candidate nearest to a top-scoring observation the same prediction. Random tie-breaking ignores both proximity and how thoroughly a region has been sampled. D03's first start spent all 25 decisions on two score levels without improving its incumbent. D05's illustrated start reached 0.842 immediately, yet its trial-one average was only 0.281. The successful example conceals substantial early-search losses.
+
+I replaced nearest-neighbor selection with expected improvement under a covariance model that shares evidence across individual features and their interactions. Regularized feature weights allow informative dimensions to gain influence. Predictive uncertainty rewards poorly explored configurations, including when all observed scores tie. Integrating over response variance accounts for uncertainty from the small sample.
+
+The strategy now explicitly checks whether individual traces represent the aggregate and distinguishes flat starts from later stalls.
+
+No execution was permitted. Runtime, numerical behavior and score gains remain unverified. The main risk is excessive exploration on noisy surfaces. Candidate subsampling also risks missing rare optima on unusually large tables.
+
+PREDICTION: Across the same three development starts, I predict D05's mean trial-10 incumbent will exceed 0.55, compared with 0.438, and overall development score will exceed 0.918. A D05 trial-10 mean at or below 0.438 would contradict the predicted early-coverage benefit, even if the overall score improves.

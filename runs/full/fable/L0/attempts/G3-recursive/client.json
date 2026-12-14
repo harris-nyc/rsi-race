@@ -1,0 +1,62 @@
+{
+ "ok": true,
+ "client": "claude-code",
+ "client_version": "2.1.346 (Claude Code)",
+ "model_requested": "claude-fable-5-2",
+ "model_reported": [
+  "claude-fable-5-2"
+ ],
+ "effort": "high",
+ "duration_s": 420.56428924994543,
+ "exit_code": 0,
+ "usage": {
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 12905,
+   "cache_read_input_tokens": 3921,
+   "output_tokens": 42506,
+   "output_tokens_details": {
+    "thinking_tokens": 33923
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12905,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 42506,
+     "cache_read_input_tokens": 3921,
+     "cache_creation_input_tokens": 12905,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12905
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "total_cost_usd": 1.9075202,
+  "num_turns": 1,
+  "duration_api_ms": 420028
+ },
+ "tool_events": 0,
+ "tool_event_samples": [],
+ "refusal": false,
+ "infra_error": null,
+ "stderr_tail": "",
+ "simulated": false,
+ "request_sha": "e5b6227e9914",
+ "model_switched": false,
+ "started_at": 1797140136.445585,
+ "request_chars": 23195,
+ "reply_chars": 19118
+}

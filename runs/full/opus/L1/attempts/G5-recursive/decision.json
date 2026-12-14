@@ -1,0 +1,85 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "f8534d1dd243",
+ "parent_policy": "8f3926dd48ff",
+ "active_strategy": "cdabbcdda9b3",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 229.31488374993205,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13304,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 26448,
+    "output_tokens_details": {
+     "thinking_tokens": 16912
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13304,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 26448,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 13304,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13304
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6359026,
+   "num_turns": 1,
+   "duration_api_ms": 228482
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797181655.724712,
+  "request_chars": 25069,
+  "reply_chars": 20628,
+  "refusal": false
+ },
+ "proposed_policy": "0e3154755d94",
+ "proposed_strategy": "35025c3c99de",
+ "rationale": "Failure: G3 conditions expected improvement on one MAP estimate of 2+d GP hyperparameters, fitted from 5-30 points. With so little data, many lengthscale vectors fit about equally well. The acquisition ignores that ambiguity, so uncertainty is spent along whichever features the MAP happens to call relevant.\n\nEvidence:\n- D11: 12 of 25 picks return one identical below-incumbent score (0.7136). They share one feature in its upper range while the other features vary, so the MAP keeps treating differences in those other features as novel.\n- D02: the same categorical setting is re-picked below the incumbent (trials 2, 3, 8 and 5, 9), and the incumbent stalls for 20 trials.\n\nChange (one mechanism): elliptical slice sampling of the hyperparameter posterior (same priors and bounds), started at the MAP. EI is averaged over up to 16 samples. A region keeps high acquisition only if many plausible hyperparameter settings support it. When data pin down the hyperparameters, the samples cluster at the MAP, so behaviour approaches G3.\n\nThis differs from the rejected G4 (a change to the stationary kernel) and from the rejected G2 (curbing edge exploration). Every loop is capped by count. Any failure falls back to G3's MAP-EI.\n\nUnresolved: the code was not run (no tools allowed), so runtime and benefit are unverified. CPU per decision rises roughly 10-30x but should stay well under 1 s. The benefit may be too small to clear the promotion margin.",
+ "prediction": "Dev: zero failures; mean CPU per decision 0.03-0.2 s, max under 0.5 s. Dev mean within 0.950-0.970.\nD11, first start: fewer than 10 of 25 picks return an exactly repeated, already-recorded score (G3: 12).\nD02: averaged incumbent at trial 10 is at least 0.773 (G3's value).\nHeld-out: promotion likely only if gains spread across tasks with d\u22656. I give promotion about 40%.",
+ "format_flags": [
+  "researcher.md trimmed from 3160 chars"
+ ],
+ "dev_score": 0.9604542453802405,
+ "sel_score": 0.9511531305070878,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06573450622222222,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "0e3154755d94",
+   "strategy": "35025c3c99de"
+  }
+ }
+}

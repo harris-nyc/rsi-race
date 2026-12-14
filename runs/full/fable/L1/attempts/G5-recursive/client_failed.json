@@ -1,0 +1,48 @@
+{
+ "ok": false,
+ "client": "claude-code",
+ "client_version": "2.1.346 (Claude Code)",
+ "model_requested": "claude-fable-5-2",
+ "model_reported": [],
+ "effort": "high",
+ "duration_s": 1.8200272917747498,
+ "exit_code": 1,
+ "usage": {
+  "usage": {
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "total_cost_usd": 0,
+  "num_turns": 1,
+  "duration_api_ms": 0
+ },
+ "tool_events": 0,
+ "tool_event_samples": [],
+ "refusal": false,
+ "infra_error": "client reported error: You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+ "stderr_tail": "",
+ "simulated": false,
+ "request_sha": "92aabeccaba9",
+ "model_switched": false,
+ "started_at": 1797184554.564756,
+ "request_chars": 29390,
+ "reply_chars": 153
+}

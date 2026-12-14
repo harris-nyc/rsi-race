@@ -1,0 +1,85 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "192bab220a35",
+ "parent_policy": "c52f268730d2",
+ "active_strategy": "fc886240b897",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 190.8089549159631,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12044,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 20480,
+    "output_tokens_details": {
+     "thinking_tokens": 14022
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12044,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 20480,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12044,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12044
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.5064626000000001,
+   "num_turns": 1,
+   "duration_api_ms": 190039
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797182329.9409761,
+  "request_chars": 22971,
+  "reply_chars": 14932,
+  "refusal": false
+ },
+ "proposed_policy": "9d1169286112",
+ "proposed_strategy": "616aac779153",
+ "rationale": "Loss accounting: summing (1 - mean score) across dev tasks, D02 carries about 34% and D11 about 21%. Both are stuck losses: the incumbent stays flat for long stretches, rather than early-only losses. In the D02 trace, 4 picks (trials 12, 13, 20, 21) went to far corners, next to configurations already scored near the task floor. About 6 more went to box edges. The good interior region was refined only in trials 22-25. G2 and G3 tried to fix this through GP hyperparameters and were rejected, so this revision changes a different component: the candidate set the acquisition may choose from.\n\nChange: EI is maximized only over pending configurations whose nearest observed configuration is one of the top ceil(sqrt(k)) observed ones. Nearest is measured in lengthscale-scaled warped coordinates, and ties are included. This is the union of the Voronoi cells of the best points. The covered share falls from about 60% at k=5 to about 20% late, so exploration decays with evidence without a tuned constant. Good new picks open new cells, so the search can still move. The rule is a no-op whenever the EI argmax already lies in a good cell. It falls back to global EI on any degeneracy or exception. The fit, warp, target transform and tie rules are unchanged.\n\nUnresolved: the code was not run, because no tools were permitted. The restriction may slow escape from a poor warm start (D05-like tasks), and edge picks in cells of good points are not prevented.",
+ "prediction": "Dev mean at least 0.960, mostly from D02 (to at least 0.85) and D11. In the D02 trace, picks next to floor-scoring configs (corner picks with high second coordinate) drop from 4 to at most 1. Tasks already at 0.99 or above stay within \u00b10.003. The idea is falsified if D05 or D03 incumbents at trials 1-5 fall by more than 0.03, or if the dev mean does not rise. No failures; CPU per decision stays under 0.1 s.",
+ "format_flags": [
+  "researcher.md trimmed from 3035 chars"
+ ],
+ "dev_score": 0.9592305765959308,
+ "sel_score": 0.9424218770990814,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03807580133333333,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c52f268730d2",
+   "strategy": "fc886240b897"
+  }
+ }
+}

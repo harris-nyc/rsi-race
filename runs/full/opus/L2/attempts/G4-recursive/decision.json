@@ -1,0 +1,85 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "618f968fc9f3",
+ "parent_policy": "657d7714c1d2",
+ "active_strategy": "14ff9391f013",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 177.07068212516606,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12536,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 20562,
+    "output_tokens_details": {
+     "thinking_tokens": 12896
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12536,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 20562,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12536,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12536
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.5120386,
+   "num_turns": 1,
+   "duration_api_ms": 176428
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180120.876301,
+  "request_chars": 23455,
+  "reply_chars": 16372,
+  "refusal": false
+ },
+ "proposed_policy": "844d8cb9d762",
+ "proposed_strategy": "e553db97365b",
+ "rationale": "Failure: the largest dev tables, D02 (0.807) and D07 (0.878), stall with a flat incumbent for trials 1-10. Their traces show a specific pattern: configurations hug the incumbent in some columns while other columns jump erratically. In D07 the 4th shown column went 0.89, 0.01, 0.02, 0.17, 0.02...; in D02 the 1st did the same. D07 only jumped at trial 12, when that column happened to reach 0.57-0.96. This is what MAP-ARD does with 5-15 points. One lengthscale vector calls a column irrelevant, posterior sd is flat along it, EI is indifferent, and the column is never deliberately explored.\n\nChange (one component, hyperparameter inference; G2 changed surrogate/acquisition, G3 input geometry): integrate EI over a Laplace approximation of the hyperparameter posterior.\n- Hessian: central differences of the analytic gradient.\n- Curvature: the likelihood part is clipped to PSD, then the prior precision is added back, so the approximation is never wider than the prior.\n- Members: MAP plus up to 10 draws, with EI averaged in linear space by log-mean-exp.\n- Cost: the draw count shrinks with m*k*(k+d).\n- Failure handling: reverts to MAP EI.\n\nUnresolved:\n- Untested; no code was run.\n- Laplace is crude when the MAP is pinned at a bound.\n- With 10 or fewer draws, the choice depends more on the seed.\n- CPU cost rises roughly 5-10x but stays bounded.",
+ "prediction": "- Dev mean rises to about 0.955-0.965.\n- Gains concentrate in D02 and D07 (+0.02 or more each), with the incumbent rising earlier (trials 5-15).\n- Near-ceiling tasks (D01, D06, D08, D09, D10, D12) move by less than 0.01.\n- Zero failures. CPU per decision: mean under 0.1 s, max under 0.5 s.\n- Falsified if neither D02 nor D07 improves by 0.01, or any task drops by more than 0.03.",
+ "format_flags": [
+  "researcher.md trimmed from 3159 chars"
+ ],
+ "dev_score": 0.9566650992866791,
+ "sel_score": 0.9520127405046159,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.047183235999999996,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "844d8cb9d762",
+   "strategy": "e553db97365b"
+  }
+ }
+}

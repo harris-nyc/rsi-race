@@ -1,0 +1,85 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "6cb3f824329d",
+ "parent_policy": "c5f03cdfb40a",
+ "active_strategy": "5da124c29feb",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 235.27464637486264,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12610,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 25985,
+    "output_tokens_details": {
+     "thinking_tokens": 18896
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12610,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 25985,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12610,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12610
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6210906,
+   "num_turns": 1,
+   "duration_api_ms": 233949
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797182011.132656,
+  "request_chars": 24044,
+  "reply_chars": 16063,
+  "refusal": false
+ },
+ "proposed_policy": "a7167fffeab6",
+ "proposed_strategy": "d136e5dbd824",
+ "rationale": "Failure: stalls on a tied incumbent. In the D03 trace, the best warm-start score is shared by two configs. Trials 1-11 all returned exactly that value, and the first strict improvement came at trial 12. EI used best = the tied z, so candidates predicted at the plateau got EI ~ 0.4*sd: a tie scored like a near-win. The episode score counts only strict improvement. G3 and G4 attacked this through a trend mean and column relevance and were not promoted. This attempt changes the improvement target instead.\n\nChange: when two or more observations share the top score, EI is measured against the rank-normal level a single strictly best observation would hold (ndtri((k-0.5)/k), standardized like z). There is no tuned constant. The gap grows as ties accumulate, because average ranks pull the plateau down while the target stays put. With a unique incumbent the target equals the best, so behaviour is G2. EI is now computed in log space (asymptotic tail below u=-5), and the two representations are mixed with log weights. A raised target therefore cannot underflow everything to zero and fall back to UCB, which would chase the plateau again.\n\nUnresolved: nothing was run, per the no-tools rule; I hand-traced k=5 with a tie at the top. Risk: on coarsely quantized tasks with coincidental top ties, the policy may over-explore. The D02 floor picks at high values of one column are not addressed.",
+ "prediction": "Dev tasks whose top score is never tied keep essentially the same picks (differences only from numeric EI ties).\n\nD03 rises to a mean of at least 0.90. In its shown start, at most 5 of trials 1-11 return the tied plateau value, and the first strict improvement comes by trial 7.\n\nDev mean lands between 0.953 and 0.966.\n\nRefuted if D03 still logs 8 or more tied picks in trials 1-11, or if any task without top ties drops by more than 0.005.",
+ "format_flags": [
+  "researcher.md trimmed from 3057 chars"
+ ],
+ "dev_score": 0.9623573950330727,
+ "sel_score": 0.9598524711407668,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.026355251555555556,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "a7167fffeab6",
+   "strategy": "d136e5dbd824"
+  }
+ }
+}

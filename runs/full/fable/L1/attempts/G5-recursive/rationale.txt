@@ -1,0 +1,13 @@
+Nothing was executed; the change was checked by reading only.
+
+Failure: on rough tasks the search leaves the good region after a few local picks. In the D02 trace, 7 of 25 picks go to far or known-mediocre rows and none improves; the late departures follow local scores scattered below a lucky best. D11 spends 13 picks on a known plateau. Cause: expected improvement compares a noise-free latent prediction with the best raw score, which still holds the scatter the surrogate assigns to noise.
+
+Worked example, rough scores, raw best 1.8 with posterior mean 1.3: beside the cluster (mean 1.2, sd 0.2) EI = 0.00008; mid-distance on the trend (0.8, 0.5) 0.004; far (-0.2, 1.0) 0.0085. Far wins.
+
+Change (one component): the EI target is the largest posterior mean at the observed points, y - noise * alpha, clipped to the observed range and never above the raw best. Same example: 0.040, 0.042, 0.029, so promising rows win. With small fitted noise the target equals the raw best and behaviour is unchanged; any numerical problem returns the raw best.
+
+researcher.md adds a three-candidate acquisition check and a same-footing check.
+
+Unresolved: two unshown D11 starts never improve on the warm start and this may not help them. The traces show 6 of 8 columns, so hidden columns and roughness cannot be separated in D02. Fitted noise values were not observed, so the size of the effect is unknown.
+
+PREDICTION: Dev: 0 failures, max CPU per decision under 0.05 s. D02 mean rises from 0.850 to at least 0.860, with at most 4 of 25 traced picks outside the incumbent's region (was 7). Tasks now at 0.99 or above (D06, D09, D10, D12) move by less than 0.003. Dev mean at least 0.953. D11 is uncertain and may fall, since a lower target can also favour its plateau. If D02 does not rise, or the smooth tasks drop by more than 0.005, the noise-as-roughness assumption is wrong.

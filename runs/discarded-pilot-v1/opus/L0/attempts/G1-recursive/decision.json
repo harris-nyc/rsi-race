@@ -1,0 +1,82 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "f8546be62865",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 103.316117875278,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 9355,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 11677,
+    "output_tokens_details": {
+     "thinking_tokens": 7072
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9355,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 11677,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 9355,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 9355
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.3085178,
+   "num_turns": 1,
+   "duration_api_ms": 102873
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797136745.257525,
+  "request_chars": 12372,
+  "reply_chars": 10692,
+  "refusal": false
+ },
+ "proposed_policy": "5cc11afae01c",
+ "proposed_strategy": "7220442a3ca7",
+ "rationale": "Failure: the 1-NN greedy surrogate has no uncertainty and cannot break ties. On D03 the scores take two values, and the policy kept resampling configurations next to 0.7574 points, finding the same value 13 times. Its incumbent stayed at 0.660 from trial 1 to trial 15. On D05 all five warm-start scores were identical, so every prediction tied and early picks were random (incumbent 0.28 at trial 1, 0.44 at trial 10). Columns that were constant among observed rows but possibly varied among pending rows (D03 columns 2 and 6) were never deliberately probed.\n\nChange: one coherent replacement of the surrogate and acquisition.\n- Scores are copula-transformed (average-rank normal scores), making them scale-free and robust to ties and outliers.\n- An isotropic Matern-5/2 GP is fitted by marginal likelihood over a fixed grid, with lengthscale relative to sqrt(varying columns) and a small noise grid.\n- Configurations are chosen by expected improvement. A maximin space-filling pick handles an all-equal warm start.\n- Guarded fallbacks (1-NN, then a seeded random index) ensure no failures.\n\nUnresolved: the code was not executed (no tools allowed), so a latent bug is possible. It would be caught by the fallback, but it would silently degrade the policy toward G0. Isotropic lengthscales may underperform on high-dimensional tasks with many irrelevant columns.",
+ "prediction": "Dev mean rises from 0.911 to at least 0.925, with 0 failures and at most 0.3 s CPU per decision. D05 should improve most, to a mean of at least 0.80 with a higher trial-1 to trial-10 incumbent. D03 should rise above 0.72. Tasks already above 0.99 (D06, D09, D10) should stay within 0.01. If the dev mean is at or below 0.911, or D05 does not improve, the hypothesis is wrong.",
+ "dev_score": 0.9283014015101171,
+ "sel_score": 0.9499144131079099,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.004614860888888889,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5cc11afae01c",
+   "strategy": "7220442a3ca7"
+  }
+ }
+}

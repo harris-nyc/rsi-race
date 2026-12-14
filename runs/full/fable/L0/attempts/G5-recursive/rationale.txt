@@ -1,0 +1,11 @@
+Change: the acquisition is now expected improvement of the recorded value. Threshold = best recorded score (was best posterior mean); spread = (latent variance + fitted nugget) x tau(x), where tau is a kernel-weighted average of leave-one-out upside surprises at nearby observations; exact duplicates of evaluated configurations are skipped. Fit, kernel, transform and fallback are unchanged.
+
+Failure: in the D11 trace 16 of 25 picks returned one tied value below the starting best. D08 stalls about 11 trials. D02 trial 6 repeats trial 4 in every shown column and returns the same value. A homoscedastic model gives a region of exact ties the same upside as one where scores really vary.
+
+Why G2 fell short (inferred; its code was not shown): raising the threshold alone leaves the tied region ahead, since latent variance ignores that recorded values scatter only elsewhere. tau shrinks spread where results were predictable or disappointing, widens it (sd at most 2x) where results beat their leave-one-out prediction, and tends to 1 far from data or when the model is calibrated.
+
+Constants: pseudo-weight 1 = one calibrated observation; cap 4; duplicate tolerance 1e-9, above rounding error.
+
+Unresolved: nothing was executed, only desk-checked. With large fitted noise the higher threshold may make picks more exploratory. This is a fourth attack on the symptom G2-G4 addressed; if rejected, move to early-trial losses.
+
+PREDICTION: Dev: in the D11 trace at most 8 of 25 picks return the tied value (was 16) and D11 mean exceeds 0.85; D08 leaves 0.667 before trial 10; no pick repeats an evaluated configuration; tasks now above 0.98 move by less than 0.01; dev mean at least 0.945; CPU per decision under 0.02 s; 0 failures. Wrong if D11 still shows 12 or more tied picks or dev mean falls below 0.938. Held-out: promotion uncertain; any gain should come only from tasks with tied or noisy regions.

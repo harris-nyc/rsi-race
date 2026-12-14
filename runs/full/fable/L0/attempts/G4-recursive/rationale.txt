@@ -1,0 +1,11 @@
+Failure: in the D11 trace, two of the six shown feature columns are unusable by the surrogate. The second reads 0.00 in 29 of 30 shown rows and the third only 0.00-0.01, although every column spans [0,1]. Such columns are crowded near 0 by min-max scaling of a skewed raw unit. With a lengthscale floor of 0.05 the GP treats those rows as identical in these columns. 16 of 25 picks then returned the same 0.7136 while varying only the columns the model can resolve.
+
+G2 and G3 both patched the acquisition for this plateau and were rejected. I judge the cause may sit upstream, in the input representation. That is an inference: the trace does not show that the skewed columns drive the score.
+
+Change: each column is replaced by its dense rank over the distinct values in observed plus pending rows, rescaled to [0,1]. This makes the kernel invariant to monotone re-parameterization of a hyperparameter. Evenly spread columns, even grids and 0/1 indicators are nearly unchanged. The union of rows is constant, so the warp is the same on every call. GP, priors, EI and fallbacks are untouched.
+
+Strategy: added an input-inspection step, a rule against patching a symptom a third time after rejections, and a preference for changes that are neutral when their premise is absent.
+
+Unresolved: nothing was run, so the code is desk-checked only. Tasks above 3e6 matrix elements skip the warp to bound cost. Central clusters in a column get stretched and sparse tails compressed, which could hurt if the r
+
+PREDICTION: Dev: D11 moves most, with mean above 0.85 and fewer than 10 of 25 first-start picks returning the plateau value. Tasks now at 0.98 or higher stay within 0.01. Overall dev mean is at least 0.940, with 0 failures. CPU per decision averages under 0.05 s, max under 0.3 s. Refuted if D11 stays within 0.01 of 0.825, or any task now at 0.98 or higher drops by more than 0.02. In that case skewed inputs are not the cause, or the rank geometry is harmful.

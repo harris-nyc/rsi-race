@@ -1,0 +1,20 @@
+Failure: skewed input columns are invisible to the surrogate. In the lowest dev task (D11, 0.827, flat after trial 1 until ~20), two of the shown columns read only 0.00/0.01 across all 30 configurations. Min-max scaling packs most values of a log-like or heavy-tailed hyperparameter into a tiny interval. The GP lengthscale prior (centre 0.4*sqrt(d), sd 1 in log space) sits about 5 sd from resolving such a range. Distance-based uncertainty also treats those points as identical. So these hyperparameters are neither modelled nor explored. The prior centre was derived for roughly uniform marginals, which such columns violate.
+
+Change, input geometry only (G2 changed the surrogate and target transform):
+- Warp each column by its mid-rank empirical CDF over observed+pending configurations (the whole table, so the warp is fixed within an episode).
+- Rescale each warped column to [0, 1].
+- Round to 1e-9 first so float noise does not split categories.
+
+Effects:
+- Binary columns stay {0, 1}; uniform columns are nearly unchanged.
+- Skewed columns spread evenly.
+- The warp is monotone, so the order of every hyperparameter is preserved.
+
+Safety: the GP, acquisition, priors and fallbacks are unchanged. A warp failure falls back to the G2 path on raw inputs, then to nearest-neighbour. Cost is one sort per column per call.
+
+Unresolved:
+- Code is unexecuted.
+- The skew diagnosis rests on traces that show only the first 6 features.
+- D02's late slowness is not addressed.
+
+PREDICTION: On dev, D11 should rise by at least 0.03 and D08 should not drop. Tasks with near-uniform columns (D01, D05, D06, D09, D10, D12) should move by less than 0.01. Mean dev should be about 0.945–0.955 with 0 failures and max CPU/decision under 0.05 s. The idea is falsified if D11 does not improve, or if the near-uniform tasks drop by more than 0.01. Held-out promotion is uncertain because the gain is concentrated in skewed-column tasks.

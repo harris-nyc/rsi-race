@@ -1,0 +1,51 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "916db98f6629",
+ "parent_policy": "291d87c11404",
+ "active_strategy": "7e6ea9471abd",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 188.5363336657174,
+  "usage": {
+   "input_tokens": 21250,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 10083,
+   "reasoning_output_tokens": 5882
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179097.8459451,
+  "request_chars": 19880,
+  "reply_chars": 16147,
+  "refusal": false
+ },
+ "proposed_policy": "03a954b07017",
+ "proposed_strategy": "56b6603d61e7",
+ "rationale": "D03's first start spends 24 of 25 decisions in a narrow band of the fourth coordinate, with no displayed improvement. The initial observations are consistent with a threshold separating two plateaus. The existing dominant-axis model can instead interpolate a smooth peak, repeatedly rewarding candidates near its interior. The trace cannot establish which response shape is correct.\n\nI added a fifth prior family that marginalizes over an unknown axis and a single change point, retaining a local residual process for interactions. Within a plausible plateau, the model gives less preference to the center of a fitted peak. Unresolved boundaries retain predictive uncertainty. The original smooth models and acquisition criterion remain intact.\n\nThe new family has one fifth of prior mass regardless of dimension. Rank-one updates share its training factorization, and bounded posterior quadrature limits prediction work. A smooth response with accidentally separated early observations could favor a misleading split.\n\nThe preceding rejected revision improved development performance, so transfer remains an important uncertainty. No tools were used. Runtime, numerical behavior and performance are unmeasured, and posterior compression may lose useful low-probability cuts.",
+ "prediction": "On the same D03 first start, I predict at least two choices outside the displayed fourth-coordinate range 0.55\u20130.67 during trials 2\u201310, versus zero currently. I predict mean development score above 0.9236 with no failures. Continued confinement to that range would weaken the proposed explanation, even if aggregate performance improves.",
+ "format_flags": [
+  "researcher.md trimmed from 3050 chars"
+ ],
+ "dev_score": 0.9525578569568913,
+ "sel_score": 0.9444432664866641,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.09481308088888889,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "291d87c11404",
+   "strategy": "7e6ea9471abd"
+  }
+ }
+}

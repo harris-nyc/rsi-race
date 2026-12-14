@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "client": "antigravity",
+ "client_version": "1.5.30",
+ "model_requested": "gemini-4-neon-high",
+ "model_reported": [],
+ "effort": "high",
+ "duration_s": 509.953539875336,
+ "exit_code": 0,
+ "usage": {
+  "usage": {
+   "input_tokens": 21408,
+   "output_tokens": 84483,
+   "thinking_tokens": 76333,
+   "cache_read_tokens": 0,
+   "total_tokens": 105891
+  },
+  "num_turns": 1,
+  "duration_seconds": 503.96564
+ },
+ "tool_events": 0,
+ "tool_event_samples": [],
+ "refusal": false,
+ "infra_error": null,
+ "stderr_tail": "",
+ "simulated": false,
+ "request_sha": "905f20620ee7",
+ "model_switched": false,
+ "started_at": 1797139907.0196722,
+ "request_chars": 26969,
+ "reply_chars": 23291
+}

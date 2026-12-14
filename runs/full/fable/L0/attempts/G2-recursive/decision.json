@@ -1,0 +1,83 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "f0ef9af1e5a1",
+ "parent_policy": "85d380aaf54f",
+ "active_strategy": "abd79f90cd6d",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 352.69299912499264,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12738,
+    "cache_read_input_tokens": 3921,
+    "output_tokens": 37591,
+    "output_tokens_details": {
+     "thinking_tokens": 30963
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12738,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 37591,
+      "cache_read_input_tokens": 3921,
+      "cache_creation_input_tokens": 12738,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12738
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.7082481999999999,
+   "num_turns": 1,
+   "duration_api_ms": 351650
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139755.386802,
+  "request_chars": 22735,
+  "reply_chars": 14994,
+  "refusal": false
+ },
+ "proposed_policy": "a8a6b4106a4b",
+ "proposed_strategy": "97c7e72fb779",
+ "rationale": "Failure: EI is computed against the best posterior mean at observed points. When noise is fitted high, the best recorded score is smoothed away and the threshold falls to the level of a well-sampled plateau, so points predicted at that level keep z near 0 and positive EI. D11 trace: 16 of 25 picks returned exactly 0.7136, below the 0.717 recorded at the start, and the incumbent never moved; picks 17/18 are near-duplicates (variance not collapsing, i.e. high fitted noise). D02: after 0.760 at trial 10, six picks within 0.07 of it returned 0.757-0.760. But lookups are repeatable and only a recorded score above the best recorded one counts.\n\nChange: the EI threshold is now the best recorded score in transformed units (max of z; clipping alters only low values). Nothing else changes. With low fitted noise the two thresholds coincide, so smooth tasks should behave as before; on rough or plateau tasks, points predicted at an already-seen level below the best get negligible EI and the search moves on.\n\nNot verified: nothing was run; fitted noise is inferred from pick patterns. Risk: if the model cannot explain the best score, EI is small everywhere and favours high variance (corners). Open: the robust scale shrinks then collapses when many scores tie, shifting the clip level between trials; early boundary-seeking picks in D02; D08 stalls for 10 trials (no trace).",
+ "prediction": "On dev, D11 changes most: at most 6 picks (was 16) return the repeated plateau value in the shown start, and its mean score is >= 0.82. D02 shows fewer late near-duplicate picks. Tasks now scoring >= 0.975 (D01, D04, D06, D09, D10, D12) move by less than 0.01 each. Mean dev score 0.94-0.95, CPU/decision about 0.004 s, zero failures. Refuted if D11 still has more than 10 picks at one repeated value, or mean dev falls below 0.933.",
+ "format_flags": [],
+ "dev_score": 0.9407003459018785,
+ "sel_score": 0.9522037008782267,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.0074602715555555565,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "85d380aaf54f",
+   "strategy": "abd79f90cd6d"
+  }
+ }
+}

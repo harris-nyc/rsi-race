@@ -1,0 +1,9 @@
+The current policy can favor one coordinate or treat all coordinates jointly. Averaging expected improvements from single-coordinate hypotheses does not let either hypothesis learn two strong main effects together.
+
+D02 illustrates the potential cost. Trials 4 and 5 differ markedly in the second displayed coordinate and score 0.751 and 0.700. With that coordinate displayed as zero, trials 2 and 17 score 0.752 and 0.702 while the fourth coordinate also changes substantially. The initial incumbent survives 17 trials. Hidden features or interactions could also explain these differences.
+
+I added an additive two-coordinate covariance family. Each pair assigns 37.5% of variance to each main effect and retains the original 25% joint residual. All three families receive equal prior mass. The original behavior is preserved with fewer than three active coordinates or constant scores.
+
+All pairs are fitted within the existing axis cap. Seeded posterior sampling bounds prediction work without shrinking the candidate pool. This approximation can introduce ranking variability. Runtime and performance remain unmeasured because development tools are prohibited.
+
+PREDICTION: Across the supplied starts, I predict D02's mean trial-10 incumbent will rise from 0.847 to at least 0.860, with overall development score above 0.9540 and no failures. D05 and D08 should remain unchanged. A flat or lower D02 trial-10 result would weaken the proposed explanation for delayed discovery.

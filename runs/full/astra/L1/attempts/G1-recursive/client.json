@@ -1,0 +1,28 @@
+{
+ "ok": true,
+ "client": "codex",
+ "client_version": "codex-cli 0.177.4",
+ "model_requested": "gpt-6.3-astra",
+ "model_reported": [],
+ "effort": "high",
+ "duration_s": 220.27453975006938,
+ "exit_code": 0,
+ "usage": {
+  "input_tokens": 19258,
+  "cached_input_tokens": 10752,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 9158,
+  "reasoning_output_tokens": 6301
+ },
+ "tool_events": 0,
+ "tool_event_samples": [],
+ "refusal": false,
+ "infra_error": null,
+ "stderr_tail": "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+ "simulated": false,
+ "request_sha": "76cfe90669c8",
+ "model_switched": false,
+ "started_at": 1797177285.447971,
+ "request_chars": 12372,
+ "reply_chars": 11298
+}

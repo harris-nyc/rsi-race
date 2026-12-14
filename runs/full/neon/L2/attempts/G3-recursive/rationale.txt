@@ -1,0 +1,12 @@
+Failure diagnosed: G1 collapses posterior uncertainty in two coupled places that cause lock-in on noisy/conditional spaces (D02: 0.839, stuck 19 trials in one slice before target-median collapse even occurred), early plateau stalls (D03: 0.910, D04: 0.963), and slow high-d discovery (D11: 0.922, D07: 0.953):
+1. Plug-in noisy incumbent bug: G1 sets f_best = max(mu_obs) and uses marginal sigma(x) in noiseless Log-EI, ignoring Cov(f(x), f(X_obs)). Whenever sn2 > 0 (e.g., D02's 0.752-0.757 jitter), already-evaluated neighborhoods retain spurious positive EI and trap the search indefinitely.
+2. Single-MAP ARD overconfidence: Optimizing d+2 hyperparameters to one MAP point from k=5..15 observations ignores hyperparameter uncertainty, blinding ARD to active/conditional dimensions and locking short-lengthscale fits onto local plateaus.
+
+Coherent change: Replace G1's single-MAP plug-in Log-EI with Fully Bayesian Integrated Log-NEI while keeping G1's proven dual-view BMA and target warp intact:
+- Sample hyperparameters from the exact REML posterior via tuning-free blocked/joint Elliptical Slice Sampling (ESS) under a unit-variance-calibrated signal-variance prior (sig_sf2=0.75, preventing heavy-tail sf2 draws from hijacking integrated EI).
+- For each posterior GP with sn2_eff > 1e-4*sf2, compute Rao-Blackwellized Log-NEI via antithetic draws f_obs ~ p(f(X_obs)|y,theta) and closed-form conditional noiseless Log-EI, which vanishes smoothly at observed points and reduces to exact Log-EI w
+
+PREDICTION: Dev mean should rise by ~+0.008 to +0.018 (target ~0.967-0.976) with 0 failures and mean CPU ~0.06-0.12 s (max <0.25 s):
+- D02 should gain +0.04 to +0.09 as Log-NEI and ESS break the 19-trial noisy-cluster lock-in; D03/D04 should escape early plateaus 1-3 trials sooner; D07/D11 should gain +0.01 to +0.03 from high-d lengthscale marginalization.
+- Easy/smooth tasks (D01, D06, D08-D10, D12) should remain within +/-0.004.
+Falsified if D02 remains stuck near 0.84 or if easy tasks drop >0.01 from ove

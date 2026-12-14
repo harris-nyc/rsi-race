@@ -1,0 +1,85 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "54a5c6fde24b",
+ "parent_policy": "4d2c0f332610",
+ "active_strategy": "6b9ee37bc41e",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 149.02735379245132,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15190,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 18394,
+    "output_tokens_details": {
+     "thinking_tokens": 9167
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15190,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 18394,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 15190,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 15190
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.4899206,
+   "num_turns": 1,
+   "duration_api_ms": 148275
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140078.04125,
+  "request_chars": 27250,
+  "reply_chars": 19482,
+  "refusal": false
+ },
+ "proposed_policy": "e66d888ad57e",
+ "proposed_strategy": "48c8409bb14e",
+ "rationale": "Failure: D03 still re-samples the plateau score 0.7574 in 16/25 trials. Score falls with column 4, and the best pick had x4=0.17. Yet in trials 16-25 every pick keeps x4 in 0.52-0.78 while copying the best's x3\u22480.9 and x5\u22481. The model is crediting the wrong columns.\n\nMechanism: G3 sets trend weights as softmax(1/l^2), coupled to the SE lengthscales. That softmax is extremely sharp: l=0.36 vs 1.0 gives a ratio of about e^6.7. So the trend lands on one column, the one the SE finds wiggliest. The only way the marginal likelihood can give a monotone column trend weight is to shrink that column's SE lengthscale. That raises variance between observations, so EI keeps probing interior plateau regions the trend should have ruled out.\n\nChange: the trend gets its own allocation logits, beta ~ N(0, 1.5^2), w = softmax(beta). Weights start uniform and are fitted jointly by MAP with analytic gradient 0.5\u00b7s\u00b7w_i(t_i \u2212 tr(WQ)). Lengthscales now describe smoothness only. One optimiser start seeds beta from per-column squared correlations. Total amplitude s, the G2 reduction with tied scores, the warp, log-EI and the fallbacks are unchanged. Cost: +d parameters, negligible.\n\nUnverified: with no tools I could not run this. The gradient and the edge cases (all-tied, LinAlg fallback, theta length) were traced by hand only. I cannot confirm which column G3's softmax actually favoured on D03. D02's slow gains look like a categorical/one-hot issue that this change does not address.",
+ "prediction": "- Dev mean \u2265 0.955 with 0 failures, and max CPU per decision below 0.08 s.\n- D03 improves the most (mean \u2265 0.90), with fewer than 12 of 25 trials returning the plateau value on the first start.\n- D02 changes by no more than \u00b10.02.\n- Tasks already \u2265 0.98 change by no more than \u00b10.01.\n- If held-out promotion fails, the likely cause is diffuse trend weights in high d diluting extrapolation, visible as lower D07/D09 early-trial incumbents.",
+ "format_flags": [
+  "researcher.md trimmed from 3242 chars"
+ ],
+ "dev_score": 0.9483272307068228,
+ "sel_score": 0.9456090025761102,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.023116097333333332,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "4d2c0f332610",
+   "strategy": "6b9ee37bc41e"
+  }
+ }
+}

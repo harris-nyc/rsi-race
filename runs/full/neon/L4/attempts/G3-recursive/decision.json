@@ -1,0 +1,55 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "f19195068754",
+ "parent_policy": "4060e7a7f789",
+ "active_strategy": "ddde7b688ceb",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 475.78469908377156,
+  "usage": {
+   "usage": {
+    "input_tokens": 22142,
+    "output_tokens": 72499,
+    "thinking_tokens": 62431,
+    "cache_read_tokens": 0,
+    "total_tokens": 94641
+   },
+   "num_turns": 1,
+   "duration_seconds": 473.639238
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797189416.481153,
+  "request_chars": 28801,
+  "reply_chars": 27022,
+  "refusal": false
+ },
+ "proposed_policy": "ce61ea981a43",
+ "proposed_strategy": "336e374fb607",
+ "rationale": "Diagnosis: G1 commits to one rigid structural inductive bias\u2014a smooth C^2 Mat\u00e9rn-5/2 GP on unstandardized raw [0,1] inputs with quadratic ARD shrinkage from a single isotropic start. This causes three linked failures visible in dev: (1) on compressed/skewed features (D08 x[1], D11 x[1..2]), raw linear distance aliases distinct configs near 0, inflating eta and stalling search for 15-25 trials; (2) on cliffs, discrete steps, and flat plateaus (D08, D11), C^2 Mat\u00e9rn-5/2 rings and inflates eta, shrinking f_best=max(mu_obs) toward suboptimal plateaus (D11 repeats y=0.7136 18 times); (3) unequal column variances and single-start quadratic ARD trap higher-d tasks (D02, D11) in noisy isotropic modes. Crucially, G2's unconditional input warp won on dev (+0.0205) but failed held-out selection because replacing raw geometry degrades tasks where linear distance is right.\n\nChange: Replace G1's single GP per target with REML-evidence-weighted Bayesian Model Averaging (BMA-GP) over complementary structural hypotheses: {Mat\u00e9rn-5/2, Mat\u00e9rn-1/2} kernels x {variance-standardized raw X, empirical-CDF rank X (added only when non-uniform, preserving binary columns)}, with matched half-correlation lengthscale priors, heavy-tailed Student-t ARD priors, and a low-noise second ARD start when isotropic fitting stalls in high noise. All components share one BMA denoised incumbent f_best_bma and combine via exact log-space mixture EI (logsumexp), pruning models with weight < 0.02.",
+ "prediction": "On dev, D08 (0.787 -> ~0.95+), D11 (0.821 -> ~0.88+), and slow higher-d tasks like D02 (0.839 -> ~0.86+) should gain substantially in trials 3-20 while smooth tasks (D01, D06, D09, D10, D12) stay within +/-0.005, lifting dev mean by ~0.02-0.03 and beating G1 on held-out selection without G2's linear-geometry regressions. Mean CPU/decision stays ~0.02-0.05s (<0.2s max). Falsified if dev or held-out selection fails to beat G1, or if smooth linear tasks regress by >0.01.",
+ "format_flags": [
+  "researcher.md trimmed from 3108 chars"
+ ],
+ "dev_score": 0.9488965109184724,
+ "sel_score": 0.9538514507684863,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.08551105511111112,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "ce61ea981a43",
+   "strategy": "336e374fb607"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+Failure: the 1-nearest-neighbour greedy rule has no uncertainty. Every untried point is predicted as its nearest tried score, so on a plateau it keeps drawing points beside tied incumbents and never leaves (lowest dev task: incumbent frozen at 0.660 through trial 15, mean 0.692). When all five warm-start scores are equal, every candidate ties and the pick is random (second-lowest task: 0.35 after 5 trials). Its only exploration is 10% undirected random. Four of 12 dev tasks end below 0.90.
+
+Change: replace the surrogate and acquisition with a constant-mean Matern-5/2 Gaussian process and expected improvement. Mean and variance are profiled; a shared lengthscale and nugget come from a small grid with a dimension-scaled prior; a penalized coordinate search lengthens or shortens individual dimensions. Scores are standardized after log-compressing the tail below the median. All-equal scores trigger a farthest-from-tried pick. Constant columns are dropped, and pending sets over 40,000 rows are subsampled by seed. Any exception falls back to the old rule, then to a valid index.
+
+Strategy file: puts format and length validity first (the last revision was rejected for a 3118-character file) and tells the successor to refine components rather than rewrite.
+
+Unresolved: no tools were allowed, so the code was traced by hand and never executed. The prior constants are unvalidated, and farthest-point picks may over-sample corners of the space.
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.925 with 0 failures and max CPU per decision under 0.3 s. The two lowest tasks (the plateau task and the all-equal warm-start task) each gain at least 0.05, and on the plateau task the incumbent moves before trial 15 in most starts. The idea is wrong if dev mean is below 0.915, if any decision falls back through an exception, or if more than three tasks now at 0.97 or above lose over 0.01.

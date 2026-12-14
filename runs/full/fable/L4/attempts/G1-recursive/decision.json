@@ -1,0 +1,86 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 345.345958083868,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 360,
+    "cache_read_input_tokens": 10410,
+    "output_tokens": 33832,
+    "output_tokens_details": {
+     "thinking_tokens": 27098
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 360,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 33832,
+      "cache_read_input_tokens": 10410,
+      "cache_creation_input_tokens": 360,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 360
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.361138,
+   "num_turns": 1,
+   "duration_api_ms": 344696
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177982.460574,
+  "request_chars": 12372,
+  "reply_chars": 15555,
+  "refusal": false
+ },
+ "proposed_policy": "9127e80722cb",
+ "proposed_strategy": "96c21352a675",
+ "rationale": "Failure: 1-nearest-neighbour greedy cannot rank untried configurations when their nearest tried neighbours tie. On the lowest dev task it spent 25 trials inside a plateau whose points only equal the incumbent (0.660 flat through trial 15). On the second lowest, all five warm-start scores were identical, so its picks were effectively random (0.281 after trial 1, 0.438 after 10). Two other tasks stall below 0.90 after trial 10 for the same reason: no uncertainty, so no directed exploration.\n\nChange (one mechanism): replace the rule with a Gaussian-process surrogate plus log expected improvement. Ties at the incumbent now give low improvement near tried points and higher improvement farther away in regions predicted good. Identical warm starts reduce to max-uncertainty (farthest-point) picks. Scores far below the median are log-compressed so failed runs do not set the scale. Length-scales are per-column MAP estimates under a prior centred at 0.5*sqrt(d), found by a fixed grid and a capped coordinate search (at most ~512 small Cholesky factorizations per decision). Cost is linear in pending rows; any numerical error falls back to the old rule.\n\nresearcher.md now requires verifying untested code first, reading traces for ties, scale and geometry, defensive coding without tools, and scoring the previous prediction.\n\nUnresolved: no tools were allowed, so the code has not been executed. CPU cost is estimated (well under 0.2 s), not measured. Prior centre, compression factor and noise",
+ "prediction": "Dev mean rises from 0.911 to at least 0.925 with 0 failures and max CPU per decision under 0.3 s. The two lowest tasks (D03, D05) gain most: mean incumbent after trial 10 exceeds 0.70 on D03 and 0.60 on D05 (was 0.660 and 0.438). Tasks already above 0.98 move by less than 0.01 either way. Refuted if the dev mean stays below 0.915, if D03 is still flat at 0.660 through trial 15, or if any episode hits the fallback or times out.",
+ "format_flags": [
+  "rationale trimmed from 1532 chars",
+  "researcher.md trimmed from 3051 chars"
+ ],
+ "dev_score": 0.9399390868114903,
+ "sel_score": 0.9444553465257872,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.010313360444444445,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "9127e80722cb",
+   "strategy": "96c21352a675"
+  }
+ }
+}

@@ -1,0 +1,10 @@
+Failure diagnosed: G1 suffers from 1-step Expected Improvement myopia that traps search in local modes and flat plateaus (accounting for most remaining regret on D02, D03, D04, and D11):
+1. Quantitative EI lock-in: Near an already-explored local basin or plateau where mu ≈ f_best and sigma ≈ 0.35, EI(xi=0) ≈ 0.14 dominates an unexplored region where mu reverts toward m_hat (z ≈ -1.2, sigma ≈ 0.90, EI ≈ 0.05) by >2.5x. Even G1's ad-hoc xi <= 0.20 still favors the local cluster (~2x) and never activates during trials 1-4 (k < 9), causing D03 to stall on its plateau until k=9 and D02 to stay locked in one conditional slice for 19 trials even while xi=0.20 was active.
+2. Warm-start stall bug: G1 counts stall from raw index first_best without excluding the 5 random initial rows.
+
+Change made: Replaced G1's ad-hoc xi heuristic with an Adaptive Log-EI / Mixture GP-UCB portfolio:
+- Measure stall strictly in BO trials since last improvement (excluding the warm-start rows).
+- Keep exact BMA Log-EI (xi=0) whenever climbing (stall <= 1) and on odd stall steps (to immediately exploit any foothill found by exploration), ensuring zero early-trial regression on smooth/high-d tasks.
+- On even stall steps (stall=2,4,6,...) or a confirmed flat incumbent plateau (stall=1 with >=3 ties at y_max), switch to exact BMA Mixture GP-UCB (mu_mix + beta * sig_mix using the law of total variance across rank/raw views) with dimension-scaled escalating beta = min(5, sqrt(2*log(d+5)) + 0.75*(rep-1)).
+
+PREDICTION: On dev tasks, D02, D03, D04, and D11 should improve substantially (+0.03 to +0.07 on D02/D03 via earlier plateau and local-basin escape; +0.015 to +0.03 on D04/D11), while smooth/rapid-climb tasks (D01, D05, D06, D08, D09, D10, D12) stay within ±0.002, raising mean dev score from 0.9585 to ~0.967–0.973 and improving held-out selection mean. Falsified if smooth/high-d tasks regress >0.005 on average or if plateau/multimodal tasks fail to escape earlier than G1.

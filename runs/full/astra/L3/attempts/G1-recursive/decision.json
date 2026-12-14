@@ -1,0 +1,49 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 242.1026929593645,
+  "usage": {
+   "input_tokens": 19258,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 10524,
+   "reasoning_output_tokens": 7972
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177602.418377,
+  "request_chars": 12372,
+  "reply_chars": 10708,
+  "refusal": false
+ },
+ "proposed_policy": "bdf064f38684",
+ "proposed_strategy": "078e37703a2a",
+ "rationale": "The current policy assigns the same prediction to every candidate sharing its nearest observation. Its exploitation choices cannot distinguish a well-sampled plateau from an uncertain extension of that plateau. D03 illustrates the risk. Its first start never improves on the warm-start incumbent, and its multi-start incumbent stays at 0.660 through trial 15. D05 also shows why a successful individual trace can misrepresent aggregate behavior.\n\nI replaced this decision rule with rank-based Bayesian expected improvement. A distribution over feature relevance, correlation lengths and noise lets sparse observations support multiple plausible explanations. Predictions combine their expected improvements, so uncertainty can justify exploration without a fixed random-exploration probability. Equal outcomes retain the prior over geometry.\n\nThe strategy now requires checking which candidates the decision rule cannot distinguish and comparing example traces with aggregate behavior.\n\nThe main risks are losing useful score-gap information through ranks and misleading uncertainty on discontinuous objectives. Candidate and feature caps bound computation but can omit good configurations. No execution or timing was performed under the tool restriction, so validity, runtime and performance remain unverified.",
+ "prediction": "With the same development starts, I predict a mean anytime score of at least 0.918 and a D03 mean incumbent above 0.700 by trial 15, with zero failed episodes. A D03 incumbent still at 0.660 through trial 15 would challenge the plateau-escape hypothesis even if the overall mean improves.",
+ "format_flags": [],
+ "dev_score": 0.9649514096483651,
+ "sel_score": 0.940502904807828,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.024631376,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "bdf064f38684",
+   "strategy": "078e37703a2a"
+  }
+ }
+}

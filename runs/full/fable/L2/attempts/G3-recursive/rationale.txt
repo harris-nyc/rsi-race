@@ -1,0 +1,9 @@
+Failure: the surrogate cannot see squashed columns. In the D11 trace, feature 2 prints 0.00 in 29 of 30 rows and feature 3 prints 0.00 or 0.01 in all 30. Min-max scaling of a skewed column puts nearly every configuration in the bottom 1% of its range. The shortest length-scale the fit allows is 1/16 of the prior centre (about 0.11 at d=9), so those differences are invisible. The policy varied features 1, 4 and 5 widely, got the identical score 0.7136 thirteen times, and never beat the warm-start incumbent (0.821 at every checkpoint).
+
+Change (one, on the G1 base): each column is replaced by its dense rank among the task's observed and pending configurations before the GP sees it. Binary and one-hot columns are unchanged, few-level columns become equally spaced, and continuous columns become uniform, which the length-scale prior already assumed. G2's noise mechanism is not retried. A WARP switch restores G1; a failed warp falls back to raw inputs. Candidates are capped when rows x columns exceeds 1e6 (all dev tasks are under 1e5).
+
+Not tested: no code was run; everything was desk-checked only. Unresolved: I cannot confirm the squashed columns are the ones that matter in D11. Columns that were squashed and irrelevant now add distance before ARD starts (k<8), which may slow early picks on high-d tasks. CPU at very large m*d is estimated, not measured.
+
+researcher.md: adds a ledger, a layered diagnosis order (inputs before acquisition), a switch per change, and next steps by outc
+
+PREDICTION: Dev: D11 mean rises from 0.821 to at least 0.86, and its incumbent improves on the warm start in at least one start. Mean dev is at least 0.943. No task falls by more than 0.03. There are 0 failures, and max CPU per decision is under 0.05 s. Falsifier: if D11 stays at or below 0.83, the squashed-column mechanism is wrong and WARP should be made evidence-selected or removed. Held-out: promotion is roughly a coin flip.

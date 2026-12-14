@@ -1,0 +1,9 @@
+D08 trials 20–21 span the recorded score range despite displayed coordinates differing by only 0.01. Even allowing for rounding, the current kernels assign these neighbors correlations above 0.99. The displayed start already found the optimum, but the aggregate incumbent remains at 0.667 through trial 10. The cause of the other starts' delay remains uncertain.
+
+I added a selective correction for approximately exponential configuration spacing. The policy estimates a shifted logarithmic transformation from distinct design levels and accepts it only when spacing distortion is substantial and the transformation removes at least three quarters of the squared deviation from uniform spacing. This can separate candidates compressed near an endpoint while preserving the existing geometry on regular and irregularly spaced axes that fail the test.
+
+The earlier geometry proposal improved development performance without promotion. Its complete mechanism is unavailable. This revision explicitly limits where geometry changes and preserves the acquisition, priors and sampling budget.
+
+The main risk is that design density may have little relationship to response smoothness. The additional work sorts one bounded column at a time. Runtime, activation and numerical behavior remain unmeasured because development tools are prohibited.
+
+PREDICTION: I predict D08's second coordinate activates the transformation, with at least three of the first six choices in its displayed start rounding to 0.00 there, versus one currently. I expect its mean incumbent at trial 10 to exceed 0.70 and overall development score to exceed 0.9236, with zero failures. Activation without earlier gains would weaken the hypothesis.

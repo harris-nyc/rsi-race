@@ -1,0 +1,11 @@
+The current policy gives every pending configuration in a winning nearest-neighbor region the same prediction. It cannot distinguish support from several observations, learn which features matter, or direct exploration toward uncertain regions.
+
+D03's traced start remained at 0.660 for all 25 decisions. At displayed precision, the fourth coordinate separates the two observed score levels across otherwise dissimilar configurations. The existing rule does little to exploit that evidence. D05 also exposes a diagnostic hazard. Its displayed start scored 0.968 despite a task average of 0.690, so that trace cannot explain most of the loss.
+
+I replaced the decision rule with regularized Gaussian-process expected improvement. A shared learned metric combines individual-coordinate effects and interactions. Midranks handle score ties and scale differences. Predictive uncertainty guides exploration, including variance-based coverage when all scores agree. The supplied aggregate comparison supports trying this acquisition approach.
+
+The revised research instructions explicitly check trace representativeness and whether decisions occurred before the best result.
+
+No execution was permitted. Runtime, numerical behavior and performance remain unverified. Rank transformation discards score-gap information, and learning feature relevance from very few observations may misdirect search. Large pools may require subsampling.
+
+PREDICTION: On the same 12 development tasks and three starts, I predict a mean episode score of at least 0.921 and a combined mean trial-10 incumbent above 0.60 on D03 and D05, versus 0.549 currently. Failure to improve that early combined incumbent would challenge the plateau-escape hypothesis, even if the overall mean improves.

@@ -1,0 +1,10 @@
+Previous rejections (G2 target warp, G3 noisy incumbent, G4 acquisition anti-myopia) all left G1's core surrogate intact: a single MAP-estimated C^2 Matérn-5/2 GP. Two coupled surrogate failures drive the remaining regret without being fixable by acquisition heuristics alone:
+1. Small-k MAP hyperparameter collapse (k=5..29, d=6..18): fitting d+2 ARD parameters by point-estimate MAP commits to one lengthscale-noise mode, causing ARD feature suppression in early/high-d trials (D07, D11) and short-ell/low-noise lock-in on noisy local basins (D02 trials 7-25) instead of averaging with smoother higher-noise explanations where cluster variance collapses.
+2. C^2 kernel misspecification: Matérn-5/2 overshoots across sharp plateaus (creating phantom peaks near x3=0.58-0.67 in D03 trials 1-4) and distorts conditional/categorical branch switches (D02) with Euclidean distance.
+
+Change: Upgrade G1 to a Fully Bayesian Stacked Multi-Kernel GP while keeping G1's target warp, dual rank/raw views, and gentle stall offset:
+- Add an ARD L1-Exponential kernel (exact product/Hamming kernel on binary columns, zero C^0 plateau overshoot, linear-in-d lengthscale prior) alongside Matérn-5/2.
+- Marginalize hyperparameters via Elliptical Slice Sampling over the REML posterior (with tightened signal/noise priors so noisy draws cannot hijack integrated EI).
+- Weight active (kernel, view) models by concave Bayesian Stacking over exact closed-form Universal Kriging LOO-CV log predictive densities, and integ
+
+PREDICTION: Dev mean should rise from 0.9585 to ~0.964-0.970 (with 0 failures and CPU/decision ~0.08-0.20s), driven by faster plateau escape in trials 1-6 (D03, D04), earlier discovery on high-d tasks (D07, D11), and escaping the single-slice local lock-in on conditional/multimodal spaces (D02), while holding smooth tasks (D01, D05, D06, D08-D10, D12) within ~0.002 of G1. Falsified if smooth-task early trials regress >0.005 on average or if D02/D03/D11 fail to gain meaningfully.

@@ -1,0 +1,30 @@
+{
+ "order": [
+  [
+   "astra",
+   0
+  ],
+  [
+   "fable",
+   0
+  ],
+  [
+   "opus",
+   0
+  ],
+  [
+   "neon",
+   0
+  ]
+ ],
+ "manifest": "hpob-core",
+ "manifest_sha": "4086565d345e105478a9c4c8694194a00e79a295f204fd923d1a9a8d2690ff99",
+ "threshold": 0.001,
+ "simulated": false,
+ "cfg": {
+  "workers": 2
+ },
+ "headline": "both",
+ "final_split": "test",
+ "config": "full"
+}

@@ -1,0 +1,20 @@
+Failure: stalls on plateaus. In the D03 trace, the warm start has floor scores at high values of one feature and tied plateau scores at lower values. Trials 1-11 all returned the plateau value. Each one kept that feature in 0.54-0.75, next to the plateau points, while the other columns varied freely. The first lower pick (trial 12) improved, and later improvements stayed low.
+
+A zero-mean stationary GP reverts to its prior mean away from data. It cannot follow the slope from floor to plateau past the plateau, so EI re-samples the plateau neighbourhood. D03's averaged incumbent stayed at 0.770 from trial 5 to 10.
+
+Change: each of the two G2 representations also gets a fit with an added linear kernel (a Bayesian linear trend, weights integrated out). The kernel is centred at the cube centre and scaled by 4/d, so its prior variance at the farthest corner is sl2. sl2 has a log-normal prior and an analytic gradient.
+
+All fitted models are averaged by exp(-MAP objective), as in G2. A trend gets weight only when the data support it; otherwise behaviour reverts to G2. Everything else is unchanged, including the fallback chain.
+
+The code was not run (no tools). I checked it by hand only: parameter lengths, bounds and the gradient of the new term.
+
+Unresolved:
+- Linear variance grows toward the boundary, so corner picks may rise.
+- MAP objectives compare models without a volume correction.
+- Cost roughly doubles, estimated under 0.1 s per decision.
+
+PREDICTION: - D03 should improve most: the averaged incumbent at trial 10 rises above 0.770, and the first-start trace has fewer than 11 consecutive plateau-valued picks after the warm start.
+- Tasks already near 1.0 (D06, D08-D10, D12) move by less than 0.01.
+- Mean dev score is at least 0.956.
+- Refuted if D03 is unchanged, or if D02 or D11 lose more than 0.02 with more floor-valued picks on the cube boundary.
+- Zero policy failures; max CPU per decision under 0.15 s.

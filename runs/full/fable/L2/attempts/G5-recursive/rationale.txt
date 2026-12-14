@@ -1,0 +1,9 @@
+Failure: boundary over-exploration. In the D02 trace, 10 of 25 picks have feature 1 at <=0.01 or >=0.99; trials 1-2 are corners scoring 0.056, trials 14-16 are corners again, and the incumbent first moves at trial 11. D11 trial 4 is also a corner. Cause: EI credits an unbounded Gaussian improvement, but scores are bounded above, so points far from data (prior mean, full variance) are over-valued. G2-G4 each fixed a stall cause read from the same four tasks, raised dev and were rejected. The D02 cluster returns 0.746-0.756 around its incumbent, which looks like a noise ceiling, so I did not target stalls again.
+
+Change (acquisition only): expected improvement capped at c, EI(best) - EI(best+c), with c = max(half the best-minus-median gap, one noise sd, 0.1) in standardized units. Half the gap is the expected headroom for the best of 5 draws under a uniform upper tail. Large c gives EI; small c tends to probability of improvement. Saturated ties are ordered by plain EI at weight 1e-3. Surrogate, fitting and fallbacks are unchanged.
+
+researcher.md gains a ledger of rejected mechanisms, a rule that dev gains from 1-3 tasks are not evidence, a noise-ceiling test for stalls and a queue of untried directions.
+
+Not tested: nothing was run; all constants are unvalidated. G1 left no prediction to check. Unresolved: D11 (tied scores) is not addressed; possible duplicate rows (D02 trials 5-6) are unverified; low-d tasks that need a far jump (D05, D08) may slow down.
+
+PREDICTION: Dev: (1) mean over the 12 tasks of the incumbent after trial 5 rises from 0.923 to >=0.930; (2) in the D02 first-start trace, picks with feature 1 <=0.01 or >=0.99 fall from 10 of 25 to <=5; (3) dev mean >=0.940, with the gain spread over tasks with d>=6 and D11 still near 0.821; (4) zero failures, CPU max <0.05 s. Falsified if D05 or D08 drops by more than 0.03 or (1) fails. Held-out: promotion is uncertain, roughly 1 in 3.

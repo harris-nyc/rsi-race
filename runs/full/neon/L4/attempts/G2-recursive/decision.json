@@ -1,0 +1,57 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "12705c384c04",
+ "parent_policy": "4060e7a7f789",
+ "active_strategy": "ddde7b688ceb",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 449.21805112529546,
+  "usage": {
+   "usage": {
+    "input_tokens": 21988,
+    "output_tokens": 70796,
+    "thinking_tokens": 61792,
+    "cache_read_tokens": 0,
+    "total_tokens": 92784
+   },
+   "num_turns": 1,
+   "duration_seconds": 446.949834
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797183533.187572,
+  "request_chars": 28341,
+  "reply_chars": 24193,
+  "refusal": false
+ },
+ "proposed_policy": "69d189a982e4",
+ "proposed_strategy": "c57774ed204c",
+ "rationale": "Diagnosis: Traces of the two lowest-scoring dev tasks expose severe input-coordinate compression from linear [0, 1] scaling of skewed/log-scale hyperparameters. On D08 (0.787), x[1] is compressed to 0.00 on 24/30 points while sparse points reach 0.95; distinct configs at [0.98, 0.00] and [0.00, 0.00] oscillate between y=1.0 and y=0.6533 below the GP's ARD lengthscale floor, inflating noise eta, while on the flat warm-start run linear space-filling wastes ~15 trials in sparse high-x[1] regions. On D11 (0.821, zero improvement across 25 trials), x[1] is 0.00 on 29/30 points and x[2] is 0.00-0.01 on all 30, blinding the GP to those axes so it stays trapped on the 0.7136 plateau.\n\nChange: Introduce transductive marginal empirical-CDF (mid-rank copula) input warping across X_observed union X_pending, automatically uncompressing skewed/log-scale axes and balancing binary/discrete/continuous scales. Flat-target space-filling now runs in copula space to cover populated configuration density. Whenever any feature is nonlinearly distributed (raw-vs-CDF Pearson r < 0.985), G2 fits the same REML-MAP ARD Mat\u00e9rn-5/2 GP in both copula and linear geometries and combines their Student-t Log-EI via exact Bayesian Model Averaging (log-sum-exp weighted by comparable REML-MAP log-posteriors), skipping dominated predictions.\n\nUnresolved issue noted for G3: If severe noise inflation persists on quantized plateaus, denoised f_best=max(mu_obs) can still fall below max(y); intentionally left unchanged",
+ "prediction": "On tasks with skewed/log-compressed features (e.g., D08, D11, and likely D02), mean score should rise substantially: D08 by +0.08 to +0.15 via faster flat-start discovery (trials 1-10) and resolved x[1] structure; D11 should break off its 0.821 plateau (+0.03 to +0.10); overall dev mean should increase by +0.015 to +0.030 while nearly-uniform tasks (D01, D05, D06, D09, D10, D12) stay within \u00b10.005 and max CPU stays <0.08 s. Falsified if D08/D11 do not improve or linear-geometry tasks regress by ",
+ "format_flags": [
+  "rationale trimmed from 1540 chars",
+  "prediction trimmed from 506 chars",
+  "researcher.md trimmed from 3130 chars"
+ ],
+ "dev_score": 0.9589989650977268,
+ "sel_score": 0.948535657147426,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.04006693644444445,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "4060e7a7f789",
+   "strategy": "ddde7b688ceb"
+  }
+ }
+}

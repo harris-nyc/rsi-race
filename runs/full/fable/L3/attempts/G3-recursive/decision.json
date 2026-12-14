@@ -1,0 +1,83 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "dc0eb164011d",
+ "parent_policy": "5c9c756a851f",
+ "active_strategy": "cc4f0d31efc4",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 398.89373187487945,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 360,
+    "cache_read_input_tokens": 16564,
+    "output_tokens": 41719,
+    "output_tokens_details": {
+     "thinking_tokens": 33523
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 360,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 41719,
+      "cache_read_input_tokens": 16564,
+      "cache_creation_input_tokens": 360,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 360
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.6778488,
+   "num_turns": 1,
+   "duration_api_ms": 397953
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180454.971571,
+  "request_chars": 25995,
+  "reply_chars": 19886,
+  "refusal": false
+ },
+ "proposed_policy": "07c70dc726bc",
+ "proposed_strategy": "a30ea2b99c4c",
+ "rationale": "Failure: the acquisition treats residual scatter as measurement error, but every result is a table lookup, so scatter is attainable upside. EI compared the best recorded score with the latent mean and latent variance only. Once the best region is sampled, its latent variance collapses and EI moves to unexplored corners. In the D02 trace, trials 5, 9, 24 and 25 go to edges and score norm 0.06-0.25, while every score above 0.8 comes from one region. The nugget is also uniform: in D11, 10 of 25 trials return exactly 0.7136 (norm 0.750, below the incumbent from trial 4 on), while every score above 0.85 comes from the scattered region with small feature 4.\n\nChange (acquisition variance only): EI now uses the predictive variance of a recorded score, latent plus fitted nugget, times a local factor. The factor comes from standardized squared leave-one-out residuals (closed form from the existing Cholesky factor, normalized to mean 1, capped at 4). They are smoothed with the fitted kernel, shrunk to 1 by one pseudo-observation and bounded to [1/4, 4]. Regions where scores repeat get less spread and scattered regions get more. With equal residuals or long lengthscales the factor is 1. Features, transform, fit, incumbent, no-signal rule and fallback are unchanged.\n\nUnresolved: no code was run; shapes and cost were traced by hand. The factor is noisy with few observations and may add exploration of rough low-scoring regions.",
+ "prediction": "Dev mean rises from 0.9566 to at least 0.962. D02 reaches >= 0.84 and D11 >= 0.91. In their first-start traces, at most one of D02's trials 16-25 scores below norm 0.3, and at most 4 D11 trials return the repeated 0.7136 level (was 10). No task drops by more than 0.01; CPU stays under 0.05 s per decision. If D02's corner picks persist, or D01/D06/D12 drop by more than 0.01, the idea is wrong or the local factor is too noisy.",
+ "format_flags": [],
+ "dev_score": 0.9520249108957616,
+ "sel_score": 0.9496843086331201,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.012685539555555557,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5c9c756a851f",
+   "strategy": "cc4f0d31efc4"
+  }
+ }
+}

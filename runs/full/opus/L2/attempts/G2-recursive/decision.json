@@ -1,0 +1,83 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "6d25de433b0a",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 179.12088325014338,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7162,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 20413,
+    "output_tokens_details": {
+     "thinking_tokens": 14776
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7162,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 20413,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 7162,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 7162
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.46606660000000005,
+   "num_turns": 1,
+   "duration_api_ms": 177825
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177976.7927492,
+  "request_chars": 13060,
+  "reply_chars": 12231,
+  "refusal": false
+ },
+ "proposed_policy": "53702585bf02",
+ "proposed_strategy": "fbf4f1edabef",
+ "rationale": "Failure: G0's 1-NN surrogate has no uncertainty, so it cannot tell unexplored regions from regions known to be mediocre.\n- D03 (two-level step table): the incumbent sits at 0.660 for trials 1-15. G0 alternates between neighbours of the tied high-level points and never probes the unvisited region.\n- D05 (all-equal warm start): every 1-NN prediction ties, so early picks are random. The mean incumbent is only 0.44 at trial 10.\n\nChange: replace 1-NN plus epsilon-random with GP expected improvement, made robust:\n- copula (rank to normal quantile) target transform, which is scale-free and tolerates ties and outliers;\n- ARD Matern-5/2 fitted by MAP with analytic gradients, with a lengthscale prior centred at 0.4*sqrt(d_active), chosen so random pairs have about 0.5 prior correlation in any dimension;\n- log-space EI that cannot underflow;\n- maximin space-filling when all scores are equal;\n- active-column filtering and non-finite score handling;\n- fallback to the G0 rule on any exception.\n\nUnresolved:\n- The code was written without running it (no tools allowed), so a shape or numerical bug is possible. The fallback limits the damage to weaker choices, not crashes.\n- The G1 description was truncated. If G1 was also a GP, this revision may not clear the promotion margin. Its distinguishing parts are the rank transform, the dimension-scaled prior and the degenerate-case handling.",
+ "prediction": "On dev, mean score at or above 0.93 with 0 failures and max CPU per decision under 0.3 s.\n- D03: the mean incumbent at trial 10 exceeds 0.660.\n- D05: the mean incumbent at trial 10 exceeds 0.44.\n- D06, D09, D10: within 0.01 of G0.\n\nThe idea is wrong if dev falls below 0.925, or if D03 still sits at 0.660 through trial 15.",
+ "format_flags": [],
+ "dev_score": 0.9408702061606479,
+ "sel_score": 0.9415977188735437,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.00939180977777778,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "53702585bf02",
+   "strategy": "fbf4f1edabef"
+  }
+ }
+}

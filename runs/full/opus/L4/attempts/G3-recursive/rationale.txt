@@ -1,0 +1,21 @@
+Failure: G1 fits a single MAP set of GP hyperparameters from 5-30 points and trusts it fully. In the D02 trace, about 12 of 25 picks sit at x0≈0 or x0≈1. The MAP model treats that coordinate as nearly irrelevant (long lengthscale), so its variance, and therefore EI, peaks at the box edges. Each edge pick scores just below the incumbent, which reinforces the same model. The interior region near the warm-start incumbent was only reached at trial 19. The D04, D08 and D11 plateaus fit the same pattern: a confident model never looks where it is wrong.
+
+G2 attacked this symptom by reshaping the lengthscale prior. That was a constant change worth +0.0016 on dev and it was rejected, so I do not repeat it.
+
+Change: hyperparameter-marginalized EI.
+- The MAP fit is kept as the centre.
+- The log posterior is evaluated on a fixed grid around it: 7 global lengthscale scalings (e^-1.5 to e^1.5) times 3 noise levels (x0.1, x1, x10).
+- Each model is weighted by its posterior mass, at most 8 models are kept, and the policy picks the argmax of the weighted mean EI.
+- Plausible shorter-lengthscale hypotheses now contribute EI near good observed points. The weights concentrate as data accumulate, so the added exploration decays.
+- Distances are computed once and rescaled per model. Model count is capped by pending_rows * observed, so cost stays linear in m.
+
+Unresolved:
+- The code has never been executed.
+- The all-tied farthest-point rule still prefers corners.
+- The noise grid's top level is cl
+
+PREDICTION: - Dev mean 0.943-0.955 with 0 failures.
+- D02 rises to at least 0.85, with fewer than 8 of 25 picks at an edge (x0 < 0.05 or x0 > 0.95).
+- No dev task drops by more than 0.02.
+- CPU per decision: mean below 0.1 s, max below 0.4 s.
+- Falsified if D02 still makes 10 or more edge picks or the dev mean falls below 0.940.

@@ -1,0 +1,83 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "a881ac7c39e0",
+ "parent_policy": "8868fd676c81",
+ "active_strategy": "23d64c181b84",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 297.0326254167594,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12207,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 33107,
+    "output_tokens_details": {
+     "thinking_tokens": 25325
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12207,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 33107,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 12207,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12207
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.7603165999999999,
+   "num_turns": 1,
+   "duration_api_ms": 296462
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137744.6045,
+  "request_chars": 21373,
+  "reply_chars": 17472,
+  "refusal": false
+ },
+ "proposed_policy": "42fc9d816aa9",
+ "proposed_strategy": "0c33820b296a",
+ "rationale": "Failure: G1 bets everything on one MAP hyperparameter setting fitted to only 5-30 points. In the lowest dev task, 10 of 25 picks return the same score, which is below the incumbent. The incumbent never moves past the initial best on any start.\n\nA single confident fit can smooth the isolated best value away as noise, or prune inputs as irrelevant. Either way, the well-sampled plateau gets the highest posterior mean, and EI keeps resampling it. The same overconfidence plausibly explains early stalls: several tasks are flat from trial 1 to trial 5.\n\nG2 fixed input scaling for that one task. Its +0.006 dev gain was concentrated there and did not clear the margin. I therefore target the model-level cause, which acts on every decision.\n\nChange: integrate EI over hyperparameter uncertainty.\n- G1's MAP fit is kept.\n- A deterministic coordinate-wise slice sampler, started at the MAP, runs on the same log-posterior: 2 burn-in sweeps, 6 kept, at most 1500 likelihood evaluations.\n- The acquisition is the log of the mean EI over the MAP and the samples, computed stably with log-sum-exp.\n- The number of models is capped so that pending rows x models <= 150k.\n- Warping, priors, kernel and fallbacks are unchanged. If sampling fails, the policy is exactly G1.\n\nUnresolved:\n- No code was run, so numerics and CPU (estimated 0.05-0.3 s per decision) are checked by hand only.\n- The plateau task may need a non-stationary surrogate and could stay stuck.",
+ "prediction": "Dev: 0 failures, max CPU per decision < 0.5 s, mean >= 0.945. The incumbent at trial 5, averaged over the dev tasks, rises from 0.906 to >= 0.915. In the lowest task's first-start trace, picks that exactly repeat a below-incumbent score fall from 10 to <= 6. If repeats stay >= 8 and the trial-5 mean does not rise, hyperparameter overconfidence is not the cause. The next step should then be a non-stationary or tree surrogate.",
+ "format_flags": [],
+ "dev_score": 0.9519983115094631,
+ "sel_score": 0.9400489479586952,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03787753288888889,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "8868fd676c81",
+   "strategy": "23d64c181b84"
+  }
+ }
+}

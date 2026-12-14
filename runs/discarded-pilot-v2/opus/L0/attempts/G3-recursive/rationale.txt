@@ -1,0 +1,18 @@
+Failure: G1 bets everything on one MAP hyperparameter setting fitted to only 5-30 points. In the lowest dev task, 10 of 25 picks return the same score, which is below the incumbent. The incumbent never moves past the initial best on any start.
+
+A single confident fit can smooth the isolated best value away as noise, or prune inputs as irrelevant. Either way, the well-sampled plateau gets the highest posterior mean, and EI keeps resampling it. The same overconfidence plausibly explains early stalls: several tasks are flat from trial 1 to trial 5.
+
+G2 fixed input scaling for that one task. Its +0.006 dev gain was concentrated there and did not clear the margin. I therefore target the model-level cause, which acts on every decision.
+
+Change: integrate EI over hyperparameter uncertainty.
+- G1's MAP fit is kept.
+- A deterministic coordinate-wise slice sampler, started at the MAP, runs on the same log-posterior: 2 burn-in sweeps, 6 kept, at most 1500 likelihood evaluations.
+- The acquisition is the log of the mean EI over the MAP and the samples, computed stably with log-sum-exp.
+- The number of models is capped so that pending rows x models <= 150k.
+- Warping, priors, kernel and fallbacks are unchanged. If sampling fails, the policy is exactly G1.
+
+Unresolved:
+- No code was run, so numerics and CPU (estimated 0.05-0.3 s per decision) are checked by hand only.
+- The plateau task may need a non-stationary surrogate and could stay stuck.
+
+PREDICTION: Dev: 0 failures, max CPU per decision < 0.5 s, mean >= 0.945. The incumbent at trial 5, averaged over the dev tasks, rises from 0.906 to >= 0.915. In the lowest task's first-start trace, picks that exactly repeat a below-incumbent score fall from 10 to <= 6. If repeats stay >= 8 and the trial-5 mean does not rise, hyperparameter overconfidence is not the cause. The next step should then be a non-stationary or tree surrogate.

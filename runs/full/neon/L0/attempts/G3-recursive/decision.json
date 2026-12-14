@@ -1,0 +1,57 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "9ab994f431c7",
+ "parent_policy": "f8445b4e9d70",
+ "active_strategy": "12588903c133",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 553.3828857499175,
+  "usage": {
+   "usage": {
+    "input_tokens": 23216,
+    "output_tokens": 89638,
+    "thinking_tokens": 80498,
+    "cache_read_tokens": 0,
+    "total_tokens": 112854
+   },
+   "num_turns": 1,
+   "duration_seconds": 547.420121
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140495.559472,
+  "request_chars": 31689,
+  "reply_chars": 25504,
+  "refusal": false
+ },
+ "proposed_policy": "197429d906f5",
+ "proposed_strategy": "cea713b326fc",
+ "rationale": "Failure diagnosed: Over 60% of G2's remaining dev regret comes from moderate/high-d spaces with plateaus or conditional branches (D02 0.856, D11 0.915, D07 0.924), driven by three coupled flaws visible in the traces and code:\n1. Phantom variance from unpruned irrelevant dimensions & ML bias: G2's symmetric Gaussian prior on log(ell) centered at log(0.6*sqrt(d)) penalizes large lengthscales, pulling irrelevant features back down to ~2 while quadratically over-penalizing sharp active features, and profile ML contradicts Ordinary Kriging's flat-mean posterior. In D11, this left high variance along irrelevant coordinates and caused 7 repeated evaluations on the flat x3>=0.50 plateau (y=0.7136) in 9 trials.\n2. Smooth-only kernel blindness: averaging only C1/C2 Matern kernels causes spline overshoot at sharp plateau edges (D11) and nonlinearly couples binary branch indicators with continuous axes inside a Euclidean norm (D02).\n3. Corner-seeking stall margins: G2's phase-1 stall margin xi=0.80..1.40 pushes tau far above plausible values so LogEI degenerates into variance maximization at known-bad corners (6/6 phase-1 picks in D02 hit extreme 0/1 corners averaging 0.373 norm score; 0 improvements in either trace, vs both D11 breakthroughs at xi=0.30).\n\nCoherent fix: Upgrade G2 to an exact REML Relevance-Sparse BMA-GP combining Matern-5/2, Matern-3/2, and the ARD L1-Exponential (Mondrian limit) kernel under a convex heavy-tailed shrinkage prior (freezing unobserved-varying columns at ",
+ "prediction": "On dev and unseen held-out tasks with irrelevant dimensions, flat plateaus, or discrete/conditional branches (like D02, D07, D11), early-to-mid trials (trials 3-15) should break plateaus and find high-scoring regions faster, raising mean dev score by ~0.005-0.015 (driving D11 above 0.95 and D02/D07 up by 0.02-0.05) with <=0.002 drift on already-saturated smooth tasks (D01, D04, D06, D09, D10, D12) and max CPU <0.10s. Falsified if smooth high-d tasks drop >0.005 or D02/D11 plateau repeats persist",
+ "format_flags": [
+  "rationale trimmed from 1605 chars",
+  "prediction trimmed from 501 chars",
+  "researcher.md trimmed from 3085 chars"
+ ],
+ "dev_score": 0.9550774704582078,
+ "sel_score": 0.9500788895279775,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.04821581777777778,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f8445b4e9d70",
+   "strategy": "12588903c133"
+  }
+ }
+}

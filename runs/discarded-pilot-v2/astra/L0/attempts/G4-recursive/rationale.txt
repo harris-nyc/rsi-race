@@ -1,0 +1,9 @@
+D02 and D11 account for about 56% of total development shortfall. In the displayed D02 start, the initial incumbent survives 17 decisions before a better region is discovered and immediately refined. D11 never improves its initial incumbent.
+
+The current policy varies relevant coordinates and spacing but gives every joint response the same dimension-adjusted smoothness. At effective dimension six, two points separated by 0.2 have joint prior correlation about 0.953. This can leave too little uncertainty for local improvement around promising observations.
+
+I added a competing covariance family with 70% of the original response and 30% independent variation at one quarter of the joint length scale. The example correlation falls to about 0.828. Marginal likelihood determines whether this flexibility earns weight, starting from one third of prior mass. Constant-score exploration is unchanged.
+
+The traces omit coordinates, so local variation remains a hypothesis. Independent noise could instead explain score conflicts, and reduced correlation can weaken useful extrapolation. Prediction work roughly doubles while temporary array sizes remain bounded. Runtime and quality are untested under the no-tools rule.
+
+PREDICTION: Across the same development starts, I predict D02's mean trial-10 incumbent will rise from 0.847 to at least 0.860 and overall mean score will reach at least 0.955. An unchanged or worse D02 trial-10 result together with longer plateaus on D11 would weaken the local-variation hypothesis.

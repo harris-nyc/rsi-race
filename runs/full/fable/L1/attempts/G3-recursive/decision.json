@@ -1,0 +1,83 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "3f965d243ee5",
+ "parent_policy": "02dde05502a9",
+ "active_strategy": "edbe3527e748",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 374.0609401250258,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14067,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 39392,
+    "output_tokens_details": {
+     "thinking_tokens": 29496
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14067,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 39392,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 14067,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 14067
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.8015422,
+   "num_turns": 1,
+   "duration_api_ms": 372811
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180039.020777,
+  "request_chars": 27194,
+  "reply_chars": 22454,
+  "refusal": false
+ },
+ "proposed_policy": "c6b1b3aa3126",
+ "proposed_strategy": "96c56880e0b5",
+ "rationale": "Failure: on D11 (n=200), 13 of 25 picks in the shown start returned the same exact score (norm 0.750), all below the incumbent from trial 4 on. The table mean sits at 0.869 from trial 5 to 25, so the other two starts probably never left 0.821. Printed scores fall on a grid of step 0.0017, so the ties are exact. Every pick with the fourth feature >= 0.5 returns that one value. A stationary GP cannot express \"exactly v here\". Roughness elsewhere keeps variance high on the plateau, and its level is above the prior mean, so EI keeps returning.\n\nChange: detect a dominant tied level (>= 3 exact ties, >= 2x any other level, >= 2 distinct better levels seen). Fit a second GP to the 0/1 indicator using the existing fit and posterior code. Add log P(not on level) to log EI, floored at 1/(n+2) by the rule of succession. Any failure drops the gate. With no dominant level, no random number is drawn and picks are identical to G2.\n\nNot separable from the trace: short lengthscales versus a noisy incumbent as the cause. The gate acts on the symptom in both cases. Runner-up: a plug-in incumbent under learned noise.\n\nNot executed: nothing was run. The code was checked by reading only.\n\nUnresolved:\n- D02 stalls at 0.884 and is untouched.\n- Several tied levels, or a level equal to the incumbent, are not handled.\n- Early on the indicator GP may be unsure. The penalty is then near-uniform and has no effect.\n- The floor may be too weak when only 3 ties exist.",
+ "prediction": "On D11 start 1, picks returning the dominant tied score fall from 13 to at most 7 of 25, and D11's mean rises above 0.863. Any episode where the gate never fires (no level with >= 3 exact ties, >= 2x any other level and >= 2 better levels) reproduces G2's picks exactly; D02 start 1 should stay at 0.827. Dev mean >= 0.9512, zero failures, mean CPU per decision < 0.03 s. If D11 still stalls with few plateau picks, the plateau diagnosis was wrong.",
+ "format_flags": [],
+ "dev_score": 0.9540240493033334,
+ "sel_score": 0.9478984785775569,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.014464640888888889,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "02dde05502a9",
+   "strategy": "edbe3527e748"
+  }
+ }
+}

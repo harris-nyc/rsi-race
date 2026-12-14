@@ -1,0 +1,51 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "60553a5657ad",
+ "parent_policy": "89bdc3c7552c",
+ "active_strategy": "81498b579e1d",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 113.89440883276984,
+  "usage": {
+   "input_tokens": 22369,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6901,
+   "reasoning_output_tokens": 3389
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140179.4283252,
+  "request_chars": 22810,
+  "reply_chars": 14255,
+  "refusal": false
+ },
+ "proposed_policy": "168e18fab1db",
+ "proposed_strategy": "fb4d60504c3d",
+ "rationale": "D02 and D11 account for about 59% of development regret. Neither mean incumbent improves between trials one and five. Both illustrated searches contain unusually poor observations relative to the differences among promising configurations.\n\nThe current standardized raw-score component gives those poor observations substantial influence over fitted relevance and predictions. On D11's initial observations, the lowest score is 0.0309 below the median, while the best is only 0.0086 above it.\n\nI cap the raw component's lower penalty at the reflected upper range, 2 \u00d7 median \u2212 maximum, before standardization. Original ranks preserve distinctions among poor observations. The change leaves flat and binary histories alone. All fitting and acquisition machinery remains unchanged.\n\nOn D11's displayed initial scores, the transformed runner-up and worst targets change approximately from (0.70, \u22121.74) to (0.79, \u22121.46). At equal predictive uncertainty, a difference in predictor weights of 0.4 on the runner-up and 0.2 on the worst would reverse the predicted mean ordering from \u22120.07 to +0.02.\n\nRefitting can reverse this effect. Poor scores may also convey useful information about sharp performance boundaries, and adaptive sampling can make the clipping threshold aggressive. Execution and runtime remain unverified under the supplied tool restrictions. The added work is one median and a bounded vector operation on at most 29 scores.",
+ "prediction": "On the same development starts, I predict the pooled D02 and D11 trial-10 mean incumbent will increase from 0.862 to at least 0.875, while the other ten tasks' mean episode score will decline by less than 0.003. Identical histories containing only two distinct scores should produce the parent's decision.",
+ "format_flags": [
+  "researcher.md trimmed from 3208 chars"
+ ],
+ "dev_score": 0.964599664457758,
+ "sel_score": 0.9461107812565259,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.029163084444444445,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "89bdc3c7552c",
+   "strategy": "81498b579e1d"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+D02 and D11 account for roughly two thirds of the development shortfall. On D02, trial 2 scored 0.778 normalized. The next four visits sharing its displayed coordinates 3–6 all had the first coordinate at an endpoint. An interior visit at trial 21 matched the incumbent and trial 22 improved it. Hidden coordinates and candidate availability limit this evidence. D11's displayed start also outperformed its task average.
+
+The acquisition has a specific source of increasing exploration pressure. With a unique maximum, its normal-score threshold rises from 1.282 at five observations to 2.115 at 29, even if every additional score is inferior. High uncertainty can then outweigh substantial differences in predicted quality.
+
+I capped the expected-excess threshold at the initial maximum's percentile, preserving the fitted surrogate, uncertainty calculation and first decision. For example, with 25 observations, a candidate with predicted mean and scale (1.2, 0.4) loses to (0.2, 1.0) under the old threshold but wins under the cap.
+
+The hypothesis is that earlier refinement of promising regions improves the incumbent curve. The unresolved risk is excessive concentration around a local optimum, especially where predictions are misleading. No execution was permitted, so performance and runtime are unverified.
+
+PREDICTION: Untested prediction: all first decisions remain identical. On matched development histories at trials 6–25, the cap changes at least 15% of choices, favoring higher predicted means and lower uncertainty. I predict a full-episode development mean of at least 0.9655 with zero failures. More concentrated choices without improved incumbent curves would weaken the hypothesis.

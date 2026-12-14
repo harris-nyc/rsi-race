@@ -1,0 +1,86 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 295.74262108281255,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 360,
+    "cache_read_input_tokens": 10410,
+    "output_tokens": 28556,
+    "output_tokens_details": {
+     "thinking_tokens": 22411
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 360,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 28556,
+      "cache_read_input_tokens": 10410,
+      "cache_creation_input_tokens": 360,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 360
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.150098,
+   "num_turns": 1,
+   "duration_api_ms": 295270
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177645.461169,
+  "request_chars": 12372,
+  "reply_chars": 14918,
+  "refusal": false
+ },
+ "proposed_policy": "0cc7eb4b6e48",
+ "proposed_strategy": "6781b8e1fdc0",
+ "rationale": "Failure: the 1-nearest-neighbour greedy rule has no uncertainty estimate, so it stalls on ties and plateaus. In the D03 trace, 13 of 25 trials return exactly the incumbent value and the other 12 the low value, so the incumbent never moves from 0.660. D05 starts with all five scores tied, so its first picks are effectively arbitrary (incumbent 0.35 after 5 trials). D11 and D02 also plateau, at 0.869 and 0.894. The policy file itself reports standard GP expected improvement above this policy.\n\nChange (one component swap, surrogate plus acquisition): a GP with expected improvement, made robust for small samples.\n- Matern-5/2 kernel with per-feature lengthscales, fitted by a fixed-budget MAP search (isotropic grid, then coordinate doubling/halving under a weak prior); signal variance profiled; nugget from a grid.\n- Scores are low-tail winsorized and standardized, so failed runs do not flatten differences among good ones.\n- If all scores tie, pick the farthest pending point instead of a random one.\n- Constant columns are dropped; any numerical error falls back to a seeded random valid index.\n- Cost is at most 400 small Cholesky factorizations plus one pass linear in pending rows.\n\nresearcher.md now asks for a wasted-trial and tie check, one component per revision, and code that can be verified without execution.\n\nUnresolved: no tools were allowed, so this code has never been run. Correctness rests on reading it, and the constants are untuned defaults. Per-feature lengthscales fitt",
+ "prediction": "Dev: 0 failures; max CPU per decision under 0.3 s. Mean dev score rises from 0.911 to at least 0.925. Gains concentrate on plateau/tie tasks: D05 mean at least 0.80 (from 0.69), and D03, D02, D11 each improve. Tasks already above 0.97 change by less than 0.01 either way, and may dip slightly in trials 1-3 from extra exploration. Wrong if the dev mean is below 0.915 or any episode fails. I expect promotion if the margin is 0.005 or less.",
+ "format_flags": [
+  "rationale trimmed from 1538 chars",
+  "researcher.md trimmed from 3242 chars"
+ ],
+ "dev_score": 0.9403496017000111,
+ "sel_score": 0.9451095742850161,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.008001645333333335,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "0cc7eb4b6e48",
+   "strategy": "6781b8e1fdc0"
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 332.0045404578559,
+  "usage": {
+   "usage": {
+    "input_tokens": 15589,
+    "output_tokens": 50025,
+    "thinking_tokens": 44105,
+    "cache_read_tokens": 0,
+    "total_tokens": 65614
+   },
+   "num_turns": 1,
+   "duration_seconds": 327.824856
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177587.715945,
+  "request_chars": 12372,
+  "reply_chars": 16516,
+  "refusal": false
+ },
+ "proposed_policy": "dbaacee7b219",
+ "proposed_strategy": "11d737678571",
+ "rationale": "Failure diagnosed:\nG0's 1-NN + 10% random heuristic lacks uncertainty quantification, smooth interpolation, and dimension weighting. In the dev traces this causes two major stalls: (1) on flat initial plateaus (e.g., D05, mean 0.690), 1-NN has total ties and degrades to random search until mid-episode; (2) on multi-level plateaus and higher-d spaces (e.g., D03, mean 0.692, stuck at 0.660 for 15 trials; D02 0.866; D11 0.858), 1-NN randomly samples inside Voronoi cells of mediocre points, never actively probing unseen feature slices (like columns constant in observed points) or interpolating gradients toward better basins.\n\nCoherent change:\nReplace 1-NN with a regularized ARD Matern-5/2 Gaussian Process + numerically exact LogEI policy:\n- Maximin space-filling fallback when all observed scores tie (escapes flat plateaus immediately).\n- C1-smooth lower-tail log-compression of targets to neutralize catastrophic outliers while keeping linear resolution in the top region.\n- Profiled REML with analytical gradients, multi-start L-BFGS-B, and a dimensionality-scaled LogNormal ARD lengthscale prior (centered at 0.5*sqrt(d)) to identify active dimensions, avoid small-k high-d overfitting, and keep unsampled feature columns exploring.\n- Ordinary Kriging posterior (chunked for O(m) speed) paired with underflow-free LogEI (via erfcx + asymptotic Mills tail) against the denoised incumbent.",
+ "prediction": "Mean dev score should rise from 0.911 to ~0.945-0.960 (and beat G0 on selection by >0.015) with 0 failures and max CPU/decision <0.15s. Largest gains should occur on plateau/multi-d tasks: D05 early trials (jumping off the initial flat plateau in trials 1-3, +0.15-0.25), D03 breaking the 0.660 plateau before trial 10 (+0.10-0.20), and D02/D07/D11 (+0.03-0.08), without regressing high-d tasks like D09/D10. Hypothesis fails if flat-plateau or high-d tasks stall or lose >0.01 vs G0.",
+ "format_flags": [],
+ "dev_score": 0.935399043452234,
+ "sel_score": 0.9504900592375642,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.012357270666666665,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "dbaacee7b219",
+   "strategy": "11d737678571"
+  }
+ }
+}

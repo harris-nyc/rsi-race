@@ -1,0 +1,83 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "eaa5eba8aebf",
+ "parent_policy": "a52df5e362c0",
+ "active_strategy": "4c1f1bdadaba",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 439.53397641703486,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14975,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 44328,
+    "output_tokens_details": {
+     "thinking_tokens": 34353
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14975,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 44328,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 14975,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 14975
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 2.0135102,
+   "num_turns": 1,
+   "duration_api_ms": 438204
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797188574.9248042,
+  "request_chars": 29919,
+  "reply_chars": 23352,
+  "refusal": false
+ },
+ "proposed_policy": "8e727ff84b9c",
+ "proposed_strategy": "c025bc443100",
+ "rationale": "Failure: G4's plateau escape does not escape. In the shown D03 start all 30 scores are one of two repeated values and the incumbent never moves. By pick type: the 12 largest-sd (rank geometry) picks returned the low level 9 times, all with feature 4 >= 0.93, where 3 of the 5 starting rows had already failed; the 13 EI picks all returned the tie. Every row with feature 4 in 0.56-0.90 gave the tie whatever the other five features were, and no pick ever had feature 4 below 0.56. The starting rows put the pool's mass high in that column, so the unvisited range is a sparse tail that ranks squeeze into a sliver: rank sd cannot see it and spends its turns on new combinations inside the known-low half of the pool.\n\nChange (escape pick only; trigger, alternation with EI and the half-budget bound are unchanged): escape turns alternate between raw-geometry sd (observed count 2 mod 4, so it comes first) and rank-geometry sd, hedging between \"improvement in a sparse range\" and \"in an untested combination\". Rows whose nearest observed point under the fitted length-scales scored in the lower half of the transformed score range are skipped, with fallback to all rows. Decisions without 3+ ties at the maximum are identical to G4.\n\nUnresolved: not run (no tools allowed), so the code is untested. Raw sd under fitted length-scales may still prefer binary corners to the unvisited range, and the skip rule is weak when the fit is near-isotropic. D02 (noisy local optimum) is untouched.",
+ "prediction": "D02 first-start trace is identical to G4 (never 3 ties at the maximum). D03 first start (stuck at 0.660 for 25 trials under G4): by trial 10 at least one pick has feature 4 (index 3) below 0.56, fewer than 5 even-trial picks return the 0.5755 level (was 9), and the incumbent exceeds 0.660 by trial 15. D03 mean rises from 0.787 to at least 0.83, dev mean to at least 0.944. If the low range is visited and returns only the two repeated values, the hypothesis is wrong.",
+ "format_flags": [],
+ "dev_score": 0.9572848231682557,
+ "sel_score": 0.9571024828906385,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.030417657777777777,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "a52df5e362c0",
+   "strategy": "4c1f1bdadaba"
+  }
+ }
+}

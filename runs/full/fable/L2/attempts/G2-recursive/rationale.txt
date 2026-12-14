@@ -1,0 +1,11 @@
+Failure: late stalls caused by crediting noise as attainable improvement. Four tasks (D11, D02, D03, D08) carry about 79% of the dev loss, and all four are stalls. In the D11 trace, 23 of 25 picks have the sixth feature at 0 and 13 return the identical value 0.7136, just under the incumbent 0.717. In D02, 8 of the last 9 picks form a tight cluster returning 0.752-0.756 against an incumbent of 0.756, and trial 6 repeats trial 5's shown features and value. The surrogate explains that scatter as noise, and the EI variance includes it (1 + eta - ...), so a saturated cluster never loses its appeal.
+
+Change (one): the noise term in the EI variance is multiplied by 0.5^s, where s is the number of consecutive trials without a strictly new best. With s = 0 the code is G1 exactly, so the first decision and any run that keeps improving are unchanged. After about 5 dry trials EI is on the noise-free surface, the cluster's EI collapses, and picks move to uncertain regions. I rejected the plug-in incumbent (best posterior mean): hand arithmetic showed it makes the saturated cluster more attractive.
+
+Not tested: nothing was run; everything is desk-checked. Unresolved:
+1. s assumes rows are in evaluation order with the 5 warm-start rows first; if not, s is arbitrary but the output stays valid.
+2. Stalls with negligible fitted noise (tie plateaus, likely the stuck starts on D03 and D08) are not addressed.
+3. Tasks near the ceiling may lose small late refinements.
+4. The 0.5 rate is reasoned, 
+
+PREDICTION: (a) By construction: the incumbent after trial 1 is identical to G1 on all 12 dev tasks, with 0 failures and max CPU/decision under 0.05 s. (b) Target: in the D11 first-start trace at most 6 trials return the modal value (G1: 13), D11 mean exceeds 0.821 and D02 mean is at least 0.850. (c) Guard: no task at or above 0.985 under G1 drops by more than 0.01, and dev mean is at least 0.940. If (a) holds and (b) fails, the noise-credit diagnosis is insufficient: revert with STALL_DECAY = 1.0.

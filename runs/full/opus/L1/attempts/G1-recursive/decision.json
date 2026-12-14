@@ -1,0 +1,83 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 206.7763411658816,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 360,
+    "cache_read_input_tokens": 9003,
+    "output_tokens": 24498,
+    "output_tokens_details": {
+     "thinking_tokens": 18026
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 360,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 24498,
+      "cache_read_input_tokens": 9003,
+      "cache_creation_input_tokens": 360,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 360
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.49464859999999994,
+   "num_turns": 1,
+   "duration_api_ms": 205961
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177269.396787,
+  "request_chars": 12372,
+  "reply_chars": 13971,
+  "refusal": false
+ },
+ "proposed_policy": "c66d537ab78b",
+ "proposed_strategy": "c9c9f43c4f94",
+ "rationale": "Failure: the 1-NN greedy surrogate has no uncertainty and gives tied predictions across whole regions. On plateaued or discrete scores the choice becomes a random tie-break inside the current basin. D03: two warm-start points tie at the top value, and the incumbent stays at 0.660 from trial 1 to 15 while the policy alternates between the two known score levels. D05: all warm-start scores are equal, and on average the trial-5 incumbent is only 0.351.\n\nChange: replace the surrogate and acquisition.\n- Scores are mapped through a rank-Gaussian (copula) transform.\n- A Matern-5/2 ARD GP is fitted by MAP, using an analytic gradient and a dimension-scaled lengthscale prior.\n- The next point maximizes numerically stable log-EI. Distance and uncertainty now separate near from far candidates, and EI moves off plateaus.\n- Constant columns are dropped.\n- If all scores are equal, the policy picks the maximin point.\n- Any exception falls back to 1-NN.\nCost is about pending x observed x features plus a k\u226430 fit, well under 1 s.\n\nUnresolved: the code was never executed, because tools are forbidden. I checked the gradient and shapes by hand only; a wrong gradient would degrade the fit but not crash. The import time of scipy.optimize is unverified. The copula transform discards score magnitudes, which could hurt tasks where those carry information. The GP-EI baseline scores only about 0.011 above the old policy, so clearing the promotion margin is uncertain.",
+ "prediction": "Expected dev results:\n- Dev mean rises from 0.911 to at least 0.925.\n- Largest gain on D03: the incumbent averaged at trial 10 exceeds 0.70.\n- D05 trial-5 incumbent exceeds 0.45.\n- D06, D09 and D10 stay within \u00b10.01.\n- 0 failures, max CPU per decision under 0.3 s.\n\nThe idea is refuted if the dev mean is at most 0.911, D03 is unchanged, or any timeout or fallback-triggering exception appears.",
+ "format_flags": [],
+ "dev_score": 0.9320060305204327,
+ "sel_score": 0.9341725283472201,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.010311153777777778,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c66d537ab78b",
+   "strategy": "c9c9f43c4f94"
+  }
+ }
+}

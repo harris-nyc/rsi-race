@@ -1,0 +1,83 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "fd523c537b2c",
+ "parent_policy": "0cc7eb4b6e48",
+ "active_strategy": "6781b8e1fdc0",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 330.80139595782384,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 11152,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 35848,
+    "output_tokens_details": {
+     "thinking_tokens": 28747
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11152,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 35848,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 11152,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 11152
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.6131421999999997,
+   "num_turns": 1,
+   "duration_api_ms": 330180
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179077.735035,
+  "request_chars": 22112,
+  "reply_chars": 17104,
+  "refusal": false
+ },
+ "proposed_policy": "5c9c756a851f",
+ "proposed_strategy": "cc4f0d31efc4",
+ "rationale": "Failure: features arrive min-max scaled, so a skewed column crowds most candidates into a sliver of its axis. In the D08 trace, picks that print identically (x about [0.98, 0.00]) alternate between 1.0 and the floor 0.653. That structure sits below the smallest lengthscale the GP may use (centre/32), so it is fitted as noise. Meanwhile 7 of 25 trials go to the nearly empty x2 > 0.4 region and all return the floor. Averaged over starts, D08 stalls at 0.667 through trial 10; D04 stalls similarly at 0.910. The tied-start space-filling rule has the same bias toward empty space.\n\nChange (one component, feature representation): each column is replaced by the rank of its value among that column's distinct values (observed plus pending), scaled to [0, 1]. This is invariant to monotone rescaling: it recovers log-like scales, leaves even grids, binary and one-hot columns unchanged, and gives volume in proportion to the candidates present. Score transform, surrogate, acquisition and fallback are untouched. Above 1.5M elements (rows x columns) the old min-max features are used, so cost stays bounded.\n\nUnresolved: nothing was executed (no tools allowed); shapes and cost were traced by hand only. D02's loss looks like observation noise, since near-identical configurations differ by 0.03, and is not addressed. Ranks may distort columns whose raw spacing was already right but unevenly sampled. Very large tasks keep G1 behaviour.",
+ "prediction": "D08: mean incumbent after trial 10 rises from 0.667 to at least 0.90 and task score from 0.853 to at least 0.92. Dev mean rises from 0.9403 to at least 0.945, with 0 failures and max CPU under 0.1 s per decision. Possible loss: tasks already at 0.99 or above (D06, D09, D10, D12) may drop by up to 0.005 each; D02 stays within 0.02 either way. If D08 still stalls at 0.667 through trial 10, or dev mean falls below 0.940, the warp idea is wrong.",
+ "format_flags": [],
+ "dev_score": 0.956628951967585,
+ "sel_score": 0.9525516973509649,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.011210393333333334,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5c9c756a851f",
+   "strategy": "cc4f0d31efc4"
+  }
+ }
+}

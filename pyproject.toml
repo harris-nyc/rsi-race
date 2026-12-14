@@ -1,0 +1,15 @@
+[project]
+name = "rsi-race"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["numpy==2.5.3", "scipy==1.18.1", "scikit-learn==1.9.1", "pandas==3.0.5", "PyYAML==6.0.3", "matplotlib==3.11.2"]
+[project.scripts]
+rsi-race = "rsi_race.cli:main"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["rsi_race*"]

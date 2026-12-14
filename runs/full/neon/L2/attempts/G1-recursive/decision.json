@@ -1,0 +1,56 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 500.1724980417639,
+  "usage": {
+   "usage": {
+    "input_tokens": 15579,
+    "output_tokens": 72176,
+    "thinking_tokens": 63740,
+    "cache_read_tokens": 0,
+    "total_tokens": 87755
+   },
+   "num_turns": 1,
+   "duration_seconds": 495.348389
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177014.6123421,
+  "request_chars": 12372,
+  "reply_chars": 22383,
+  "refusal": false
+ },
+ "proposed_policy": "c02425707b8c",
+ "proposed_strategy": "522bb0d4886c",
+ "rationale": "Failure diagnosed: Generation 0 (1-NN + 0.1 random) has no uncertainty model, no smoothness or feature-relevance estimation, and breaks Voronoi ties uniformly at random. The traces expose four concrete consequences: (1) on D05, 5 tied initial scores trigger random guessing instead of space-filling exploration, and linear [0,1] scaling compresses a dense near-zero feature into a narrow boundary spike while an irrelevant dimension dilutes distance; (2) on D03, 1-NN stays trapped for 15+ trials inside the dense x[1]=x[5]=0, moderate-x[3] plateau of 0.7574 without ever testing unobserved feature slices; (3) on moderate/high-d tasks (D02, D07, D11), isotropic 1-NN climbs slowly or stalls at local optima; (4) raw target scales vary wildly (span 5e-4 on D05; discrete levels on D03).\n\nCoherent change: Replace 1-NN with a dual-geometry ARD Mat\u00e9rn-5/2 GP + Log-EI policy:\n- Unsupervised mid-rank CDF feature view (recovering log-scales while leaving binary/uniform columns invariant) paired with the raw [0,1] view via exact Bayesian Model Averaging over REML MAP log-posteriors.\n- Monotonic 50/50 hybrid target warp (normal-score + smooth C1 lower-tail compression) handling ties, flat floors, tiny ranges and extreme low outliers while preserving positive breakthroughs.\n- Dimension-scaled ARD prior (ell_0 = 0.6*sqrt(d)) keeping unobserved columns uncertain and avoiding high-d collapse, fitted via REML with Universal Kriging and analytical-gradient multi-start L-BFGS-B.\n- Underflow-free Log-E",
+ "prediction": "Dev mean should rise from 0.9109 to ~0.955-0.968 (and beat the 0.936 vanilla GP-EI baseline on held-out tasks by ~0.005-0.015), driven by large gains on plateau/skewed/medium-d tasks: D05 (+0.18 to +0.27 via maximin + rank view + ARD), D03 (+0.15 to +0.25 via unobserved-slice uncertainty + ARD), and D02/D07/D11 (+0.03 to +0.08), with <=0.005 regression on already-saturated tasks and <0.1s mean CPU/decision. If D03/D05 still stall or high-d tasks drop >0.01, the lengthscale prior or dual-view wei",
+ "format_flags": [
+  "rationale trimmed from 1631 chars",
+  "prediction trimmed from 524 chars"
+ ],
+ "dev_score": 0.9585101389536873,
+ "sel_score": 0.9540864020145506,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.031079941333333333,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c02425707b8c",
+   "strategy": "522bb0d4886c"
+  }
+ }
+}

@@ -1,0 +1,3662 @@
+{
+ "name": "quicktune-transfer",
+ "bench": "quicktune",
+ "budget": {
+  "n_init": 5,
+  "n_trials": 25,
+  "n_seeds": 3
+ },
+ "rules": {
+  "min_rows": 40,
+  "saturated_frac": 0.25,
+  "split_seed": 20261212,
+  "targets": {
+   "dev": 0,
+   "selection": 0,
+   "test": null
+  },
+  "group_split": {
+   "dev": 0,
+   "selection": 0,
+   "test": 30
+  }
+ },
+ "sources": {
+  "quicktune_zips": {
+   "micro": "001b59d2cc0c16e93df972a98834072aa8bc3b4e79a8988e2f7ec201677f81fb",
+   "mini": "06bc326eb4102f7c3b40e3e2c625713c6d616cabde5f24fac105456e75e6c77e",
+   "extended": "e27cd8fcf26cd51fbeeaabd00f6439f1a8e7c78422c5ae52100adbeb3d8e6b38"
+  }
+ },
+ "roles": {
+  "test": [
+   {
+    "task_id": "quicktune:extended:ACT_40",
+    "space": "extended",
+    "group": "metaalbum-ACT_40",
+    "n": 165,
+    "digest": "3760b2123a59b4754624101afe1ef591c5f7bab13d5adbc233527d22471fa566",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       14,
+       75,
+       108,
+       111,
+       118
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       3,
+       56,
+       99,
+       123,
+       129
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       18,
+       61,
+       97,
+       106,
+       114
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:ACT_410",
+    "space": "extended",
+    "group": "metaalbum-ACT_410",
+    "n": 193,
+    "digest": "c6c31b7a8885ce1533dc5d19be352eb6d6172210cc64e8420344f607a234b768",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       44,
+       73,
+       88,
+       112,
+       117
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       91,
+       126,
+       151,
+       178,
+       190
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       19,
+       44,
+       100,
+       183,
+       186
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:APL",
+    "space": "extended",
+    "group": "metaalbum-APL",
+    "n": 210,
+    "digest": "5df6ed9f02fbb93550ba4005552f02de98d27039b4b243859013ff5f50477f42",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       7,
+       109,
+       129,
+       188,
+       207
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       18,
+       20,
+       67,
+       133,
+       155
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       73,
+       116,
+       161,
+       185,
+       205
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:AWA",
+    "space": "extended",
+    "group": "metaalbum-AWA",
+    "n": 188,
+    "digest": "7666a18132c5315244dcb583d120c5354c89ddbaf19d61ff6ec0354dea853fed",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       4,
+       6,
+       118,
+       164,
+       176
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       38,
+       132,
+       146,
+       169,
+       187
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       17,
+       20,
+       98,
+       103,
+       126
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:BCT",
+    "space": "extended",
+    "group": "metaalbum-BCT",
+    "n": 213,
+    "digest": "24afd21ecee825699e866cd355c3cf6b2c6888c997c2d8271807a7bb4caaae8e",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       30,
+       51,
+       151,
+       153,
+       198
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       14,
+       17,
+       73,
+       123,
+       141
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       68,
+       93,
+       105,
+       110,
+       120
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:BRD",
+    "space": "extended",
+    "group": "metaalbum-BRD",
+    "n": 160,
+    "digest": "0d85724408eb8b52d877de2240eb0b53302a3d7bb07a6f8a530ae203f0dde5ba",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       13,
+       108,
+       116,
+       120,
+       148
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       47,
+       51,
+       78,
+       103,
+       156
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       4,
+       17,
+       59,
+       130,
+       144
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:BTS",
+    "space": "extended",
+    "group": "metaalbum-BTS",
+    "n": 175,
+    "digest": "d147deeeb9eca92643f33f479326ec53a83e7821053270986009f71be4742e02",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       12,
+       40,
+       101,
+       138,
+       154
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       34,
+       37,
+       41,
+       65,
+       160
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       32,
+       40,
+       45,
+       75,
+       127
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:CRS",
+    "space": "extended",
+    "group": "metaalbum-CRS",
+    "n": 179,
+    "digest": "08cdcd35622de8161c9cdec6ece9df45fbbc8d53ab14a2a713ad553878f2b1ed",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       18,
+       35,
+       54,
+       57,
+       113
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       1,
+       40,
+       66,
+       147,
+       161
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       60,
+       94,
+       121,
+       124
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:DOG",
+    "space": "extended",
+    "group": "metaalbum-DOG",
+    "n": 169,
+    "digest": "1fef1724b6514ffaae5a6f1231ab9d52aecfbae22a1d4a835c4dfffac9d25932",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       3,
+       84,
+       111,
+       126,
+       128
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       18,
+       31,
+       81,
+       125,
+       128
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       33,
+       43,
+       44,
+       79,
+       89
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:FLW",
+    "space": "extended",
+    "group": "metaalbum-FLW",
+    "n": 138,
+    "digest": "fd7e1518f793c38c601d9eb142a743bec82790c50e1472bf984ea0532b7523cd",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       20,
+       40,
+       62,
+       63,
+       74
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       0,
+       37,
+       38,
+       41,
+       97
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       39,
+       50,
+       52,
+       61
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:FNG",
+    "space": "extended",
+    "group": "metaalbum-FNG",
+    "n": 194,
+    "digest": "d4f3f53f83eccd3c12fb05d57c91e0c8be2a1396252e4cbab2cd9832655a0a9c",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       14,
+       21,
+       46,
+       97,
+       154
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       24,
+       33,
+       48,
+       102,
+       156
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       18,
+       107,
+       137,
+       170,
+       180
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:INS_2",
+    "space": "extended",
+    "group": "metaalbum-INS_2",
+    "n": 159,
+    "digest": "7257d792e78ff828828cf9ddcf6a51272b89099d1911861227a83983811fbe4b",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       72,
+       85,
+       122,
+       134,
+       144
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       44,
+       45,
+       55,
+       57,
+       60
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       19,
+       57,
+       102,
+       121,
+       151
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:MED_LF",
+    "space": "extended",
+    "group": "metaalbum-MED_LF",
+    "n": 187,
+    "digest": "65ba9d18dfec44154c9e574fe76ce636a7096e222ceb921b3c7b20777d295cd1",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       6,
+       64,
+       117,
+       118,
+       141
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       28,
+       136,
+       160,
+       166,
+       171
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       28,
+       77,
+       118,
+       129,
+       160
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PLK",
+    "space": "extended",
+    "group": "metaalbum-PLK",
+    "n": 152,
+    "digest": "2c96c0d6abb1b858e347d8e758edad77296169f4a301122be8df1f4d5a43f1ab",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       15,
+       60,
+       82,
+       86,
+       127
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       1,
+       14,
+       46,
+       91,
+       129
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       72,
+       80,
+       83,
+       146
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PLT_DOC",
+    "space": "extended",
+    "group": "metaalbum-PLT_DOC",
+    "n": 202,
+    "digest": "0f1418c5b40187c921b70ac214d31c92df6dcafc1cbe69a1a1e52c28251e3391",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       61,
+       79,
+       143,
+       177,
+       191
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       17,
+       54,
+       100,
+       132,
+       190
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       5,
+       58,
+       101,
+       146,
+       163
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PLT_NET",
+    "space": "extended",
+    "group": "metaalbum-PLT_NET",
+    "n": 192,
+    "digest": "e0895e47bca3202e4800f90ed211f09d27a974367f39c2ec7f1fcb49ca04c48d",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       29,
+       144,
+       149,
+       164,
+       188
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       7,
+       72,
+       104,
+       156,
+       176
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       23,
+       47,
+       95,
+       145,
+       146
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PLT_VIL",
+    "space": "extended",
+    "group": "metaalbum-PLT_VIL",
+    "n": 188,
+    "digest": "dee24bab4317b4fb183ee4a880b819a8ddb0e1c7847f5814d9c6e4cbe4614e70",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       0,
+       10,
+       66,
+       78,
+       170
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       11,
+       17,
+       46,
+       59,
+       65
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       51,
+       66,
+       90,
+       97,
+       149
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PNU",
+    "space": "extended",
+    "group": "metaalbum-PNU",
+    "n": 195,
+    "digest": "f33a1283b26fef54fe51ab5c5abe1591379b6edbb277d7b5eba229b3ddc339b6",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       104,
+       115,
+       175,
+       178,
+       188
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       5,
+       46,
+       78,
+       141,
+       152
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       38,
+       136,
+       160,
+       164,
+       185
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:PRT",
+    "space": "extended",
+    "group": "metaalbum-PRT",
+    "n": 182,
+    "digest": "13b3265fb0a6461b66a06d4c999013b3169b39287078bf15c7d64880d4e9deca",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       7,
+       27,
+       48,
+       100,
+       153
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       10,
+       59,
+       115,
+       143,
+       153
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       59,
+       91,
+       108,
+       109,
+       180
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:RESISC",
+    "space": "extended",
+    "group": "metaalbum-RESISC",
+    "n": 178,
+    "digest": "18e95faa7fa25bc9d70002b61b1bf670c308a9b1500878676d1cb5df3d25ce45",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       7,
+       47,
+       94,
+       95,
+       126
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       7,
+       20,
+       75,
+       152,
+       155
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       8,
+       38,
+       109,
+       131,
+       177
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:RSD",
+    "space": "extended",
+    "group": "metaalbum-RSD",
+    "n": 188,
+    "digest": "fc8039f5fdb9acf684a7decc77d4191f148ac6a65261ff1cc6a68a9470b6a0b9",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       25,
+       34,
+       37,
+       139,
+       167
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       87,
+       108,
+       136,
+       166,
+       180
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       32,
+       66,
+       82,
+       96,
+       151
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:RSICB",
+    "space": "extended",
+    "group": "metaalbum-RSICB",
+    "n": 184,
+    "digest": "1947f18ed4f6081059b6a588fc0e11a8057c41fc7f6e847162a231209f89d741",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       64,
+       87,
+       125,
+       177,
+       182
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       47,
+       48,
+       92,
+       93,
+       103
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       16,
+       88,
+       141,
+       153,
+       180
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:SPT",
+    "space": "extended",
+    "group": "metaalbum-SPT",
+    "n": 165,
+    "digest": "ef099d7b7f1238c7c3e285ce9ba09040d60a72ad01bc1304188e3ad96602751a",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       10,
+       42,
+       66,
+       84,
+       111
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       29,
+       88,
+       93,
+       120,
+       157
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       12,
+       16,
+       42,
+       46
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:TEX",
+    "space": "extended",
+    "group": "metaalbum-TEX",
+    "n": 176,
+    "digest": "f975c2c2238c776f5dd8f155dae331acf7b5c6cb30c75a8c0db80064958e4050",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       8,
+       19,
+       103,
+       107,
+       110
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       67,
+       96,
+       134,
+       143,
+       168
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       19,
+       53,
+       68,
+       131,
+       153
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:TEX_ALOT",
+    "space": "extended",
+    "group": "metaalbum-TEX_ALOT",
+    "n": 129,
+    "digest": "fdbefd3999d2849d29279a25b541775a9bce31961aba9e194b76396031f0e068",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       24,
+       61,
+       64,
+       71,
+       87
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       0,
+       32,
+       33,
+       50,
+       96
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       2,
+       22,
+       65,
+       113,
+       115
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:extended:TEX_DTD",
+    "space": "extended",
+    "group": "metaalbum-TEX_DTD",
+    "n": 204,
+    "digest": "811da81c8f1bcc947dcb62b6705d72773bc7fb67a37314b452c05bddeeb9e88d",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       8,
+       42,
+       62,
+       141,
+       154
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       19,
+       61,
+       76,
+       88,
+       189
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       4,
+       10,
+       137,
+       169,
+       184
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:ACT_40",
+    "space": "micro",
+    "group": "metaalbum-ACT_40",
+    "n": 282,
+    "digest": "7d6630cc535d33efb9cefc4f8507965565aef78fce2783ccf3dc506a45848393",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       55,
+       97,
+       107,
+       171,
+       191
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       15,
+       95,
+       235,
+       240,
+       245
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       5,
+       19,
+       126,
+       233,
+       246
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:ACT_410",
+    "space": "micro",
+    "group": "metaalbum-ACT_410",
+    "n": 307,
+    "digest": "a6bf799ed74449008aaeaecc8f1e2bdb685796de087a4ae70db91f8ee7a39f46",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       102,
+       225,
+       281,
+       291,
+       303
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       6,
+       69,
+       96,
+       104,
+       124
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       1,
+       39,
+       76,
+       177,
+       220
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:APL",
+    "space": "micro",
+    "group": "metaalbum-APL",
+    "n": 290,
+    "digest": "fbd5a98ce292f5ed34b226ae3eaba3dd60ae031ace5accb856271b2697976600",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       119,
+       222,
+       223,
+       228,
+       233
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       25,
+       137,
+       153,
+       179,
+       288
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       2,
+       11,
+       88,
+       110,
+       115
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:AWA",
+    "space": "micro",
+    "group": "metaalbum-AWA",
+    "n": 318,
+    "digest": "a965a88d8d0e4ce796866c9d4ff3b54ed2e9948830f145c21a1ba988ad1d332b",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       107,
+       202,
+       211,
+       241,
+       304
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       99,
+       137,
+       187,
+       227,
+       243
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       65,
+       99,
+       140,
+       156
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:BCT",
+    "space": "micro",
+    "group": "metaalbum-BCT",
+    "n": 297,
+    "digest": "4f43e692c65ba760366bb4da2f190887c5d1f9de6fe80fea3c4c4d8dc6d0d4cd",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       44,
+       51,
+       198,
+       214,
+       217
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       4,
+       11,
+       83,
+       97,
+       220
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       43,
+       124,
+       156,
+       212,
+       253
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:BRD",
+    "space": "micro",
+    "group": "metaalbum-BRD",
+    "n": 283,
+    "digest": "ca084fa05b398689e5209cf0f0995f1c9b255047a86c61ceb7399af8fa7c6883",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       92,
+       98,
+       121,
+       213,
+       230
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       15,
+       89,
+       91,
+       240,
+       276
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       2,
+       55,
+       178,
+       180,
+       184
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:BTS",
+    "space": "micro",
+    "group": "metaalbum-BTS",
+    "n": 301,
+    "digest": "e6bb242ff267991f6ec5588c2ee9836aa159c015837544480c7137d83e49319d",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       26,
+       96,
+       193,
+       208,
+       247
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       86,
+       119,
+       163,
+       177,
+       187
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       6,
+       44,
+       108,
+       146,
+       256
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:CRS",
+    "space": "micro",
+    "group": "metaalbum-CRS",
+    "n": 273,
+    "digest": "b4f5ddfddefdbd2344c05f7065c91a0b641949da2af6107de39d80f98e82439f",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       47,
+       113,
+       133,
+       160,
+       226
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       62,
+       70,
+       106,
+       107,
+       132
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       11,
+       110,
+       172,
+       191,
+       248
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:DOG",
+    "space": "micro",
+    "group": "metaalbum-DOG",
+    "n": 280,
+    "digest": "f932b6f5ebeac5bfe8e2eb4aae4e40b2c4e1721fb76556552b1f0164090c7522",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       16,
+       73,
+       87,
+       98,
+       247
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       1,
+       112,
+       178,
+       187,
+       226
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       4,
+       34,
+       84,
+       231,
+       250
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:FLW",
+    "space": "micro",
+    "group": "metaalbum-FLW",
+    "n": 276,
+    "digest": "11ea90497e80e82886b45b8924d434435b2bc2722f76429be55f576a3d06f63f",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       4,
+       31,
+       58,
+       134,
+       177
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       21,
+       117,
+       207,
+       224,
+       251
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       71,
+       189,
+       200,
+       233,
+       259
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:FNG",
+    "space": "micro",
+    "group": "metaalbum-FNG",
+    "n": 297,
+    "digest": "64643aaa0a3c7745570c788257aa23186c8e7de73512dbb425b840f134c2c8a2",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       25,
+       121,
+       212,
+       249,
+       287
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       38,
+       148,
+       212,
+       261,
+       279
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       85,
+       149,
+       194,
+       238,
+       275
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:INS",
+    "space": "micro",
+    "group": "metaalbum-INS",
+    "n": 300,
+    "digest": "0a3b10ce57da38a92dc9fe5a80fd07a1852334800f17c25646f601f6b0e5e316",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       39,
+       42,
+       114,
+       177,
+       187
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       29,
+       80,
+       141,
+       251,
+       271
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       33,
+       105,
+       107,
+       149,
+       288
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:INS_2",
+    "space": "micro",
+    "group": "metaalbum-INS_2",
+    "n": 289,
+    "digest": "202257c70ab413580fa3a17867735a1abce729b6945b63ed2adb10b918d09680",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       23,
+       34,
+       40,
+       184,
+       234
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       5,
+       157,
+       168,
+       178,
+       280
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       17,
+       88,
+       136,
+       148,
+       191
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:MD_5_BIS",
+    "space": "micro",
+    "group": "metaalbum-MD_5_BIS",
+    "n": 266,
+    "digest": "98e8e9471205004dd7a2fed4d183531235739a3bedac576ccf9acee53ae87af3",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       146,
+       159,
+       187,
+       212,
+       245
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       4,
+       104,
+       146,
+       203,
+       223
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       87,
+       122,
+       132,
+       154,
+       249
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:MD_6",
+    "space": "micro",
+    "group": "metaalbum-MD_6",
+    "n": 276,
+    "digest": "794e7819921f5a595d9995299a5b2d8524c652d5175beaf3119e55ace13fefac",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       38,
+       76,
+       118,
+       176,
+       243
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       28,
+       31,
+       38,
+       182,
+       274
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       22,
+       62,
+       148,
+       216
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:MD_MIX",
+    "space": "micro",
+    "group": "metaalbum-MD_MIX",
+    "n": 264,
+    "digest": "97fe523d723a19da530c4e8d5ecb0c8f072b6dc8d310744c75e7ee647badb102",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       18,
+       91,
+       130,
+       221,
+       229
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       77,
+       100,
+       123,
+       207,
+       238
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       84,
+       100,
+       140,
+       149,
+       184
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:MED_LF",
+    "space": "micro",
+    "group": "metaalbum-MED_LF",
+    "n": 289,
+    "digest": "e0d1a0ace5bbe94f601b7a952eba285fc87538a524092a9bb7e07d38d0c4c9a0",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       0,
+       17,
+       87,
+       100,
+       149
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       15,
+       26,
+       56,
+       72,
+       98
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       124,
+       190,
+       195,
+       229,
+       259
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PLK",
+    "space": "micro",
+    "group": "metaalbum-PLK",
+    "n": 290,
+    "digest": "2b8d8abe2c0e2ed97fdbbf56c52e096e88b17bfb64b3e44766b1181664dcb817",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       79,
+       133,
+       152,
+       240,
+       249
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       51,
+       116,
+       152,
+       268,
+       282
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       31,
+       41,
+       110,
+       171,
+       233
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PLT_DOC",
+    "space": "micro",
+    "group": "metaalbum-PLT_DOC",
+    "n": 308,
+    "digest": "e717c9bf20275d36b7c68e4ea6f46ce70af5115d90fe1c1249981abfad459ce6",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       18,
+       117,
+       281,
+       288,
+       298
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       61,
+       122,
+       205,
+       217,
+       242
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       15,
+       65,
+       97,
+       145,
+       171
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PLT_NET",
+    "space": "micro",
+    "group": "metaalbum-PLT_NET",
+    "n": 279,
+    "digest": "cc384a8c54833be3d807198f6a1921b189d98336dab1f6edbbccc5f580a2e517",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       51,
+       86,
+       140,
+       159,
+       228
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       17,
+       152,
+       198,
+       225,
+       235
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       57,
+       95,
+       168,
+       204,
+       214
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PLT_VIL",
+    "space": "micro",
+    "group": "metaalbum-PLT_VIL",
+    "n": 327,
+    "digest": "774a1c8026bf6bc99f8dbcf4538f22b9a28658819a9943e295b834caf36766fb",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       171,
+       182,
+       234,
+       247,
+       280
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       6,
+       147,
+       159,
+       184,
+       290
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       157,
+       169,
+       198,
+       227,
+       315
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PNU",
+    "space": "micro",
+    "group": "metaalbum-PNU",
+    "n": 324,
+    "digest": "3b2995b37467612d1149bc10b401f32f560562a88704870a0c91d7b0441117e3",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       30,
+       68,
+       100,
+       148,
+       267
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       13,
+       96,
+       97,
+       190,
+       219
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       2,
+       59,
+       203,
+       244,
+       309
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:PRT",
+    "space": "micro",
+    "group": "metaalbum-PRT",
+    "n": 281,
+    "digest": "1c70d2b65067f6693b4ed1030d5592db573630a5c3c4bad2d18764af92327740",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       65,
+       161,
+       201,
+       210,
+       263
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       0,
+       100,
+       169,
+       220,
+       263
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       1,
+       10,
+       30,
+       120,
+       160
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:RESISC",
+    "space": "micro",
+    "group": "metaalbum-RESISC",
+    "n": 295,
+    "digest": "96c8f4fcab65d0a0c4a47f823a83f9700d78a13830a2057d4e9a62d79cb25b5a",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       1,
+       139,
+       169,
+       178,
+       269
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       32,
+       135,
+       160,
+       202,
+       213
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       42,
+       44,
+       89,
+       106,
+       209
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:RSD",
+    "space": "micro",
+    "group": "metaalbum-RSD",
+    "n": 277,
+    "digest": "eef8083a314e22e7e442ff91923e889a25e4a5fedff6cb3d92128b117183e4c0",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       21,
+       42,
+       164,
+       165,
+       276
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       29,
+       74,
+       114,
+       155,
+       245
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       66,
+       117,
+       123,
+       137,
+       213
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:RSICB",
+    "space": "micro",
+    "group": "metaalbum-RSICB",
+    "n": 300,
+    "digest": "a9649691c800f5bf5a1a1e2122826188c200a7f7a9571c2bf86f63ea4b77b580",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       41,
+       85,
+       96,
+       122,
+       201
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       27,
+       153,
+       162,
+       261,
+       263
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       11,
+       79,
+       88,
+       142,
+       255
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:SPT",
+    "space": "micro",
+    "group": "metaalbum-SPT",
+    "n": 254,
+    "digest": "c489d6a562b4fa9c887ba58b54971a13282a259398f5c86146b40dcd8c4ae841",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       51,
+       129,
+       149,
+       172,
+       191
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       49,
+       73,
+       81,
+       149,
+       150
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       89,
+       113,
+       162,
+       227,
+       234
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:TEX",
+    "space": "micro",
+    "group": "metaalbum-TEX",
+    "n": 304,
+    "digest": "e5b6894d384464b2faba9ade92f7986e73f0942c3a7f03c46c20d75fd47a3603",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       42,
+       57,
+       90,
+       141,
+       200
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       42,
+       43,
+       77,
+       109,
+       265
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       77,
+       164,
+       177,
+       273,
+       281
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:TEX_ALOT",
+    "space": "micro",
+    "group": "metaalbum-TEX_ALOT",
+    "n": 297,
+    "digest": "7d75efbd9d76eaf7defdae876942c5f30b4fa8796c9b5b05fb91a0aa448eb873",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       61,
+       172,
+       199,
+       240,
+       282
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       50,
+       112,
+       118,
+       204,
+       268
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       32,
+       76,
+       239,
+       260,
+       282
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:micro:TEX_DTD",
+    "space": "micro",
+    "group": "metaalbum-TEX_DTD",
+    "n": 288,
+    "digest": "db9d6600eb4a63e042b4357f4772046b299e2e0a2f0c73729e6d3a6893bbb1b4",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       205,
+       208,
+       224,
+       243,
+       268
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       5,
+       43,
+       211,
+       227,
+       262
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       7,
+       83,
+       97,
+       126,
+       285
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:ACT_40",
+    "space": "mini",
+    "group": "metaalbum-ACT_40",
+    "n": 242,
+    "digest": "bb8df363d0d53173dd3d38fdae4b3cdfd2b62bc01410951b1511f44ff9f66a0a",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       58,
+       123,
+       155,
+       171,
+       180
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       1,
+       116,
+       118,
+       195,
+       206
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       6,
+       64,
+       84,
+       135,
+       139
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:ACT_410",
+    "space": "mini",
+    "group": "metaalbum-ACT_410",
+    "n": 219,
+    "digest": "3c41cdd730102ab512cc49ab3344435b65a59204dafcf72abfe6f65aa8215cdd",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       13,
+       121,
+       123,
+       133,
+       164
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       86,
+       168,
+       172,
+       181,
+       186
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       4,
+       35,
+       38,
+       46,
+       195
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:APL",
+    "space": "mini",
+    "group": "metaalbum-APL",
+    "n": 213,
+    "digest": "a80088272f6f360609bea736f2abba70ed4019793238deb68d103b168fddd88e",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       46,
+       94,
+       126,
+       166,
+       178
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       43,
+       118,
+       156,
+       168,
+       194
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       80,
+       93,
+       119,
+       171,
+       178
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:AWA",
+    "space": "mini",
+    "group": "metaalbum-AWA",
+    "n": 239,
+    "digest": "9caf5f9579bd1b95e69b7509db59907ed073e4ad2fb1775547b0762c46e3d0e9",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       13,
+       38,
+       72,
+       173,
+       221
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       5,
+       12,
+       82,
+       150,
+       181
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       67,
+       93,
+       158,
+       159,
+       231
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:BCT",
+    "space": "mini",
+    "group": "metaalbum-BCT",
+    "n": 206,
+    "digest": "4fe9053108f052bd867c33ea8b2dc626901b59072416f6473f4d361241e6ba0e",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       82,
+       116,
+       138,
+       160,
+       205
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       29,
+       101,
+       120,
+       139,
+       154
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       60,
+       88,
+       118,
+       120,
+       191
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:BRD",
+    "space": "mini",
+    "group": "metaalbum-BRD",
+    "n": 191,
+    "digest": "05e5bf209c8f15316ec7a680f99e68eea9b8b468d51800fdbd5b3f25862df0f1",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       23,
+       96,
+       121,
+       133,
+       161
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       31,
+       38,
+       55,
+       141,
+       155
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       112,
+       136,
+       181,
+       187,
+       189
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:BTS",
+    "space": "mini",
+    "group": "metaalbum-BTS",
+    "n": 247,
+    "digest": "60005c9c5962d74a07d126eafccb452f740aa0e3ba9bc2f2b9b8b8ff98525a17",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       16,
+       49,
+       60,
+       108,
+       130
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       7,
+       140,
+       201,
+       212,
+       227
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       1,
+       113,
+       136,
+       154,
+       179
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:CRS",
+    "space": "mini",
+    "group": "metaalbum-CRS",
+    "n": 224,
+    "digest": "d790082c59e2689eef4ab22356abb562ffc38a15db2b66d174fe481f83c9de47",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       25,
+       66,
+       150,
+       177,
+       219
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       37,
+       41,
+       64,
+       118,
+       147
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       3,
+       9,
+       30,
+       67,
+       158
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:DOG",
+    "space": "mini",
+    "group": "metaalbum-DOG",
+    "n": 214,
+    "digest": "b167c98c930aa9dd84c522473feacc4906e0b1e8b88b0a2405991c2e70599cda",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       26,
+       37,
+       78,
+       126,
+       150
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       12,
+       23,
+       79,
+       165,
+       168
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       26,
+       149,
+       192,
+       203,
+       211
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:FLW",
+    "space": "mini",
+    "group": "metaalbum-FLW",
+    "n": 193,
+    "digest": "c36a06331caf47383f39cb53356b7a7a847b36fdafc904e92174f2133718aa58",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       18,
+       44,
+       113,
+       119,
+       155
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       31,
+       74,
+       86,
+       150,
+       179
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       55,
+       60,
+       161,
+       173,
+       177
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:FNG",
+    "space": "mini",
+    "group": "metaalbum-FNG",
+    "n": 211,
+    "digest": "52a53a925ca70616b5ccb568292cce76138cc397735ca02e4e1db3a2475fe05a",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       19,
+       71,
+       79,
+       89,
+       92
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       11,
+       96,
+       128,
+       166,
+       169
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       48,
+       62,
+       146,
+       174,
+       187
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:INS",
+    "space": "mini",
+    "group": "metaalbum-INS",
+    "n": 223,
+    "digest": "32febce405dddaecc52a98c7088a4f7a3972cabf5b9ac661f78ed6dc5249ed60",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       46,
+       52,
+       167,
+       177,
+       212
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       4,
+       42,
+       67,
+       161,
+       217
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       47,
+       49,
+       58,
+       198,
+       220
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:INS_2",
+    "space": "mini",
+    "group": "metaalbum-INS_2",
+    "n": 217,
+    "digest": "9bb6b4db102669ab44882d1925f950066819fc78422e6337790efd0a39ac50a7",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       55,
+       83,
+       174,
+       175,
+       177
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       9,
+       31,
+       59,
+       93,
+       107
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       34,
+       71,
+       110,
+       158,
+       185
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:MD_5_BIS",
+    "space": "mini",
+    "group": "metaalbum-MD_5_BIS",
+    "n": 216,
+    "digest": "faa4d37f658495364dc3346a15d7f22b7cf689075dcf5bc44dfc275267ba016c",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       76,
+       108,
+       157,
+       171,
+       203
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       10,
+       53,
+       153,
+       191,
+       208
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       21,
+       27,
+       67,
+       77,
+       95
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:MD_6",
+    "space": "mini",
+    "group": "metaalbum-MD_6",
+    "n": 212,
+    "digest": "7da574d9a49a243b70396e4b03facf22f8a79f229b0045f8fccba5d7ae6fcb40",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       37,
+       144,
+       175,
+       203,
+       207
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       123,
+       130,
+       164,
+       189,
+       208
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       26,
+       42,
+       85,
+       90,
+       99
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:MD_MIX",
+    "space": "mini",
+    "group": "metaalbum-MD_MIX",
+    "n": 234,
+    "digest": "fb4aed5ac35419440d9686b5dcb3295924b5c342136501050e0f61141ea72cbc",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       27,
+       33,
+       89,
+       99,
+       165
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       2,
+       12,
+       16,
+       181,
+       210
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       5,
+       27,
+       80,
+       131,
+       149
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:MED_LF",
+    "space": "mini",
+    "group": "metaalbum-MED_LF",
+    "n": 216,
+    "digest": "59ba651bd5b6d0568691144ba396c2debcc22030b88f35eec799f90944d885e1",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       6,
+       40,
+       70,
+       96,
+       202
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       72,
+       78,
+       137,
+       161,
+       172
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       22,
+       82,
+       115,
+       173,
+       186
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PLK",
+    "space": "mini",
+    "group": "metaalbum-PLK",
+    "n": 226,
+    "digest": "68c0ca63031cb1e7675fb748d0c34d76a441a30856d3c727d5518a7811f54aab",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       10,
+       54,
+       66,
+       124,
+       142
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       8,
+       45,
+       98,
+       151,
+       189
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       110,
+       117,
+       141,
+       155,
+       169
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PLT_DOC",
+    "space": "mini",
+    "group": "metaalbum-PLT_DOC",
+    "n": 264,
+    "digest": "5dfd5bee851f1464d0be32d456c2976d6893610e3e7cb3e2e921ae98b6be97c0",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       39,
+       97,
+       146,
+       198,
+       254
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       96,
+       120,
+       135,
+       137,
+       235
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       88,
+       112,
+       124,
+       147,
+       251
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PLT_NET",
+    "space": "mini",
+    "group": "metaalbum-PLT_NET",
+    "n": 228,
+    "digest": "ddc93a1f6ff82eec4833139229c391bc77b0da80475d99a67792c3714f363e19",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       15,
+       27,
+       61,
+       92,
+       105
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       19,
+       134,
+       148,
+       174,
+       195
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       57,
+       89,
+       123,
+       125,
+       217
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PLT_VIL",
+    "space": "mini",
+    "group": "metaalbum-PLT_VIL",
+    "n": 228,
+    "digest": "fb240ee82048149fc2183ed0e6dfe0d37dd65b9a3c0e28b72ab3174c242b1fee",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       42,
+       100,
+       106,
+       126,
+       189
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       66,
+       109,
+       118,
+       128,
+       165
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       14,
+       42,
+       124,
+       156,
+       196
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PNU",
+    "space": "mini",
+    "group": "metaalbum-PNU",
+    "n": 217,
+    "digest": "a2d54154bd93bbdc221b79e7992ca56a9366bb28d67d2b2507417ffdbaf49ca6",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       5,
+       19,
+       58,
+       114,
+       151
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       3,
+       79,
+       85,
+       120,
+       182
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       14,
+       16,
+       44,
+       153,
+       205
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:PRT",
+    "space": "mini",
+    "group": "metaalbum-PRT",
+    "n": 216,
+    "digest": "b3fc610f73ddee28fb4797c0a4427bc9a0b96b124825aecd559dedc08a7fed60",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       19,
+       28,
+       84,
+       102,
+       125
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       31,
+       49,
+       84,
+       117,
+       214
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       6,
+       25,
+       76,
+       126,
+       150
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:RESISC",
+    "space": "mini",
+    "group": "metaalbum-RESISC",
+    "n": 226,
+    "digest": "b269a9c1e4a5ed7a900da6cd9bd5743c13e4880eb13c3473a2307d0895dc306d",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       109,
+       133,
+       137,
+       160,
+       210
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       21,
+       123,
+       137,
+       149,
+       176
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       18,
+       70,
+       106,
+       151,
+       154
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:RSD",
+    "space": "mini",
+    "group": "metaalbum-RSD",
+    "n": 245,
+    "digest": "7aa565a940e2b20327db46c166b08115d1dcc5037095e77e672b7f03c3e87ad0",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       63,
+       100,
+       159,
+       180,
+       206
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       60,
+       108,
+       130,
+       169,
+       170
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       75,
+       130,
+       137,
+       144,
+       220
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:RSICB",
+    "space": "mini",
+    "group": "metaalbum-RSICB",
+    "n": 243,
+    "digest": "4ba2382903b73527c1b3385e6b32f196101787debc5205015802ea67cc220adf",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       5,
+       8,
+       39,
+       163,
+       218
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       30,
+       71,
+       72,
+       216,
+       234
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       69,
+       76,
+       80,
+       135,
+       140
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:SPT",
+    "space": "mini",
+    "group": "metaalbum-SPT",
+    "n": 224,
+    "digest": "ad95f89429df91424c9962c3209e3c39dfde46fd6b120f7774936f50cca7b3fe",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       69,
+       131,
+       143,
+       213,
+       219
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       16,
+       53,
+       102,
+       116,
+       132
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       47,
+       119,
+       137,
+       180,
+       213
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:TEX",
+    "space": "mini",
+    "group": "metaalbum-TEX",
+    "n": 234,
+    "digest": "b9ecbbdf1af629d7d7237e59340e973f09b141f38e055c530d672b1aba37f9de",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       27,
+       99,
+       127,
+       163,
+       189
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       36,
+       50,
+       125,
+       148,
+       222
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       32,
+       33,
+       36,
+       67,
+       150
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:TEX_ALOT",
+    "space": "mini",
+    "group": "metaalbum-TEX_ALOT",
+    "n": 232,
+    "digest": "731e701fa7d881966dbce2ee9846ebae344856e4108c559ef9edea3e629e267f",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       83,
+       103,
+       114,
+       156,
+       211
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       55,
+       75,
+       91,
+       160,
+       187
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       7,
+       10,
+       162,
+       173,
+       195
+      ],
+      "official": false
+     }
+    ]
+   },
+   {
+    "task_id": "quicktune:mini:TEX_DTD",
+    "space": "mini",
+    "group": "metaalbum-TEX_DTD",
+    "n": 231,
+    "digest": "b2de5e40e400c1f641d24b6c87d6181d1ba67be237679d05de6e9d5b2cf86ffc",
+    "seeds": [
+     {
+      "name": "s0",
+      "init": [
+       80,
+       155,
+       186,
+       188,
+       208
+      ],
+      "official": false
+     },
+     {
+      "name": "s1",
+      "init": [
+       9,
+       83,
+       126,
+       214,
+       226
+      ],
+      "official": false
+     },
+     {
+      "name": "s2",
+      "init": [
+       42,
+       69,
+       81,
+       116,
+       141
+      ],
+      "official": false
+     }
+    ]
+   }
+  ],
+  "selection": [],
+  "dev": []
+ },
+ "exclusions": [],
+ "counts": {
+  "test": 86,
+  "selection": 0,
+  "dev": 0
+ },
+ "datasets": {
+  "test": 30,
+  "selection": 0,
+  "dev": 0
+ },
+ "manifest_sha": "0da0dcc0fd518bc32675d5d09b5f52c5842720c3e00bcf4b85c5a3533b17ecdc",
+ "locked": true
+}

@@ -1,0 +1,53 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "f8546be62865",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 406.19095845799893,
+  "usage": {
+   "usage": {
+    "input_tokens": 15581,
+    "output_tokens": 60302,
+    "thinking_tokens": 53147,
+    "cache_read_tokens": 0,
+    "total_tokens": 75883
+   },
+   "num_turns": 1,
+   "duration_seconds": 403.012608
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137338.691211,
+  "request_chars": 12372,
+  "reply_chars": 19260,
+  "refusal": false
+ },
+ "proposed_policy": "f5627d5c96a9",
+ "proposed_strategy": "e6efdd93b1e3",
+ "rationale": "Diagnosis: G0 (1-NN + 0.1 random exploration) loses most of its score on two recurring failure modes visible in the dev traces: (1) flat/tied plateaus where 1-NN has zero uncertainty awareness, causing blind random picks when warm-start scores tie (D05) and trapping search inside a suboptimal Voronoi plateau without ever exploring unobserved feature coordinates or extrapolating trends (D03, D11); (2) isotropic Euclidean distance on raw [0,1] features, which blurs signal in higher dimensions (D02, D07) and compresses skewed/log-spaced parameters near 0.\n\nChange: Replaced G0 with a warped, Bayesian-averaged ARD Matern-5/2 GP with numerically exact LogEI:\n- Unsupervised marginal feature warping (0.2*raw + 0.8*empirical CDF over observed+pending configs, dropping constant columns) recovers log-spaced/dense regimes while preserving binary one-hot and uniform columns, and calibrates the prior lengthscale to the pool's RMS pairwise distance.\n- Asymmetric lower-compressed target warping preserves linear resolution on [median, max] while smoothly bounding bad outliers; all-tied targets switch cleanly to prior GP uncertainty maximization (space-filling).\n- Exact REML/Student-t marginalization of mean and signal variance with analytic gradients and multi-start Boltzmann model averaging prevents small-sample ARD collapse.\n- LogEI (via erfcx + asymptotic tail) with gentle stagnation-triggered xi (decaying to 0 by trial 25) escapes plateaus without slowing active climbs.",
+ "prediction": "Mean dev score should rise from 0.911 to ~0.945-0.960 (beating the 0.936 GP-EI baseline on dev+selection), driven by +0.10 to +0.25 gains on plateau/narrow-peak tasks (D03, D05, D11) and faster early convergence (trials 1-10) on large multi-dimensional tasks (D02, D07), with 0 failures and <0.15s max CPU/decision. The hypothesis is falsified if mean dev score stays below 0.935, if D03/D05 fail to improve over G0, or if high-scoring tasks (D06, D09, D10) drop by >0.01.",
+ "format_flags": [],
+ "dev_score": 0.962561322409648,
+ "sel_score": 0.9560223970403355,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.018355803999999996,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f5627d5c96a9",
+   "strategy": "e6efdd93b1e3"
+  }
+ }
+}

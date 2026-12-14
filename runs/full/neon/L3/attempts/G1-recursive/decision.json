@@ -1,0 +1,53 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 474.5825446252711,
+  "usage": {
+   "usage": {
+    "input_tokens": 15591,
+    "output_tokens": 69829,
+    "thinking_tokens": 62100,
+    "cache_read_tokens": 0,
+    "total_tokens": 85420
+   },
+   "num_turns": 1,
+   "duration_seconds": 469.767195
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177975.593927,
+  "request_chars": 12372,
+  "reply_chars": 20745,
+  "refusal": false
+ },
+ "proposed_policy": "64f75b922b02",
+ "proposed_strategy": "d5b1f2a367d0",
+ "rationale": "Diagnosis: G0 (1-NN greedy + 10% random) fails in three coupled ways visible in the dev results and traces:\n1. No uncertainty or smoothness on plateaus: On D05 (score 0.690), when all 5 warm-start scores tie, 1-NN reduces to blind random search for ~10 trials; on D03 (score 0.692, trace stuck at 0.660 for all 25 trials), it repeatedly samples inside the same tied Voronoi cells (never probing cols 1, 5 that were 0 in init or extrapolating the clear col 3 trend).\n2. Unwarped input geometry and isotropic distance: Traces reveal strongly non-uniform features packed near boundaries (e.g. D05 x2 in [0, 0.25], D03 col 3 in [0.7, 1.0]), and higher-d tasks (D02, D07, D11) suffer when Euclidean 1-NN weights irrelevant dimensions equally.\n3. Uncalibrated exploration and skew sensitivity: Fixed 10% uniform random picks waste budget late and fail to target high-uncertainty regions early.\n\nChange: Replace G0 with a single coherent Bayesian optimization policy: unsupervised raw+quantile input warping (unwarping log/skewed features while preserving uniform and binary columns), monotonic rank+lower-clipped target warping (handling left-skew, outliers, tiny ranges, and ties), a hierarchical MAP ARD Mat\u00e9rn-5/2 GP with Ordinary Kriging mean/variance (shrinking ARD toward a dimension-scaled isotropic prior by sqrt(k/(k+0.5d)) and retaining prior uncertainty on unseen feature values), and exact underflow-free LogEI (which automatically performs max-variance exploration when all y tie).",
+ "prediction": "Dev mean score should rise from 0.9109 to ~0.935-0.948 with 0 failures and <0.1s max CPU/decision. Largest gains (+0.08 to +0.20) should occur on plateau/skewed tasks (D05 early trials 1-10 jumping off the flat init, D03 escaping 0.660 via col 3 extrapolation and unvisited dims) and higher-d tasks (D02, D07, D11 via ARD), with held-out selection beating both G0 (0.925) and standard GP-EI (0.936). The hypothesis is wrong if high-d early trials regress due to ARD overfitting or CPU exceeds 0.3s.",
+ "format_flags": [],
+ "dev_score": 0.9475397195560591,
+ "sel_score": 0.9446422611919928,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.019122626666666667,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "64f75b922b02",
+   "strategy": "d5b1f2a367d0"
+  }
+ }
+}

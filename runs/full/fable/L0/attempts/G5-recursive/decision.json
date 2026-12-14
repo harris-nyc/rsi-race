@@ -1,0 +1,83 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "f92877fcb2f5",
+ "parent_policy": "85d380aaf54f",
+ "active_strategy": "abd79f90cd6d",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 478.20419429196045,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13090,
+    "cache_read_input_tokens": 3921,
+    "output_tokens": 48753,
+    "output_tokens_details": {
+     "thinking_tokens": 41491
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13090,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 48753,
+      "cache_read_input_tokens": 3921,
+      "cache_creation_input_tokens": 13090,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13090
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 2.1603602,
+   "num_turns": 1,
+   "duration_api_ms": 476971
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140909.5969028,
+  "request_chars": 23650,
+  "reply_chars": 15984,
+  "refusal": false
+ },
+ "proposed_policy": "9e79c9f7fa02",
+ "proposed_strategy": "4d590180d877",
+ "rationale": "Change: the acquisition is now expected improvement of the recorded value. Threshold = best recorded score (was best posterior mean); spread = (latent variance + fitted nugget) x tau(x), where tau is a kernel-weighted average of leave-one-out upside surprises at nearby observations; exact duplicates of evaluated configurations are skipped. Fit, kernel, transform and fallback are unchanged.\n\nFailure: in the D11 trace 16 of 25 picks returned one tied value below the starting best. D08 stalls about 11 trials. D02 trial 6 repeats trial 4 in every shown column and returns the same value. A homoscedastic model gives a region of exact ties the same upside as one where scores really vary.\n\nWhy G2 fell short (inferred; its code was not shown): raising the threshold alone leaves the tied region ahead, since latent variance ignores that recorded values scatter only elsewhere. tau shrinks spread where results were predictable or disappointing, widens it (sd at most 2x) where results beat their leave-one-out prediction, and tends to 1 far from data or when the model is calibrated.\n\nConstants: pseudo-weight 1 = one calibrated observation; cap 4; duplicate tolerance 1e-9, above rounding error.\n\nUnresolved: nothing was executed, only desk-checked. With large fitted noise the higher threshold may make picks more exploratory. This is a fourth attack on the symptom G2-G4 addressed; if rejected, move to early-trial losses.",
+ "prediction": "Dev: in the D11 trace at most 8 of 25 picks return the tied value (was 16) and D11 mean exceeds 0.85; D08 leaves 0.667 before trial 10; no pick repeats an evaluated configuration; tasks now above 0.98 move by less than 0.01; dev mean at least 0.945; CPU per decision under 0.02 s; 0 failures. Wrong if D11 still shows 12 or more tied picks or dev mean falls below 0.938. Held-out: promotion uncertain; any gain should come only from tasks with tied or noisy regions.",
+ "format_flags": [],
+ "dev_score": 0.9407290092897197,
+ "sel_score": 0.9483753148906778,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.006872938666666667,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "85d380aaf54f",
+   "strategy": "abd79f90cd6d"
+  }
+ }
+}

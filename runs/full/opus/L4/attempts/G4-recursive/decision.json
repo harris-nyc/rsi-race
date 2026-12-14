@@ -1,0 +1,85 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "6f4d830073ae",
+ "parent_policy": "85a06d9a3da1",
+ "active_strategy": "5590f7bd2da0",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 149.5985375829041,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10734,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 16392,
+    "output_tokens_details": {
+     "thinking_tokens": 10412
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10734,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 16392,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 10734,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 10734
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.41422260000000005,
+   "num_turns": 1,
+   "duration_api_ms": 149005
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797181091.940452,
+  "request_chars": 20447,
+  "reply_chars": 13715,
+  "refusal": false
+ },
+ "proposed_policy": "c52f268730d2",
+ "proposed_strategy": "fc886240b897",
+ "rationale": "Loss accounting: summing (1 - incumbent) over the per-task table, trials 1-10 carry roughly 70% of the anytime loss. G2 and G3 both attacked edge-seeking through the GP hyperparameters (prior, then marginalization). Each gained about +0.0016 on dev and neither was promoted, so I changed a different component: the input geometry.\n\nFailure: distances use min-max scaled raw values. The D08 trace has configurations displayed at [0.00, 0.00] scoring 0.653, 0.757, 0.866 and 0.9995, and [0.94, 0.00] scoring both 1.0 and 0.653. Candidate mass is packed into a tiny slice of the coordinate range, so the GP sees one location with huge \"noise\". Its variance-driven EI then spends many picks on the sparse far side (x1 \u2248 0.8-0.95), all at the score floor. The same mechanism lets sparse box edges dominate EI on other tasks.\n\nChange: each column is replaced by its average-rank empirical CDF over the whole table (observed plus pending, which is identical at every call), then rescaled to [0, 1]. Distance then tracks candidate mass, which recovers the sampling coordinates.\n- Uniform columns are nearly unchanged.\n- Binary and one-hot columns stay 0/1.\n- Constant columns are dropped.\n\nThe rest of the GP-EI is unchanged. Linear scaling is the fallback if the warp fails.\n\nCost: d sorts of at most about 10k values per call, a few tens of ms.\n\nUnresolved: I could not run any code, so this is untested. Gains depend on how often unseen tasks have skewed columns.",
+ "prediction": "Dev mean rises to at least 0.946. The gain comes mostly from tasks with clustered columns: D08 rises by at least 0.03, and D02 is not lower. Tasks with spread-out columns (D06, D09, D10, D12) each stay within \u00b10.005. Max CPU per decision stays under 0.15 s and there are 0 failures.\n\nFalsified if D08 does not improve, or if the dev mean stays at or below 0.943 (the G2/G3 level).",
+ "format_flags": [
+  "researcher.md trimmed from 3102 chars"
+ ],
+ "dev_score": 0.9579676613986043,
+ "sel_score": 0.9481012015044537,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.036912010222222215,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c52f268730d2",
+   "strategy": "fc886240b897"
+  }
+ }
+}

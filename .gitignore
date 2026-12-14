@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+data/raw/
+data/tables/
+runs/cache/
+runs/smoke/
+*.lock
+.gpu_ip
+.DS_Store

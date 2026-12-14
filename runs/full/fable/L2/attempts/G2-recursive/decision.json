@@ -1,0 +1,85 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "33ed0b5fb363",
+ "parent_policy": "eeb8ebcd27a7",
+ "active_strategy": "2ca23441f191",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 407.774796790909,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12934,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 40701,
+    "output_tokens_details": {
+     "thinking_tokens": 32430
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12934,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 40701,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 12934,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12934
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.8357742,
+   "num_turns": 1,
+   "duration_api_ms": 406935
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178366.9827929,
+  "request_chars": 24960,
+  "reply_chars": 19392,
+  "refusal": false
+ },
+ "proposed_policy": "b41c8d84e4a7",
+ "proposed_strategy": "b88c1dcf4a28",
+ "rationale": "Failure: late stalls caused by crediting noise as attainable improvement. Four tasks (D11, D02, D03, D08) carry about 79% of the dev loss, and all four are stalls. In the D11 trace, 23 of 25 picks have the sixth feature at 0 and 13 return the identical value 0.7136, just under the incumbent 0.717. In D02, 8 of the last 9 picks form a tight cluster returning 0.752-0.756 against an incumbent of 0.756, and trial 6 repeats trial 5's shown features and value. The surrogate explains that scatter as noise, and the EI variance includes it (1 + eta - ...), so a saturated cluster never loses its appeal.\n\nChange (one): the noise term in the EI variance is multiplied by 0.5^s, where s is the number of consecutive trials without a strictly new best. With s = 0 the code is G1 exactly, so the first decision and any run that keeps improving are unchanged. After about 5 dry trials EI is on the noise-free surface, the cluster's EI collapses, and picks move to uncertain regions. I rejected the plug-in incumbent (best posterior mean): hand arithmetic showed it makes the saturated cluster more attractive.\n\nNot tested: nothing was run; everything is desk-checked. Unresolved:\n1. s assumes rows are in evaluation order with the 5 warm-start rows first; if not, s is arbitrary but the output stays valid.\n2. Stalls with negligible fitted noise (tie plateaus, likely the stuck starts on D03 and D08) are not addressed.\n3. Tasks near the ceiling may lose small late refinements.\n4. The 0.5 rate is reasoned, ",
+ "prediction": "(a) By construction: the incumbent after trial 1 is identical to G1 on all 12 dev tasks, with 0 failures and max CPU/decision under 0.05 s. (b) Target: in the D11 first-start trace at most 6 trials return the modal value (G1: 13), D11 mean exceeds 0.821 and D02 mean is at least 0.850. (c) Guard: no task at or above 0.985 under G1 drops by more than 0.01, and dev mean is at least 0.940. If (a) holds and (b) fails, the noise-credit diagnosis is insufficient: revert with STALL_DECAY = 1.0.",
+ "format_flags": [
+  "rationale trimmed from 1514 chars"
+ ],
+ "dev_score": 0.9467161970933023,
+ "sel_score": 0.9446872895972879,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.005927132444444445,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eeb8ebcd27a7",
+   "strategy": "2ca23441f191"
+  }
+ }
+}

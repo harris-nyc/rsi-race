@@ -1,0 +1,11 @@
+D02 and D11 contribute approximately 64% of the development deficit. D02's undisplayed starts average 0.809, so its displayed stagnation is relevant. After trial 11, 11 of its remaining 14 choices have a displayed first coordinate within 0.02 of a boundary. None improves the incumbent. The partial trace cannot establish why those candidates were selected.
+
+The policy has a specific acquisition mismatch. It converts scores to bounded empirical ranks, maps them into an unbounded Gaussian coordinate, then rewards arbitrarily large predicted improvements in that coordinate. Uncertain candidates can benefit disproportionately from speculative upper tails.
+
+I retain the fitted posterior and replace ordinary expected improvement with expected capped improvement. The cap reaches halfway through the remaining rank probability above the incumbent. With 16 observations and a unique best, it is approximately 0.29 Gaussian units. Subtracting expected improvement at the higher threshold computes this utility exactly under each predictive distribution.
+
+This should favor credible improvements while retaining uncertainty-driven search. It can hurt when escaping a local optimum requires a genuinely large, unlikely gain. The rank ceiling is a heuristic because normalized raw rewards need not follow ranks.
+
+No execution was permitted. The extra acquisition calculation uses linear temporary storage and doubles the Student-t CDF evaluations. Runtime and empirical benefit remain unverified.
+
+PREDICTION: On the same development starts, I predict D02's mean incumbent at trial 15 rises from 0.833 to at least 0.845, and aggregate mean score reaches at least 0.9675 with zero failures. I predict at most 8 of D02's displayed start's final 14 choices have a first coordinate within 0.02 of a boundary. Reduced boundary sampling without improved reward would challenge the proposed mechanism.

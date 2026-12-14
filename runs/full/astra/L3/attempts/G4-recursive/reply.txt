@@ -1,0 +1,308 @@
+=== FILE: policy.py ===
+"""Rank-based Bayesian search with bounded improvement in recorded scores."""
+import math
+
+import numpy as np
+from scipy.spatial.distance import cdist
+from scipy.special import ndtri, stdtr
+
+
+MAX_ROWS = 16384
+MAX_FEATURES = 128
+MAX_ENTRIES = 262144
+
+N_PRIOR = 128
+N_PREDICT = 8
+PRIOR_DF = 4.0
+
+# The alternative covariance allocates twice as much prior variance
+# to transferable main effects as to joint interactions.
+MAIN_FRACTION = 2.0 / 3.0
+MAIN_LENGTH = 0.25
+BLOCK_SIZE = 4
+
+
+def _midranks(x):
+    _, inverse, counts = np.unique(x, return_inverse=True, return_counts=True)
+    probabilities = (np.cumsum(counts) - 0.5 * counts) / len(x)
+    return probabilities[inverse.reshape(-1)]
+
+
+def _covariance(squared_distance):
+    """Matern 5/2 correlation."""
+    r = np.sqrt(5.0 * squared_distance)
+    return (1.0 + r + r * r / 3.0) * np.exp(-r)
+
+
+def _main_covariance(x, z, weights):
+    """Weighted sum of independent one-dimensional correlations."""
+    a = np.ascontiguousarray(x.T)
+    b = np.ascontiguousarray(z.T)
+    result = np.empty((len(weights), len(x), len(z)))
+    factor = -0.5 / (MAIN_LENGTH * MAIN_LENGTH)
+    for start in range(0, len(x), BLOCK_SIZE):
+        stop = min(start + BLOCK_SIZE, len(x))
+        kernel = a[:, start:stop, None] - b[:, None, :]
+        np.square(kernel, out=kernel)
+        kernel *= factor
+        np.exp(kernel, out=kernel)
+        np.einsum(
+            "hd,dij->hij",
+            weights,
+            kernel,
+            out=result[:, start:stop, :],
+            optimize=False,
+        )
+        del kernel
+    return result
+
+
+def _whiten(lower, rhs):
+    """In-place forward substitution for batches of small systems."""
+    for i in range(lower.shape[-1]):
+        if i:
+            rhs[..., i, :] -= np.einsum(
+                "...j,...jk->...k",
+                lower[..., i, :i],
+                rhs[..., :i, :],
+                optimize=False,
+            )
+        rhs[..., i, :] /= lower[..., i, i, None]
+    return rhs
+
+
+def _posterior(x, pair_variance, target, rng):
+    """Compare paired interaction and main-effect covariance priors."""
+    n, d = x.shape
+    h = N_PRIOR
+
+    length = 0.25 * 8.0 ** ((np.arange(h) + 0.5) / h)
+
+    log_weights = rng.standard_normal((h, d))
+    log_weights *= rng.uniform(0.0, 3.0, size=(h, 1))
+    log_weights -= log_weights.max(axis=1, keepdims=True)
+    weights = np.exp(log_weights)
+
+    # The additive component has unit marginal variance for every draw.
+    main_weights = weights / weights.sum(axis=1, keepdims=True)
+    normalizer = np.einsum("hd,d->h", weights, pair_variance)
+    weights /= (normalizer * length ** 2)[:, None]
+
+    noise = np.exp(rng.uniform(math.log(0.001), math.log(0.1), size=h))
+    differences = (x[:, None, :] - x[None, :, :]) ** 2
+    distances = np.einsum(
+        "hd,ijd->hij", weights, differences, optimize=False
+    )
+    radial = _covariance(distances)
+    hybrid = _main_covariance(x, x, main_weights)
+    hybrid *= MAIN_FRACTION
+    hybrid += (1.0 - MAIN_FRACTION) * radial
+
+    covariance = np.stack((radial, hybrid), axis=0)
+    diag = np.arange(n)
+    covariance[..., diag, diag] += noise[None, :, None]
+    lower = np.linalg.cholesky(covariance)
+
+    rhs = np.broadcast_to(target[:, None], (2, h, n, 1)).copy()
+    white = _whiten(lower, rhs)[..., 0]
+    energy = np.einsum("fhi,fhi->fh", white, white, optimize=False)
+    df = PRIOR_DF + n
+
+    if np.ptp(target) == 0.0:
+        mass = np.ones((2, h))
+    else:
+        log_mass = -np.log(
+            np.diagonal(lower, axis1=-2, axis2=-1)
+        ).sum(axis=-1)
+        log_mass -= 0.5 * df * np.log1p(energy / PRIOR_DF)
+        mass = np.exp(log_mass - log_mass.max())
+
+    # Stratify the marginal distribution of the shared draws, then
+    # integrate both families conditionally at each selected draw.
+    marginal = mass.sum(axis=0)
+    cumulative = np.cumsum(marginal)
+    points = cumulative[-1] * (np.arange(N_PREDICT) + 0.5) / N_PREDICT
+    chosen = np.searchsorted(cumulative, points)
+    chosen, multiplicity = np.unique(chosen, return_counts=True)
+    mixture = mass[:, chosen] / marginal[None, chosen]
+    mixture *= multiplicity[None, :]
+    scales = (PRIOR_DF + energy) / df
+    return (
+        weights[chosen],
+        main_weights[chosen],
+        lower[:, chosen],
+        white[:, chosen],
+        scales[:, chosen],
+        mixture,
+        noise[chosen],
+    )
+
+
+def _expected_improvement(delta, scale, df, log_constant):
+    """Expected positive improvement under a Student-t prediction."""
+    u = delta / scale
+    density = np.exp(
+        log_constant - 0.5 * (df + 1.0) * np.log1p(u * u / df)
+    )
+    improvement = (
+        delta * stdtr(df, u)
+        + scale * (df + u * u) * density / (df - 1.0)
+    )
+    return np.maximum(improvement, 0.0)
+
+
+def _bounded_improvement(delta, scale, cap, df, log_constant):
+    """Expectation of min(max(prediction - best, 0), cap)."""
+    gain = _expected_improvement(delta, scale, df, log_constant)
+    gain -= _expected_improvement(delta - cap, scale, df, log_constant)
+    # Protect against cancellation in the tails.
+    return np.clip(gain, 0.0, cap, out=gain)
+
+
+def suggest(X_observed, y_observed, X_pending, seed) -> int:
+    rng = np.random.default_rng(int(seed) % (1 << 64))
+    observed = np.asarray(X_observed)
+    pending = np.asarray(X_pending)
+    y = np.asarray(y_observed, dtype=float).reshape(-1)
+    m, d = pending.shape
+    n = len(y)
+
+    if m == 1:
+        return 0
+    if d == 0:
+        return int(rng.integers(m))
+
+    if d > MAX_FEATURES:
+        columns = rng.choice(d, MAX_FEATURES, replace=False)
+    else:
+        columns = np.arange(d)
+    count = min(m, MAX_ROWS, MAX_ENTRIES // len(columns))
+    if count < m:
+        rows = rng.choice(m, count, replace=False)
+    else:
+        rows = np.arange(m)
+
+    x = np.concatenate(
+        (observed[:, columns], pending[np.ix_(rows, columns)]), axis=0
+    ).astype(float, copy=False)
+    active = np.ptp(x, axis=0) > 0.0
+    if not np.any(active):
+        return int(rows[rng.integers(count)])
+    x = np.ascontiguousarray(x[:, active])
+
+    # Blend geometric spacing with empirical feature quantiles.
+    for j in range(x.shape[1]):
+        x[:, j] = 0.5 * (x[:, j] + _midranks(x[:, j]))
+    pair_variance = 2.0 * np.var(x, axis=0)
+    train = x[:n]
+    candidates = x[n:]
+
+    ranks = _midranks(y)
+    target = ndtri(ranks)
+
+    # Saturate at the midpoint of the remaining probability interval
+    # above the best observed midrank. Compute the gap before centering
+    # so that ties and nonzero target means are handled consistently.
+    top_rank = float(ranks.max())
+    cap = float(ndtri(0.5 * (1.0 + top_rank)) - target.max())
+
+    target -= target.mean()
+    best = float(target.max())
+
+    weights, main_weights, lower, white, scales, mixture, noise = _posterior(
+        train, pair_variance, target, rng
+    )
+    df = PRIOR_DF + n
+    log_constant = (
+        math.lgamma(0.5 * (df + 1.0))
+        - math.lgamma(0.5 * df)
+        - 0.5 * math.log(df * math.pi)
+    )
+
+    main_cross = _main_covariance(train, candidates, main_weights)
+    acquisition = np.zeros(count)
+    duplicate = None
+
+    for h in range(len(weights)):
+        metric = np.sqrt(weights[h])
+        distances = cdist(
+            train * metric, candidates * metric, metric="sqeuclidean"
+        )
+        if duplicate is None:
+            duplicate = np.min(distances, axis=0) == 0.0
+
+        radial = _covariance(distances)
+        del distances
+        hybrid = main_cross[h]
+        hybrid *= MAIN_FRACTION
+        hybrid += (1.0 - MAIN_FRACTION) * radial
+
+        # Form both cross-covariances before whitening either in place.
+        for family, cross in enumerate((radial, hybrid)):
+            coefficient = mixture[family, h]
+            if coefficient == 0.0:
+                continue
+            projected = _whiten(lower[family, h], cross)
+            mean = np.einsum(
+                "i,ij->j", white[family, h], projected, optimize=False
+            )
+            latent_variance = 1.0 - np.einsum(
+                "ij,ij->j", projected, projected, optimize=False
+            )
+
+            # The incumbent is a recorded score. Predict the recorded
+            # score of each new configuration under the same residual
+            # variance used in this component's training likelihood.
+            # The residual shares the component's integrated scale.
+            recorded_variance = np.maximum(latent_variance, 0.0)
+            recorded_variance += noise[h]
+            scale = np.sqrt(scales[family, h] * recorded_variance)
+            acquisition += coefficient * _bounded_improvement(
+                mean - best, scale, cap, df, log_constant
+            )
+            del projected
+        del radial, hybrid
+
+    if not np.all(duplicate):
+        acquisition[duplicate] = -np.inf
+
+    maximum = np.max(acquisition)
+    ties = np.flatnonzero(acquisition >= maximum - 1e-12)
+    return int(rows[ties[rng.integers(len(ties))]])
+=== FILE: researcher.md ===
+# Research strategy
+
+Optimize mean anytime performance on unseen tasks. Treat development results as evidence about mechanisms and promotion as a separate, noisy observation.
+
+1. Audit the interface, deterministic randomness, numerical stability, index mapping, array sizes and worst-case work. Follow the available tool restrictions. Label reasoning, estimates and executed checks separately.
+
+2. Allocate the aggregate deficit across tasks and trial windows. Compute how much reward remains recoverable when a change first affects decisions. Discount choices made after an excellent incumbent. Derive the average of undisplayed starts when possible.
+
+3. Separate information available before a decision from later outcomes. Partial traces can establish stagnation and visible patterns. They cannot establish hidden distances, predictive distributions, acquisition values or counterfactual outcomes.
+
+4. Specify the random quantity that earns reward. Trace its units through preprocessing, fitting, conditioning, acquisition and evaluation. Distinguish a recorded result, an underlying response and an estimate of that response. Identify which quantity each threshold represents.
+
+5. Account for every source of uncertainty. For each variance term, state where it enters the likelihood, cross-covariance, prediction and utility. Check whether it is shared between candidates, independent, numerical regularization or an approximation to missing structure. Consider the consequences of each interpretation.
+
+6. Construct a numerical example where the proposed mechanism reverses a candidate preference. Hold unrelated quantities fixed. Check limiting cases, ties, extreme predictions and sensitivity to mixture weights. Identify both a regime where the change should help and one where it should hurt.
+
+7. Choose one coherent intervention. Preserve unrelated behavior, random draws and candidate pools where practical. Derive scales from existing assumptions or the objective. Check that selected parameters remain aligned after sampling, indexing and aggregation.
+
+8. Predict activation and reward separately. Specify a measurable change in decisions on identical histories, a time-specific reward metric and an aggregate prediction. When permitted, compare matched histories before running full episodes. Measure how frequently decisions change and where those changes occur.
+
+9. Reconcile results across starts and tasks. Check sensitivity to the largest gain and regressions on strong tasks. If choices barely change, investigate activation. If choices shift as predicted without reward gains, reconsider the assumptions connecting the mechanism to reward. Avoid strengthening an unsupported intervention.
+
+10. Improve these instructions when the research process exposes a concrete weakness. Preserve useful checks and keep the strategy self-contained, general and free of task identities, answers and external state.
+=== RATIONALE ===
+D02 and D11 account for approximately 48% of the development deficit. D02's mean incumbent stays at 0.884 from trial 10 through 25, leaving about half its total deficit in the final 15 trials. Its trace shows repeated unsuccessful exploration, although it cannot establish the acquisition values responsible.
+
+The policy fits a residual variance to recorded scores, then discards that variance when predicting improvement over the best recorded score. This can undervalue promising configurations near observations.
+
+For example, consider two predictions with means 0.4 and 1.8 below the incumbent, latent scales 0.2 and 1.0, and cap 0.3. The distant candidate has higher exceedance probability throughout the improvement interval. Adding 0.09 to both squared scales reverses that ordering throughout the interval.
+
+I retain each posterior draw's fitted residual variance in its predictive distribution. This preserves the prior, fitting, candidate pool and bounded utility, with negligible additional work.
+
+The unresolved assumption is that residual variation transfers independently to distinct pending configurations. If it primarily represents correlated approximation error, the change could encourage excessive local search. No execution or timing checks were permitted.
+=== PREDICTION ===
+On identical development histories in trials 6–20, I predict that over half the changed decisions will select a candidate with lower posterior-weighted latent variance. In full replays, I expect D02's mean trial-20 incumbent to exceed 0.884 and aggregate development score to exceed 0.9623, with zero failures. A shift toward lower variance without reward gains would challenge the residual assumption.
+=== END ===

@@ -1,0 +1,49 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "6d27b468ff17",
+ "parent_policy": "bdf064f38684",
+ "active_strategy": "078e37703a2a",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 173.889873042237,
+  "usage": {
+   "input_tokens": 21451,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 8781,
+   "reasoning_output_tokens": 5800
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178594.103313,
+  "request_chars": 19448,
+  "reply_chars": 12387,
+  "refusal": false
+ },
+ "proposed_policy": "dd78bc5f91d4",
+ "proposed_strategy": "81b2686ab47e",
+ "rationale": "D02 and D11 account for about 56% of the total development deficit. D11's displayed start is perfect, while its other two starts average approximately 0.867. D02's other starts average 0.832. Its displayed trace also shows three poor outcomes with the second visible feature at or above 0.71 across different first-feature values. This suggests a transferable feature effect, although partial traces cannot establish causality.\n\nWithin each current covariance draw, differences in influential coordinates attenuate the entire correlation. This makes it difficult to learn an effect that persists across configurations while retaining interactions among other features.\n\nI added a paired covariance alternative combining independent feature effects with the existing joint covariance. The posterior determines how much to trust each family. The alternative gives main effects twice the variance of interactions, with a quarter-range correlation length after feature transformation. It could hurt when interactions dominate.\n\nThe strategy now requires checking when evidence became available and quantifying losses outside displayed starts. No tools were used. Runtime and validity remain untested. Prediction uses at most 16 small-system solves per candidate, shares feature correlations across draws and bounds temporary feature arrays by blocking.",
+ "prediction": "On the same development starts, I predict D02's trial-10 mean incumbent will rise from 0.856 to at least 0.875 and overall mean score will exceed 0.9660, with zero episode failures. An unchanged or lower D02 trial-10 incumbent would challenge the proposed early transfer benefit, even if late performance improves.",
+ "format_flags": [],
+ "dev_score": 0.9668456804869728,
+ "sel_score": 0.949078556775558,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03953828888888889,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "dd78bc5f91d4",
+   "strategy": "81b2686ab47e"
+  }
+ }
+}

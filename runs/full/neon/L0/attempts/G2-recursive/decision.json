@@ -1,0 +1,57 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "905f20620ee7",
+ "parent_policy": "36d42b99d78c",
+ "active_strategy": "4ed80affbe3e",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 509.953539875336,
+  "usage": {
+   "usage": {
+    "input_tokens": 21408,
+    "output_tokens": 84483,
+    "thinking_tokens": 76333,
+    "cache_read_tokens": 0,
+    "total_tokens": 105891
+   },
+   "num_turns": 1,
+   "duration_seconds": 503.96564
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139907.0196722,
+  "request_chars": 26969,
+  "reply_chars": 23291,
+  "refusal": false
+ },
+ "proposed_policy": "f8445b4e9d70",
+ "proposed_strategy": "12588903c133",
+ "rationale": "Failure diagnosed: G1 loses most of its remaining anytime score to local-optimum and noisy-plateau trapping in moderate/high-dimensional spaces with large pools or multiple branches (D02 stuck in one narrow pocket for 20 straight trials at 0.842; D11 stalled at 0.917 for 15 trials; D04 stalled through trials 1-5; D07 stuck around 0.90 on 2 of 3 starts). Three tightly coupled flaws in G1 cause this trap:\n1. Target scale collapse: _transform_y scales by upper-half RMS above the median with log compression starting at z=0. Once BO concentrates >50% of samples in a local basin, the median enters that basin and s_hi collapses to local noise (e.g., ~0.002 on D02), magnifying local ripples across most of the warped range while compressing distant basins.\n2. Plug-in EI under noise: evaluating EI against fixed f_best=max(mu_obs) with marginal latent variance leaves non-vanishing EI right on top of already-evaluated noisy points, causing repeated local re-sampling.\n3. Static myopic margin (xi=0): pure greedy EI exhausts nearby minor-feature combinations before probing distant basins.\n\nCoherent change:\n- Stabilize _transform_y using scale=max(s_hi, IQR/1.349) and linear [-1,+inf) with C1 log compression only for z<-1.\n- Add a 3rd smooth/noisy MAP start (eta upper bound 1.0) so BMA captures noisy modes.\n- Replace plug-in LogEI on noisy models (eta_eff>2e-3) with exact Rao-Blackwellized LogNEI (16 antithetic draws of latent f_o|y), which vanishes at visited points and reduces identically ",
+ "prediction": "Mid-to-late trials (trials 5-25) on multimodal, multi-branch, and noisy tasks (especially D02, D07, D11, and D04) should escape local stalls earlier, lifting mean dev score by ~+0.015 to +0.030 (toward ~0.97) with negligible regression (<0.005) on already-fast tasks (D01, D03, D06, D08-D10, D12) and max CPU/decision staying under 0.08s. The hypothesis is falsified if stalled tasks fail to improve by trial 15 or if cyclic exploration degrades fast-converging tasks enough to lower mean selection s",
+ "format_flags": [
+  "rationale trimmed from 1710 chars",
+  "prediction trimmed from 505 chars",
+  "researcher.md trimmed from 3084 chars"
+ ],
+ "dev_score": 0.9584959026737216,
+ "sel_score": 0.953243856970581,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.028845016,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f8445b4e9d70",
+   "strategy": "12588903c133"
+  }
+ }
+}

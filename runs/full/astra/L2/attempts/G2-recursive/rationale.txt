@@ -1,0 +1,9 @@
+D03's first start spends 24 of 25 trials with the fourth coordinate between 0.55 and 0.67 at displayed precision. Every trial returns the same displayed score, leaving the incumbent at 0.660. D08 also shows sharply different outcomes among apparently close configurations, although its displayed start already has an optimum.
+
+The current kernels assume that equal raw distances imply equal similarity throughout a feature's range. My hypothesis is that compressed regions of unevenly sampled coordinates can hide meaningful variation and encourage premature concentration.
+
+I replace each squared coordinate distance with the equal-weight mean of its raw and empirical-midrank squared distances. The unlabeled pool supplies the ranks. This expands separation within dense regions while retaining raw separation across gaps. Binary coordinates and evenly spaced, equally frequent levels retain their geometry. The surrogate families, priors and acquisition rule remain unchanged.
+
+The traces cannot establish marginal densities or whether the overlooked regions contain better configurations. The change could hurt when physical distance accurately describes smoothness despite uneven sampling. Sorting adds bounded preprocessing, and the extra distance buffer is block-limited. Runtime and performance remain unmeasured under the no-tools restriction.
+
+PREDICTION: On D03's first start, at least four of the first 15 choices will fall outside the displayed fourth-coordinate interval [0.55, 0.67], versus one previously. I predict D08's mean incumbent at trial 10 will exceed 0.75, overall dev score will exceed 0.9236, and no episodes will fail. Continued concentration on D03 would weaken the proposed mechanism.

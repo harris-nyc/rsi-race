@@ -1,0 +1,83 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "188527201bbd",
+ "parent_policy": "8868fd676c81",
+ "active_strategy": "23d64c181b84",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 117.06805804232135,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12023,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 13207,
+    "output_tokens_details": {
+     "thinking_tokens": 6853
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12023,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 13207,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 12023,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12023
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.36084459999999996,
+   "num_turns": 1,
+   "duration_api_ms": 115730
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137565.0254972,
+  "request_chars": 20913,
+  "reply_chars": 14028,
+  "refusal": false
+ },
+ "proposed_policy": "0c737d92849b",
+ "proposed_strategy": "e4658f4faf50",
+ "rationale": "Failure: G1 claimed to stop plateau re-sampling, but D11 still shows it. The incumbent never moves past the initial best (0.821 at every checkpoint). In the shown trace, 10 of 25 picks return the identical score 0.7136.\n\nDiagnosis: the inputs, not the scores, are the problem. In D11, two of the six shown columns sit at 0.00-0.01 for nearly every row, and a single outlier fixes the min-max scale. Inside that sliver, differences fall below the smallest allowed lengthscale (0.01), so the GP effectively drops those dimensions. It cannot learn which settings produce the plateau, and its posterior keeps that region near-best with nonzero variance, so EI keeps paying for it.\n\nChange: a monotone, scale-free input warp, mirroring G1's score warp. Each column of the full candidate table is mapped to the evenly spaced ranks of its distinct values. Effects of the warp:\n- Near-identity on well-spread columns.\n- Spreads crowded or heavy-tailed columns.\n- Keeps binary and one-hot columns at {0, 1}.\n- Makes grids evenly spaced.\n- Rounding to 1e-8 stops float noise from splitting grid levels.\n\nThe GP, priors, acquisition and fallbacks are unchanged. A failed warp falls back to raw inputs.\n\nUnresolved: I could not run the code, so I checked it on paper only. The D11 mechanism is plausible but unverified. Tasks with meaningful linear spacing on unevenly sampled columns may lose a little.",
+ "prediction": "Dev:\n- D11 mean rises from 0.821 to at least 0.85, and its first-start trace shows at most 6 repeats of any single score.\n- Tasks whose columns are already well spread (D04, D06, D09, D10, D12) stay within \u00b10.01.\n- Dev mean is at least 0.940, with 0 failures and max CPU per decision under 0.05 s.\n\nFalsified if D11 stays at 0.821 with 8 or more identical repeats, or if the dev mean drops below 0.935.",
+ "format_flags": [],
+ "dev_score": 0.945816075785414,
+ "sel_score": 0.9465800121126231,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.013955293777777775,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "8868fd676c81",
+   "strategy": "23d64c181b84"
+  }
+ }
+}

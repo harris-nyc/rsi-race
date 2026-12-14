@@ -1,0 +1,55 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "a224d50b0a91",
+ "parent_policy": "54cd227f7ebb",
+ "active_strategy": "c96aa2b0a3e9",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 485.4609510409646,
+  "usage": {
+   "usage": {
+    "input_tokens": 23292,
+    "output_tokens": 77958,
+    "thinking_tokens": 68215,
+    "cache_read_tokens": 0,
+    "total_tokens": 101250
+   },
+   "num_turns": 1,
+   "duration_seconds": 483.539524
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797191286.558727,
+  "request_chars": 31291,
+  "reply_chars": 26024,
+  "refusal": false
+ },
+ "proposed_policy": "b211e3c79f69",
+ "proposed_strategy": "95f94e4a0c4c",
+ "rationale": "Failure diagnosed: G3 uses a pure product ARD Matern-5/2 kernel, which cannot generalize 1D marginal structure (flat plateaus, bad parameter ranges, or monotonic trends) across distant values of other coordinates. Whenever other dimensions vary, the product kernel decays toward zero, reverting the posterior mean toward the global average and inflating variance. In the D11 trace, the policy repeatedly hits the flat x3>=0.42 plateau (y=0.7136) 11 times\u2014including on greedy stall=0 trials right after finding 0.7238 (trial 7) and 0.7256 (trial 22) at x3=0.06\u2014because candidates with new x4 values lose correlation to prior plateau samples. In D02, the same product decay lets bad x1>=0.61 regions revert to high uncertainty (wasting trials 3, 13, 21, 25 at y~0.700) and weakens generalization of the downward x3 trend in the unvisited discrete branch.\n\nChange made: Replaced the pure product kernel in _fit_gp and suggest with a relevance-weighted Additive + Interaction ARD Matern-5/2 kernel:\n  K(x,x') = (1-lam)*K_prod(x,x';l) + lam * sum_j w_j(l)*k_1D(|x_j-x'_j|/l_j),\nwhere w_j(l) = g(l_j)/sum_m g(l_m) and g(l_j) = 1 - k_1D(1/l_j). This shares ARD lengthscales with only one extra scalar parameter logit(lam) fit jointly via regularized REML with exact analytical gradients across interaction-focused, balanced, and additive-focused starts. Irrelevant dimensions automatically receive negligible additive weight without diluting variance in high d, while lam->0 recovers G3 cleanly on tightly c",
+ "prediction": "On dev and unseen held-out tasks with 6+ dimensions, flat plateaus, or mixed-discrete/main-effect structure (such as D11, D02, D03, D07), G4 will stop repeatedly revisiting known-bad or flat 1D slices across novel coordinate combinations and discover stronger basins earlier in trials 1-15, lifting mean score over G3 (especially on D11 and D02) while remaining within ~0.005 on already-saturated smooth low-d tasks (D01, D06, D08, D09, D10, D12) with 0 failures and <0.05s mean CPU/decision.",
+ "format_flags": [
+  "rationale trimmed from 1518 chars"
+ ],
+ "dev_score": 0.9504197380323496,
+ "sel_score": 0.9513635697097226,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.026432243555555558,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "54cd227f7ebb",
+   "strategy": "c96aa2b0a3e9"
+  }
+ }
+}

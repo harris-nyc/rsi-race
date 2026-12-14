@@ -1,0 +1,20 @@
+Failure: the largest dev tables, D02 (0.807) and D07 (0.878), stall with a flat incumbent for trials 1-10. Their traces show a specific pattern: configurations hug the incumbent in some columns while other columns jump erratically. In D07 the 4th shown column went 0.89, 0.01, 0.02, 0.17, 0.02...; in D02 the 1st did the same. D07 only jumped at trial 12, when that column happened to reach 0.57-0.96. This is what MAP-ARD does with 5-15 points. One lengthscale vector calls a column irrelevant, posterior sd is flat along it, EI is indifferent, and the column is never deliberately explored.
+
+Change (one component, hyperparameter inference; G2 changed surrogate/acquisition, G3 input geometry): integrate EI over a Laplace approximation of the hyperparameter posterior.
+- Hessian: central differences of the analytic gradient.
+- Curvature: the likelihood part is clipped to PSD, then the prior precision is added back, so the approximation is never wider than the prior.
+- Members: MAP plus up to 10 draws, with EI averaged in linear space by log-mean-exp.
+- Cost: the draw count shrinks with m*k*(k+d).
+- Failure handling: reverts to MAP EI.
+
+Unresolved:
+- Untested; no code was run.
+- Laplace is crude when the MAP is pinned at a bound.
+- With 10 or fewer draws, the choice depends more on the seed.
+- CPU cost rises roughly 5-10x but stays bounded.
+
+PREDICTION: - Dev mean rises to about 0.955-0.965.
+- Gains concentrate in D02 and D07 (+0.02 or more each), with the incumbent rising earlier (trials 5-15).
+- Near-ceiling tasks (D01, D06, D08, D09, D10, D12) move by less than 0.01.
+- Zero failures. CPU per decision: mean under 0.1 s, max under 0.5 s.
+- Falsified if neither D02 nor D07 improves by 0.01, or any task drops by more than 0.03.

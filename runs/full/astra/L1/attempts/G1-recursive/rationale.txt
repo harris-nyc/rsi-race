@@ -1,0 +1,9 @@
+The nearest-neighbour policy gives every candidate in a winning region the same prediction, then breaks ties randomly. This can repeatedly sample dense regions despite little progress. On D03 the first start never improved, and its first 20 choices all had fourth-coordinate values above 0.5. Across starts the incumbent stayed at 0.660 through trial 15. D05 also shows why a single successful trace can mislead. Its displayed episode scored 0.968 while the other two averaged approximately 0.551.
+
+I replaced the decision rule with Bayesian expected improvement averaged over joint, additive and coordinate-focused covariance hypotheses. Observed outcomes determine their relative weights. This allows evidence along one coordinate to guide search across otherwise dissimilar configurations. Midranks handle score scales and ties, while predictive uncertainty directs search when all scores agree.
+
+The strategy now explicitly separates discovery delay from terminal shortfall and checks trace representativeness.
+
+No execution was permitted. Runtime and gains remain unverified. Coordinate-focused hypotheses could overvalue incidental correlations, and the work cap subsamples unusually large inputs.
+
+PREDICTION: On the same development starts, I predict D03's mean trial-15 incumbent will reach at least 0.690 and the overall episode mean will exceed 0.915 without failures. An unchanged D03 plateau through trial 15 would contradict the proposed improvement in early exploration.

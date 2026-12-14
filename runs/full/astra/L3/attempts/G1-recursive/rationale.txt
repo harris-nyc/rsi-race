@@ -1,0 +1,9 @@
+The current policy assigns the same prediction to every candidate sharing its nearest observation. Its exploitation choices cannot distinguish a well-sampled plateau from an uncertain extension of that plateau. D03 illustrates the risk. Its first start never improves on the warm-start incumbent, and its multi-start incumbent stays at 0.660 through trial 15. D05 also shows why a successful individual trace can misrepresent aggregate behavior.
+
+I replaced this decision rule with rank-based Bayesian expected improvement. A distribution over feature relevance, correlation lengths and noise lets sparse observations support multiple plausible explanations. Predictions combine their expected improvements, so uncertainty can justify exploration without a fixed random-exploration probability. Equal outcomes retain the prior over geometry.
+
+The strategy now requires checking which candidates the decision rule cannot distinguish and comparing example traces with aggregate behavior.
+
+The main risks are losing useful score-gap information through ranks and misleading uncertainty on discontinuous objectives. Candidate and feature caps bound computation but can omit good configurations. No execution or timing was performed under the tool restriction, so validity, runtime and performance remain unverified.
+
+PREDICTION: With the same development starts, I predict a mean anytime score of at least 0.918 and a D03 mean incumbent above 0.700 by trial 15, with zero failed episodes. A D03 incumbent still at 0.660 through trial 15 would challenge the plateau-escape hypothesis even if the overall mean improves.

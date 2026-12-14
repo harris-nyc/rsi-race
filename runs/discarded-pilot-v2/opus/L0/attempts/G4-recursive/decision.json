@@ -1,0 +1,83 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "98983d99b6e0",
+ "parent_policy": "8868fd676c81",
+ "active_strategy": "23d64c181b84",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 202.0748681658879,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12369,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 21111,
+    "output_tokens_details": {
+     "thinking_tokens": 14756
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12369,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 21111,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 12369,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12369
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.5216926000000001,
+   "num_turns": 1,
+   "duration_api_ms": 201055
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797138151.8790212,
+  "request_chars": 21815,
+  "reply_chars": 14139,
+  "refusal": false
+ },
+ "proposed_policy": "aa738653b42c",
+ "proposed_strategy": "719784a4df09",
+ "rationale": "Failure: on D11 the incumbent never moves past the initial best (0.821 on every start). Ten picks land on the tied score 0.7136. The trace shows the likely cause: two columns sit at 0.00-0.01 for almost every configuration because one outlier (1.00) sets the min-max scale. Their real variation is invisible to the GP at any sensible lengthscale. The model can only exploit the broad tied region it does see. G1 made scores scale-free but left inputs scale-dependent.\n\nChange: each feature column is replaced by its empirical CDF (average ranks over observed and pending rows, rescaled to [0,1]) before the unchanged G1 GP-EI. The transform is parameter-free and uses configurations only. It is nearly the identity for evenly spread columns, keeps binary/one-hot columns at {0,1}, preserves grid order, and spreads crushed or skewed columns. Any error falls back to G1 on raw inputs, then to 1-NN.\n\nHonest caveat: G2 diagnosed the same input problem and was rejected. Its exact transform is not visible to me. I chose the simplest scale-free form, with no fitted parameters and an exact fallback to G1. The point is to test the input-geometry hypothesis cleanly, not to stack a second mechanism on it. Unresolved: no code was run (no tools). Numerics reuse G1's tested paths. The new warp adds only sorting, about 10 ms at m around 10k.",
+ "prediction": "D11 mean rises above 0.85, with the incumbent improving past 0.821 by trial 15 on at least 2 of 3 starts. Tasks with evenly spread inputs (D06, D09, D10, D12) change by no more than \u00b10.01. Dev mean is at least 0.945. There are 0 failures, and max CPU per decision stays under 0.05 s. If D11 stays flat at 0.821, the crushed-column hypothesis is falsified, and the plateau must come from the acquisition rather than the geometry.",
+ "format_flags": [],
+ "dev_score": 0.9498408384044547,
+ "sel_score": 0.949568715502897,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.013976447555555554,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "8868fd676c81",
+   "strategy": "23d64c181b84"
+  }
+ }
+}

@@ -1,0 +1,60 @@
+# Contestants. Every flag below must appear in the CLI's --help (checked by `rsi-race doctor`).
+# Model ids: Astra and the two Anthropic ids are the vendors' published ids (verified by `make probe`).
+# Neon's slug must be copied from `agy models` (not guessed).
+# Effort policy, fixed before any result: "high" for every contestant.
+contestants:
+  astra:
+    label: GPT-6.3 Astra
+    client: codex
+    binary: codex
+    model: gpt-6.3-astra     # OpenAI's published id (launched Dec 11, 2026). Persistent mode is NOT used.
+    effort: high
+    version_cmd: [codex, --version]
+    help_cmds: [[codex, exec, --help]]
+    required_flags: [--model, --config, --sandbox, --skip-git-repo-check, --ephemeral, --json, --output-last-message]
+    cmd: [codex, exec, --model, "{model}", --config, "model_reasoning_effort={effort}", --sandbox, read-only,
+          --skip-git-repo-check, --ephemeral, --json, --output-last-message, "{out_file}", "-"]
+    prompt_via: stdin
+    reply_from: codex
+  fable:
+    label: Claude Fable 5.2
+    client: claude-code
+    binary: claude
+    model: claude-fable-5-2  # full id, no alias, no --fallback-model
+    effort: high
+    version_cmd: [claude, --version]
+    help_cmds: [[claude, --help]]
+    required_flags: [--print, --model, --effort, --tools, --strict-mcp-config, --no-session-persistence, --output-format]
+    cmd: [claude, --print, --model, "{model}", --effort, "{effort}", --tools, "", --strict-mcp-config,
+          --no-session-persistence, --output-format, json]
+    prompt_via: stdin
+    reply_from: claude_json
+  opus:
+    label: Claude Opus 5.5
+    client: claude-code
+    binary: claude
+    model: claude-opus-5-5
+    effort: high
+    version_cmd: [claude, --version]
+    help_cmds: [[claude, --help]]
+    required_flags: [--print, --model, --effort, --tools, --strict-mcp-config, --no-session-persistence, --output-format]
+    cmd: [claude, --print, --model, "{model}", --effort, "{effort}", --tools, "", --strict-mcp-config,
+          --no-session-persistence, --output-format, json]
+    prompt_via: stdin
+    reply_from: claude_json
+  neon:
+    label: Gemini 4 Neon
+    client: antigravity
+    binary: agy
+    model: gemini-4-neon-high   # from `agy models`; the slug carries the effort level
+    effort: high
+    version_cmd: [agy, --version]
+    help_cmds: [[agy, --help]]
+    required_flags: [--print, --model, --output-format, --sandbox, --print-timeout]
+    # Effort is part of the model slug (gemini-4-neon-high), so no --effort flag.
+    # Documented headless JSON envelope: response, status, error, num_turns, usage. num_turns > 1 = tool use.
+    # The prompt goes in argv (agy reads stdin only in stream-json input mode); ~20 KB is far below macOS ARG_MAX.
+    cmd: [agy, --print, "{prompt}", --model, "{model}", --output-format, json,
+          --sandbox, --print-timeout, "{timeout}"]
+    prompt_via: arg
+    reply_from: agy_json

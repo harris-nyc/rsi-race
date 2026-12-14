@@ -1,0 +1,17 @@
+Failure: the 1-nearest-neighbour rule has no uncertainty and no trend model. When observed scores tie, its prediction is identical across most of the pool and the pick becomes a random draw near tried points. The two-valued task sat at 0.660 for 15+ trials while re-sampling both plateaus. The task with a constant warm start averaged 0.28 to 0.44 for ten trials. Two other tasks stalled below 0.90.
+
+Change: one coherent replacement, a calibrated GP surrogate with expected improvement.
+- Scores: low tail soft-compressed, then standardized.
+- Model: Matern-5/2 ARD GP, MAP hyperparameters under weak priors (lengthscale centred at 0.5*sqrt(d), small learned noise), L-BFGS-B with analytic gradients, two starts, capped iterations.
+- Acquisition: stable log-EI over all pending rows, chunked.
+- Constant scores: farthest-point pick.
+- Any numerical error falls back to the old rule, then to a seeded random index.
+
+Strategy file: adds a tools-and-verification step, a score-scale pathology check, use of the binary promotion signal (ablate if promoted, simplify if not), and worst-case cost counting.
+
+Unresolved:
+- No tools were allowed, so this code was never executed. Correctness rests on reading alone. A bug in the GP path would silently drop to the old rule.
+- Prior centres and LOW_TAIL are reasoned, not tuned.
+- I do not know whether SciPy import time or BLAS thread time is charged per decision. Expected cost is under 0.1 s for 10k pending rows.
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.93, with 0 failures and max CPU per decision under 0.3 s. Largest gains: D03 (to 0.75 or more, leaving the 0.660 plateau before trial 15), D05 and D11 (each +0.03 or more). No task drops by more than 0.02. The idea is wrong if the dev mean stays under 0.92 or D03 stays at or below 0.70. If per-task scores match the old policy exactly, the GP path is failing and the fallback is running.

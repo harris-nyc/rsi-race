@@ -1,0 +1,53 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "1aa169e669a6",
+ "parent_policy": "c02425707b8c",
+ "active_strategy": "522bb0d4886c",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 629.6894201249816,
+  "usage": {
+   "usage": {
+    "input_tokens": 25765,
+    "output_tokens": 92903,
+    "thinking_tokens": 84121,
+    "cache_read_tokens": 21651,
+    "total_tokens": 118668
+   },
+   "num_turns": 1,
+   "duration_seconds": 770.37881
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797190452.31082,
+  "request_chars": 31474,
+  "reply_chars": 23413,
+  "refusal": false
+ },
+ "proposed_policy": "9b321696ef3f",
+ "proposed_strategy": "badd8feffce7",
+ "rationale": "Failure diagnosed: G1 suffers from 1-step Expected Improvement myopia that traps search in local modes and flat plateaus (accounting for most remaining regret on D02, D03, D04, and D11):\n1. Quantitative EI lock-in: Near an already-explored local basin or plateau where mu \u2248 f_best and sigma \u2248 0.35, EI(xi=0) \u2248 0.14 dominates an unexplored region where mu reverts toward m_hat (z \u2248 -1.2, sigma \u2248 0.90, EI \u2248 0.05) by >2.5x. Even G1's ad-hoc xi <= 0.20 still favors the local cluster (~2x) and never activates during trials 1-4 (k < 9), causing D03 to stall on its plateau until k=9 and D02 to stay locked in one conditional slice for 19 trials even while xi=0.20 was active.\n2. Warm-start stall bug: G1 counts stall from raw index first_best without excluding the 5 random initial rows.\n\nChange made: Replaced G1's ad-hoc xi heuristic with an Adaptive Log-EI / Mixture GP-UCB portfolio:\n- Measure stall strictly in BO trials since last improvement (excluding the warm-start rows).\n- Keep exact BMA Log-EI (xi=0) whenever climbing (stall <= 1) and on odd stall steps (to immediately exploit any foothill found by exploration), ensuring zero early-trial regression on smooth/high-d tasks.\n- On even stall steps (stall=2,4,6,...) or a confirmed flat incumbent plateau (stall=1 with >=3 ties at y_max), switch to exact BMA Mixture GP-UCB (mu_mix + beta * sig_mix using the law of total variance across rank/raw views) with dimension-scaled escalating beta = min(5, sqrt(2*log(d+5)) + 0.75*(rep-1)).",
+ "prediction": "On dev tasks, D02, D03, D04, and D11 should improve substantially (+0.03 to +0.07 on D02/D03 via earlier plateau and local-basin escape; +0.015 to +0.03 on D04/D11), while smooth/rapid-climb tasks (D01, D05, D06, D08, D09, D10, D12) stay within \u00b10.002, raising mean dev score from 0.9585 to ~0.967\u20130.973 and improving held-out selection mean. Falsified if smooth/high-d tasks regress >0.005 on average or if plateau/multimodal tasks fail to escape earlier than G1.",
+ "format_flags": [],
+ "dev_score": 0.9600729884898893,
+ "sel_score": 0.9539455908825213,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.026439246666666666,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c02425707b8c",
+   "strategy": "522bb0d4886c"
+  }
+ }
+}

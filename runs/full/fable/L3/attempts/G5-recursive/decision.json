@@ -1,0 +1,83 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "16dd7f25db29",
+ "parent_policy": "5c9c756a851f",
+ "active_strategy": "cc4f0d31efc4",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 387.41203358303756,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13285,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 39954,
+    "output_tokens_details": {
+     "thinking_tokens": 31571
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13285,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 39954,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 13285,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13285
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.8115102,
+   "num_turns": 1,
+   "duration_api_ms": 386069
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797188144.717726,
+  "request_chars": 26468,
+  "reply_chars": 20258,
+  "refusal": false
+ },
+ "proposed_policy": "a580455cc04b",
+ "proposed_strategy": "e9f9cf400d63",
+ "rationale": "Failure: the joint ARD kernel does not carry a one-coordinate effect across values of the other coordinates. D02: x2=0.54 and 1.00 scored norm 0.15 and 0.06 by trial 5, yet trials 9 and 24 return to x2=0.77/0.98 at another x1 (0.08, 0.06). D11: trials 8-12 all enter the unseen x4>0.4 band at different x1/x5/x6 and each returns exactly 0.7136; five more plateau picks follow (10 of 25 trials). G4 had this diagnosis, but its dev score equalled its parent's to four digits, so I infer it never altered a decision: untested, not refuted.\n\nChange (kernel only): K = 0.5 x joint Matern + 0.5 x mean of d one-dimensional Matern kernels, always active, sharing the fitted per-feature lengthscales (1-D lengthscale = joint / sqrt(d)). Main effects now transfer across combinations, far-region prior sd falls to about 0.7, and long-lengthscale features act as a learned constant mean. The 0.5 weight is an uninformed equal split, not tuned. Cost guard: above 6e6 rows x observations x features, candidates are subsampled (at least 3000 rows) or the additive term is dropped (generation-2 path); an error in the new path retries the old kernel.\n\nUnresolved: nothing was run (no tools permitted). Shapes and cost were traced by hand; I estimate 0.02-0.15 s per decision at the largest dev sizes, unmeasured. Early-trial loss (D03, D05, D07) is not addressed. The equal split may shift picks on tasks already near 1.0.",
+ "prediction": "Dev mean will differ from 0.9566 (if equal, the change is inert) and rise to at least 0.960, driven by D11 (>= 0.915) and D02 (>= 0.835). In D11's first start, picks returning exactly 0.7136 fall from 10 to 5 or fewer; in D02, picks with x2 >= 0.5 after trial 5 fall from 2 to 0. No task now above 0.99 drops by more than 0.01. CPU per decision: mean < 0.05 s, max < 0.4 s, 0 failures. The idea is wrong if neither D02 nor D11 improves.",
+ "format_flags": [],
+ "dev_score": 0.9527255509407023,
+ "sel_score": 0.9472521877419016,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.02067376177777778,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5c9c756a851f",
+   "strategy": "cc4f0d31efc4"
+  }
+ }
+}

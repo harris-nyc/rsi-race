@@ -1,0 +1,83 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "7dbd7169bbfa",
+ "parent_policy": "c5f03cdfb40a",
+ "active_strategy": "5da124c29feb",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 309.6954912082292,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12602,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 34272,
+    "output_tokens_details": {
+     "thinking_tokens": 26290
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12602,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 34272,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12602,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12602
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.7867666,
+   "num_turns": 1,
+   "duration_api_ms": 308738
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797180654.088029,
+  "request_chars": 24031,
+  "reply_chars": 17259,
+  "refusal": false
+ },
+ "proposed_policy": "c3ebc9c13c3c",
+ "proposed_strategy": "d6b28cc929a4",
+ "rationale": "Failure: wasted trials that change only uninformative columns. In the D03 trace, trials 1-11 held the influential feature 4 inside its already-measured plateau interval (0.54-0.75). They pushed the other columns to 0 or 1, and every trial returned the plateau value. In the D02 trace, 5 trials returned the floor. All 5 had feature 2 >= 0.57, and feature 1 alternated between extremes. The full ARD kernel treats every new column combination or corner as unexplored, so its posterior sd stays high there and EI keeps paying for it.\n\nChange (one mechanism): a hybrid covariance, (1-rho)*full ARD Matern + rho*weighted sum of 1-D Matern main effects. The weights are proportional to 1/l_j^2 and the lengthscales are shared. rho is fitted by MAP with analytic gradients and an extra start near rho=0.05. A measured column value now informs all rows that share it. Uncertainty concentrates in unseen ranges of the influential columns, not in corners of irrelevant ones. rho->0 recovers G2. This differs from rejected G3, which targeted the same stall through the mean function.\n\nA seeded row cap bounds the O(m*k*d) cost; no dev task reaches it.\n\nUnresolved: the code and gradients are hand-derived and were never executed (no tools). A gradient error would only weaken the MAP fit, but a runtime error would send every decision to the 1-NN fallback. Weighting between the two representations is still winner-take-all.",
+ "prediction": "Dev mean >= 0.958 with 0 failures and max CPU/decision < 0.3 s. Average D03 incumbent at trial 10 rises from 0.770 to >= 0.85. Fewer plateau-valued picks in trials 1-11 (from 11 to <= 6). D02 floor-valued picks (<= 0.702) fall from 5 to <= 2 per start. Refuted if the D03 trial-10 incumbent is <= 0.78 or the dev mean is < 0.955. Policy failures would indicate a runtime bug in the new kernel code.",
+ "format_flags": [],
+ "dev_score": 0.9559916294385983,
+ "sel_score": 0.9396443983437712,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06225850311111112,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c5f03cdfb40a",
+   "strategy": "5da124c29feb"
+  }
+ }
+}

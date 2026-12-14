@@ -1,0 +1,20 @@
+Failure: global GP-EI over-explores the boundary. Its dimension-scaled lengthscales stay long with 5–30 points, so the mean extrapolates trends to the edges, where variance is also largest.
+- D02 trace: 23 of 25 picks have the first feature ≤0.04 or ≥0.93, while all warm-start values lie in 0.05–0.57. The only improvement (trial 15) was a local move from the best warm-start point.
+- D11 trace: 22 of 25 picks sit at the extremes of the fifth feature, and one sub-incumbent plateau score is resampled 9 times. The incumbent is never beaten in any start.
+- Several tasks stall for 5–10 early trials.
+
+Change: one mechanism, the published trust-region rule. The GP and log-EI are unchanged. The EI argmax is restricted to pending rows inside a box around the incumbent.
+- Box size uses the GP lengthscales, normalised to geometric mean 1. Irrelevant features stay free; relevant ones stay near the incumbent.
+- Box length uses the published defaults (0.8 initial, 1.6 max, double after 3 improvements, halve after max(4,d) failures), rebuilt from row order.
+- An empty box doubles until it contains a row. Any error falls back to global EI.
+
+Unresolved:
+- Untested; no code was run.
+- Assumes observed rows are in chronological order. If not, the box length is wrong but stays valid.
+- Discrete columns the GP deems relevant are held at the incumbent's value, which can hurt if the warm-start best lies in the wrong basin.
+
+PREDICTION: - Dev mean ≥0.94, with zero failures and CPU per decision <0.05 s.
+- D02 and D11 gain ≥0.03 each, mostly over trials 3–15.
+- Under half of D02 picks lie at a column extreme of the first feature (≤0.05 or ≥0.95).
+- D04/D06/D09/D10/D12 change by <0.01.
+- The idea is wrong if D02/D11 do not improve, or if D08 or D05 drop by >0.03 (missed other basins).

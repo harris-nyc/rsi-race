@@ -1,0 +1,43 @@
+{
+ "chosen_n_trials": 25,
+ "rule": {
+  "candidates": [
+   15,
+   25
+  ],
+  "min_se_multiple": 2.0
+ },
+ "probe": {
+  "15": {
+   "g0": 0.9243936781506741,
+   "random": 0.8887230943580471,
+   "gp_ei": 0.9215192079227609,
+   "extratrees_ucb": 0.910528489733297,
+   "best": "g0",
+   "best_minus_random_pp": 3.5670583792626656,
+   "se_pp": 2.025426604409132,
+   "n_tasks": 42
+  },
+  "25": {
+   "g0": 0.941729948655904,
+   "random": 0.9052077960970802,
+   "gp_ei": 0.9361124288155438,
+   "extratrees_ucb": 0.9254788317527737,
+   "best": "g0",
+   "best_minus_random_pp": 3.6522152558823557,
+   "se_pp": 1.6343240993971069,
+   "n_tasks": 42
+  }
+ },
+ "manifest_sha": "4086565d345e105478a9c4c8694194a00e79a295f204fd923d1a9a8d2690ff99",
+ "counts": {
+  "test": 82,
+  "selection": 30,
+  "dev": 12
+ },
+ "datasets": {
+  "test": 45,
+  "selection": 18,
+  "dev": 12
+ }
+}

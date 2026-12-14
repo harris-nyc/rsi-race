@@ -1,0 +1,56 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "ba893bc119ef",
+ "parent_policy": "6ac1b72c1575",
+ "active_strategy": "28c847deddc9",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 470.5458790003322,
+  "usage": {
+   "usage": {
+    "input_tokens": 26119,
+    "output_tokens": 77204,
+    "thinking_tokens": 61082,
+    "cache_read_tokens": 0,
+    "total_tokens": 103323
+   },
+   "num_turns": 1,
+   "duration_seconds": 468.415373
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797202941.59379,
+  "request_chars": 38058,
+  "reply_chars": 41161,
+  "refusal": false
+ },
+ "proposed_policy": "316faddde8f2",
+ "proposed_strategy": "fa34179fa677",
+ "rationale": "Failure diagnosed: G4's BMA ensemble uses only multiplicative product kernels (m52, m12), causing a conjunctive-distance curse in medium/high dimensions and conditional discrete-branch spaces (the four weakest multi-dimensional dev tasks: D11 d=9 0.833, D02 d=8 0.856, D03 d=6 0.898, D07 d=10 0.945). Because product correlation decays whenever configurations differ across multiple coordinates or branches, early trials (k=5-15) cannot recombine strong coordinate values seen in separate configs or share main effects across branches (e.g., on D02, x[0]~0.53-0.70 peaks on both branches yet takes 14 trials to pair with x[1]~0.30; D03/D07 stall for 5-10 trials before jumping to ~0.99; D11's noisy 9D observations prevent product kernels from isolating main effects).\n\nChange: Add an Additive-Interaction Mat\u00e9rn-3/2 GP kernel (`add_mix`) to each view's REML-MAP BMA alongside m52 and m12: `K = (1-rho) * sum_j w_j k_32(|dx_j|/l_1d) + rho * k_32(sqrt(sum_j w_j dx_j^2)/l_1d)`, sharing softmax relevance weights `w=softmax(a)` (with the same Student-t sparsity prior as ARD), dimension-normalized 1D lengthscale `l_1d` centered at `l0/sqrt(d)`, exact analytic gradients, and learned interaction fraction `rho` with a 0.5-nat Occam penalty. Guarded by `2<=d<=64` and `m*d<=500,000` with batched `O(m*k)` prediction, it lets BMA recombine main effects early while falling back to m52/m12 on pure-interaction tasks.",
+ "prediction": "On dev and unseen multi-dimensional tasks with additive main effects or conditional branches (especially d>=6 like D02, D03, D07, D11), trials 3-15 incumbents should rise, improving mean score on those tasks by +0.01 to +0.03 and overall dev/selection mean by ~+0.004 to +0.010, with <=0.002 drift on already-saturated smooth tasks (D01, D06, D09, D10, D12) and max CPU/decision <0.30s. Falsified if multi-dimensional tasks fail to improve at trials 3-15 or strong-interaction tasks (D05, D08) regres",
+ "format_flags": [
+  "prediction trimmed from 511 chars",
+  "researcher.md trimmed from 3083 chars"
+ ],
+ "dev_score": 0.9494861098917246,
+ "sel_score": 0.9552342269649109,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.09146246755555555,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "6ac1b72c1575",
+   "strategy": "28c847deddc9"
+  }
+ }
+}

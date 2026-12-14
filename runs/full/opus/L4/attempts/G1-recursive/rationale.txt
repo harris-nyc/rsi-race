@@ -1,0 +1,20 @@
+Failure: the 1-NN greedy policy has no notion of uncertainty. On tied or plateaued scores its predictions are flat over wide regions, so it either re-samples near tied incumbents or picks nearly at random.
+- D03 stayed at 0.660 for 20 trials while alternating between two score levels.
+- D05 began with five identical scores and reached 0.44 by trial 10 on average.
+- Fixed 10% random exploration neither decays nor targets unexplored regions.
+
+Change: replace the policy with GP expected improvement. Details:
+- Matern-5/2 kernel with ARD lengthscales.
+- Targets are rank-based normal scores: scale-free and robust to outliers.
+- MAP fit with a dimension-scaled lengthscale prior, capped L-BFGS-B evaluations.
+- Zero-range columns dropped.
+- Farthest-point choice when all observed scores are tied.
+- 1-NN fallback on any exception.
+
+Posterior variance gives exploration that decays with evidence. EI leaves plateaus once they are well sampled.
+
+Unresolved:
+- The code was not run, because no tools were allowed. Correctness and CPU cost (estimated under 0.2 s per decision at d≈18, m≈10k) are unverified.
+- A standard GP-EI baseline scored 0.936 against 0.925. The rank transform and priors are my additions, and they may not clear the promotion margin.
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.925. The largest gains should be on D03 and D05: incumbent at trial 10 rises by at least 0.1 on average. D06, D09 and D10 should stay within 0.01 of their current scores. Max CPU per decision stays below 0.3 s with zero failures. The idea is falsified if D03 and D05 do not improve, or if dev mean falls below 0.911.

@@ -1,0 +1,86 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 299.3666440420784,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10122,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 29269,
+    "output_tokens_details": {
+     "thinking_tokens": 21957
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10122,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 29269,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 10122,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 10122
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.3328578000000002,
+   "num_turns": 1,
+   "duration_api_ms": 297915
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177003.090423,
+  "request_chars": 12372,
+  "reply_chars": 16958,
+  "refusal": false
+ },
+ "proposed_policy": "eeb8ebcd27a7",
+ "proposed_strategy": "2ca23441f191",
+ "rationale": "Failure: the nearest-neighbour greedy rule has no uncertainty model, so it cannot direct exploration. In the D03 trace all 25 picks returned one of two values already seen in the warm start; every prediction tied at the incumbent and the policy kept re-sampling a known plateau (score 0.660, best possible 1.0). On D05 the all-equal warm start made it a random search (incumbent 0.28 after trial 1, 0.44 after trial 10). D02 and D11 stall at 0.894 and 0.869 from trial 10-20 on.\n\nChange (one mechanism: uncertainty-aware choice): a Matern-5/2 Gaussian process with expected improvement. Targets are median-centred with only the lower tail log-compressed. Signal variance is integrated out and the mean is fitted by GLS. Length-scales have a dimension-scaled prior, are picked on an isotropic grid, then refined per dimension by halving/doubling once 8 results exist. An all-equal start uses the farthest-point pick. Numerical failures fall back to the old rule, then to a random valid index. Cost is linear in pending rows, chunked and capped at 50,000 candidates.\n\nStrategy file: added steps the process lacked \u2014 check the previous prediction before editing, count wasted or tied picks in traces, and desk-check code when no tools are allowed.\n\nUnresolved: no tools were permitted, so this code has never been executed. Shapes and guards were checked by reading only. Prior centre, prior widths and the noise grid are reasoned, not validated. Expected improvement may over-explore corners in high-di",
+ "prediction": "Dev mean rises from 0.911 to at least 0.930, with 0 failures and max CPU per decision under 0.3 s. Largest gains on plateau tasks: D03 from 0.69 to at least 0.75 and D05 from 0.69 to at least 0.80; D11 above 0.87. No task drops by more than 0.02. Wrong if dev mean is below 0.920, if D03 stays at or below 0.70, or if any high-dimensional task (D07, D09, D10) loses more than 0.02 from early over-exploration.",
+ "format_flags": [
+  "rationale trimmed from 1525 chars",
+  "researcher.md trimmed from 3249 chars"
+ ],
+ "dev_score": 0.9366830670103755,
+ "sel_score": 0.9444407287964154,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.005326651555555556,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eeb8ebcd27a7",
+   "strategy": "2ca23441f191"
+  }
+ }
+}

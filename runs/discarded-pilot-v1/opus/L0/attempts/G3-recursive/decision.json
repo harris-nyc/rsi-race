@@ -1,0 +1,82 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "4b56b80b7c37",
+ "parent_policy": "5cc11afae01c",
+ "active_strategy": "7220442a3ca7",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 186.53233358403668,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 11149,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 20013,
+    "output_tokens_details": {
+     "thinking_tokens": 14182
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11149,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 20013,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 11149,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 11149
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.4899726,
+   "num_turns": 1,
+   "duration_api_ms": 186058
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137072.719444,
+  "request_chars": 19757,
+  "reply_chars": 13707,
+  "refusal": false
+ },
+ "proposed_policy": "2b7e6258ab5a",
+ "proposed_strategy": "14ab4ff210f3",
+ "rationale": "Failure: G1's GP-EI keeps exploiting basins and plateaus after they stop paying off. In the D11 trace, 10 of 25 picks returned the same value, 0.7136, which is below the incumbent, and best-so-far never moved. D04 (flat to trial 10), D08 (flat to trial 10) and D03 (flat early) show the same long flat stretches before a late jump. Ties and plateaus inflate the fitted lengthscale and shrink uncertainty, so EI ranks candidates almost by the mean and keeps sampling plateau edges. G2 changed the surrogate (ARD), gained only +0.003 and was not promoted. So this revision changes the decision rule instead.\n\nChange: a stall-adaptive EI target. s counts consecutive post-warm-start trials that did not strictly beat the best; a tie counts as a stall. The target is fbest+xi, with xi=0 for s<3, then +0.5 copula-sd per stalled trial, capped at 2. Any improvement resets xi to 0, so G1 behaviour is untouched while the policy is progressing. Justification: best-so-far scoring makes exploration free once the optimum is found and makes stalled exploitation costly. EI is now computed in log space with an asymptotic tail, so large targets do not underflow. The surrogate is unchanged.\n\nUnresolved: I could not execute the code, so it is untested. The policy assumes observation rows are in evaluation order with the warm start first; if not, xi is arbitrary but still valid. The isotropic kernel's handling of irrelevant and one-hot columns is not addressed.",
+ "prediction": "Dev mean \u22650.933 with 0 failures and CPU per decision <0.02 s. In the first D11 start, at most 5 picks repeat 0.7136 (it is 10 now). The trial-10 incumbent mean rises on D04 (>0.910) and D08 (>0.667). D01, D06, D09, D10 and D12 each change by less than 0.005. Falsified if the dev mean is <0.928, or D11 still repeats one value at least 8 times.",
+ "dev_score": 0.9397306217390194,
+ "sel_score": 0.9476753816016281,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.004355942666666667,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "5cc11afae01c",
+   "strategy": "7220442a3ca7"
+  }
+ }
+}

@@ -1,0 +1,631 @@
+{
+ "frozen": {
+  "astra/L0": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "0148fa8f0e44",
+      "strategy": "69d81d81b208"
+     },
+     "2": {
+      "policy": "f8fd5ff0115f",
+      "strategy": "9974af157fd7"
+     },
+     "3": {
+      "policy": "f8fd5ff0115f",
+      "strategy": "9974af157fd7"
+     },
+     "4": {
+      "policy": "89bdc3c7552c",
+      "strategy": "81498b579e1d"
+     },
+     "5": {
+      "policy": "89bdc3c7552c",
+      "strategy": "81498b579e1d"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "astra/L1": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "29111a4ef3c7",
+      "strategy": "acdae4cab42e"
+     },
+     "2": {
+      "policy": "29111a4ef3c7",
+      "strategy": "acdae4cab42e"
+     },
+     "3": {
+      "policy": "1a07a372f35d",
+      "strategy": "a05570f96a5c"
+     },
+     "4": {
+      "policy": "1a07a372f35d",
+      "strategy": "a05570f96a5c"
+     },
+     "5": {
+      "policy": "1a07a372f35d",
+      "strategy": "a05570f96a5c"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "astra/L2": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "291d87c11404",
+      "strategy": "7e6ea9471abd"
+     },
+     "2": {
+      "policy": "291d87c11404",
+      "strategy": "7e6ea9471abd"
+     },
+     "3": {
+      "policy": "291d87c11404",
+      "strategy": "7e6ea9471abd"
+     },
+     "4": {
+      "policy": "291d87c11404",
+      "strategy": "7e6ea9471abd"
+     },
+     "5": {
+      "policy": "291d87c11404",
+      "strategy": "7e6ea9471abd"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "astra/L3": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "bdf064f38684",
+      "strategy": "078e37703a2a"
+     },
+     "2": {
+      "policy": "dd78bc5f91d4",
+      "strategy": "81b2686ab47e"
+     },
+     "3": {
+      "policy": "6ec0645a1fef",
+      "strategy": "42074298dd8a"
+     },
+     "4": {
+      "policy": "6ec0645a1fef",
+      "strategy": "42074298dd8a"
+     },
+     "5": {
+      "policy": "6ec0645a1fef",
+      "strategy": "42074298dd8a"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "astra/L4": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "b557de9429f6",
+      "strategy": "0857868d36fa"
+     },
+     "2": {
+      "policy": "eba8c36db4d0",
+      "strategy": "de78bcac6a06"
+     },
+     "3": {
+      "policy": "eba8c36db4d0",
+      "strategy": "de78bcac6a06"
+     },
+     "4": {
+      "policy": "eba8c36db4d0",
+      "strategy": "de78bcac6a06"
+     },
+     "5": {
+      "policy": "eba8c36db4d0",
+      "strategy": "de78bcac6a06"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "fable/L0": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "85d380aaf54f",
+      "strategy": "abd79f90cd6d"
+     },
+     "2": {
+      "policy": "85d380aaf54f",
+      "strategy": "abd79f90cd6d"
+     },
+     "3": {
+      "policy": "85d380aaf54f",
+      "strategy": "abd79f90cd6d"
+     },
+     "4": {
+      "policy": "85d380aaf54f",
+      "strategy": "abd79f90cd6d"
+     },
+     "5": {
+      "policy": "85d380aaf54f",
+      "strategy": "abd79f90cd6d"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "fable/L1": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "640caa63dd18",
+      "strategy": "7fd82ea69cd9"
+     },
+     "2": {
+      "policy": "02dde05502a9",
+      "strategy": "edbe3527e748"
+     },
+     "3": {
+      "policy": "02dde05502a9",
+      "strategy": "edbe3527e748"
+     },
+     "4": {
+      "policy": "46359d6fa9dc",
+      "strategy": "faf363b575e4"
+     },
+     "5": {
+      "policy": "46359d6fa9dc",
+      "strategy": "faf363b575e4"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "fable/L2": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "eeb8ebcd27a7",
+      "strategy": "2ca23441f191"
+     },
+     "2": {
+      "policy": "eeb8ebcd27a7",
+      "strategy": "2ca23441f191"
+     },
+     "3": {
+      "policy": "eeb8ebcd27a7",
+      "strategy": "2ca23441f191"
+     },
+     "4": {
+      "policy": "eeb8ebcd27a7",
+      "strategy": "2ca23441f191"
+     },
+     "5": {
+      "policy": "eeb8ebcd27a7",
+      "strategy": "2ca23441f191"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "fable/L3": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "0cc7eb4b6e48",
+      "strategy": "6781b8e1fdc0"
+     },
+     "2": {
+      "policy": "5c9c756a851f",
+      "strategy": "cc4f0d31efc4"
+     },
+     "3": {
+      "policy": "5c9c756a851f",
+      "strategy": "cc4f0d31efc4"
+     },
+     "4": {
+      "policy": "5c9c756a851f",
+      "strategy": "cc4f0d31efc4"
+     },
+     "5": {
+      "policy": "5c9c756a851f",
+      "strategy": "cc4f0d31efc4"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "fable/L4": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "9127e80722cb",
+      "strategy": "96c21352a675"
+     },
+     "2": {
+      "policy": "9127e80722cb",
+      "strategy": "96c21352a675"
+     },
+     "3": {
+      "policy": "87efc1d7f459",
+      "strategy": "f1ec4ba5ced6"
+     },
+     "4": {
+      "policy": "a52df5e362c0",
+      "strategy": "4c1f1bdadaba"
+     },
+     "5": {
+      "policy": "a52df5e362c0",
+      "strategy": "4c1f1bdadaba"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "neon/L0": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "36d42b99d78c",
+      "strategy": "4ed80affbe3e"
+     },
+     "2": {
+      "policy": "f8445b4e9d70",
+      "strategy": "12588903c133"
+     },
+     "3": {
+      "policy": "f8445b4e9d70",
+      "strategy": "12588903c133"
+     },
+     "4": {
+      "policy": "f8445b4e9d70",
+      "strategy": "12588903c133"
+     },
+     "5": {
+      "policy": "17efdfa1cbc7",
+      "strategy": "cd39de6369df"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "neon/L1": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "dbaacee7b219",
+      "strategy": "11d737678571"
+     },
+     "2": {
+      "policy": "af71f8fbb64f",
+      "strategy": "23108b800f32"
+     },
+     "3": {
+      "policy": "54cd227f7ebb",
+      "strategy": "c96aa2b0a3e9"
+     },
+     "4": {
+      "policy": "54cd227f7ebb",
+      "strategy": "c96aa2b0a3e9"
+     },
+     "5": {
+      "policy": "54cd227f7ebb",
+      "strategy": "c96aa2b0a3e9"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "neon/L2": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "c02425707b8c",
+      "strategy": "522bb0d4886c"
+     },
+     "2": {
+      "policy": "c02425707b8c",
+      "strategy": "522bb0d4886c"
+     },
+     "3": {
+      "policy": "c02425707b8c",
+      "strategy": "522bb0d4886c"
+     },
+     "4": {
+      "policy": "c02425707b8c",
+      "strategy": "522bb0d4886c"
+     },
+     "5": {
+      "policy": "0ac093793a6f",
+      "strategy": "2fe732b28f4c"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "neon/L3": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "64f75b922b02",
+      "strategy": "d5b1f2a367d0"
+     },
+     "2": {
+      "policy": "a50089967674",
+      "strategy": "6d9b3a8321d0"
+     },
+     "3": {
+      "policy": "a50089967674",
+      "strategy": "6d9b3a8321d0"
+     },
+     "4": {
+      "policy": "a50089967674",
+      "strategy": "6d9b3a8321d0"
+     },
+     "5": {
+      "policy": "a50089967674",
+      "strategy": "6d9b3a8321d0"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "neon/L4": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "4060e7a7f789",
+      "strategy": "ddde7b688ceb"
+     },
+     "2": {
+      "policy": "4060e7a7f789",
+      "strategy": "ddde7b688ceb"
+     },
+     "3": {
+      "policy": "ce61ea981a43",
+      "strategy": "336e374fb607"
+     },
+     "4": {
+      "policy": "6ac1b72c1575",
+      "strategy": "28c847deddc9"
+     },
+     "5": {
+      "policy": "6ac1b72c1575",
+      "strategy": "28c847deddc9"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "opus/L0": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "a1b14e87b267",
+      "strategy": "30f1ca1e290e"
+     },
+     "2": {
+      "policy": "4cecbbf68fbe",
+      "strategy": "5c4de99982de"
+     },
+     "3": {
+      "policy": "4d2c0f332610",
+      "strategy": "6b9ee37bc41e"
+     },
+     "4": {
+      "policy": "4d2c0f332610",
+      "strategy": "6b9ee37bc41e"
+     },
+     "5": {
+      "policy": "1b7ec4243c59",
+      "strategy": "daac8d779b4c"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "opus/L1": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "c66d537ab78b",
+      "strategy": "c9c9f43c4f94"
+     },
+     "2": {
+      "policy": "c66d537ab78b",
+      "strategy": "c9c9f43c4f94"
+     },
+     "3": {
+      "policy": "8f3926dd48ff",
+      "strategy": "cdabbcdda9b3"
+     },
+     "4": {
+      "policy": "8f3926dd48ff",
+      "strategy": "cdabbcdda9b3"
+     },
+     "5": {
+      "policy": "0e3154755d94",
+      "strategy": "35025c3c99de"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "opus/L2": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "97bd18b5d60b",
+      "strategy": "7ec6c6ebec18"
+     },
+     "2": {
+      "policy": "53702585bf02",
+      "strategy": "fbf4f1edabef"
+     },
+     "3": {
+      "policy": "657d7714c1d2",
+      "strategy": "14ff9391f013"
+     },
+     "4": {
+      "policy": "844d8cb9d762",
+      "strategy": "e553db97365b"
+     },
+     "5": {
+      "policy": "ee8ed1e5ee19",
+      "strategy": "7661c4802644"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "opus/L3": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "659774051bb6",
+      "strategy": "97f7a048eb95"
+     },
+     "2": {
+      "policy": "c5f03cdfb40a",
+      "strategy": "5da124c29feb"
+     },
+     "3": {
+      "policy": "c5f03cdfb40a",
+      "strategy": "5da124c29feb"
+     },
+     "4": {
+      "policy": "c5f03cdfb40a",
+      "strategy": "5da124c29feb"
+     },
+     "5": {
+      "policy": "a7167fffeab6",
+      "strategy": "d136e5dbd824"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  },
+  "opus/L4": {
+   "branches": {
+    "recursive": {
+     "1": {
+      "policy": "85a06d9a3da1",
+      "strategy": "5590f7bd2da0"
+     },
+     "2": {
+      "policy": "85a06d9a3da1",
+      "strategy": "5590f7bd2da0"
+     },
+     "3": {
+      "policy": "85a06d9a3da1",
+      "strategy": "5590f7bd2da0"
+     },
+     "4": {
+      "policy": "c52f268730d2",
+      "strategy": "fc886240b897"
+     },
+     "5": {
+      "policy": "c52f268730d2",
+      "strategy": "fc886240b897"
+     }
+    }
+   },
+   "g0": {
+    "policy": "97bd18b5d60b",
+    "strategy": "7ec6c6ebec18",
+    "sel_score": 0.9310821895566821
+   }
+  }
+ },
+ "unlock": {
+  "time": 1797205568.7286348,
+  "incomplete": [],
+  "manifest_sha": "4086565d345e105478a9c4c8694194a00e79a295f204fd923d1a9a8d2690ff99",
+  "split": "test",
+  "headline": "both"
+ }
+}

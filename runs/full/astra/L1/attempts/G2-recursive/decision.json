@@ -1,0 +1,49 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "57779423c62b",
+ "parent_policy": "29111a4ef3c7",
+ "active_strategy": "acdae4cab42e",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 119.22656325018033,
+  "usage": {
+   "input_tokens": 21160,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6748,
+   "reasoning_output_tokens": 3511
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178388.440107,
+  "request_chars": 19424,
+  "reply_chars": 13012,
+  "refusal": false
+ },
+ "proposed_policy": "c0b70eaf8023",
+ "proposed_strategy": "84fd157812a7",
+ "rationale": "D08 loses 0.200 entirely to discovery delay, accounting for about a quarter of the total dev deficit. Its mean incumbent stays at 0.667 through trial 15. The illustrated start already has an optimum, so it cannot explain that delay directly. It does expose a geometric weakness. Trials 21 and 22 have displayed coordinates (0.90, 0.00) and (0.91, 0.00) with normalized outcomes 1 and 0. Even the shortest joint kernel assigns these displayed points covariance above 0.99. Compressed coordinate ranges can therefore receive little exploration, especially while outcomes are tied.\n\nI introduced one shared monotone coordinate transformation before fitting and prediction. It moves distinct levels toward equal spacing in proportion to how much their spacing departs from expected uniform sampling fluctuations. Binary and regularly spaced coordinates retain their geometry. The existing kernel mixture, acquisition and work caps remain intact.\n\nThe hypothesis is that distinct levels packed into narrow intervals can represent meaningful search opportunities. Actual support density is unavailable in the traces. The transformation could hurt when raw distances are informative or dense levels genuinely have similar responses. It adds bounded per-column sorting without additional kernel hypotheses. Runtime and performance remain unverified because development tools were prohibited.",
+ "prediction": "On the same three starts, I predict D08's mean incumbent by trial 10 exceeds 0.85, compared with 0.667 previously, with overall dev mean at least 0.9324 and zero policy failures. A continued plateau near 0.667 through trial 15 would weaken the compressed-coordinate exploration hypothesis.",
+ "format_flags": [],
+ "dev_score": 0.9335873812874668,
+ "sel_score": 0.933102004427355,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.054227429333333334,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "29111a4ef3c7",
+   "strategy": "acdae4cab42e"
+  }
+ }
+}

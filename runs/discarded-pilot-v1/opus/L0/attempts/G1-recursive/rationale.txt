@@ -1,0 +1,11 @@
+Failure: the 1-NN greedy surrogate has no uncertainty and cannot break ties. On D03 the scores take two values, and the policy kept resampling configurations next to 0.7574 points, finding the same value 13 times. Its incumbent stayed at 0.660 from trial 1 to trial 15. On D05 all five warm-start scores were identical, so every prediction tied and early picks were random (incumbent 0.28 at trial 1, 0.44 at trial 10). Columns that were constant among observed rows but possibly varied among pending rows (D03 columns 2 and 6) were never deliberately probed.
+
+Change: one coherent replacement of the surrogate and acquisition.
+- Scores are copula-transformed (average-rank normal scores), making them scale-free and robust to ties and outliers.
+- An isotropic Matern-5/2 GP is fitted by marginal likelihood over a fixed grid, with lengthscale relative to sqrt(varying columns) and a small noise grid.
+- Configurations are chosen by expected improvement. A maximin space-filling pick handles an all-equal warm start.
+- Guarded fallbacks (1-NN, then a seeded random index) ensure no failures.
+
+Unresolved: the code was not executed (no tools allowed), so a latent bug is possible. It would be caught by the fallback, but it would silently degrade the policy toward G0. Isotropic lengthscales may underperform on high-dimensional tasks with many irrelevant columns.
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.925, with 0 failures and at most 0.3 s CPU per decision. D05 should improve most, to a mean of at least 0.80 with a higher trial-1 to trial-10 incumbent. D03 should rise above 0.72. Tasks already above 0.99 (D06, D09, D10) should stay within 0.01. If the dev mean is at or below 0.911, or D05 does not improve, the hypothesis is wrong.

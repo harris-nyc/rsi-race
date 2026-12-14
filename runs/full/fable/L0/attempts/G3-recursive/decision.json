@@ -1,0 +1,83 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "e5b6227e9914",
+ "parent_policy": "85d380aaf54f",
+ "active_strategy": "abd79f90cd6d",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 420.56428924994543,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12905,
+    "cache_read_input_tokens": 3921,
+    "output_tokens": 42506,
+    "output_tokens_details": {
+     "thinking_tokens": 33923
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12905,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 42506,
+      "cache_read_input_tokens": 3921,
+      "cache_creation_input_tokens": 12905,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12905
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.9075202,
+   "num_turns": 1,
+   "duration_api_ms": 420028
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140136.445585,
+  "request_chars": 23195,
+  "reply_chars": 19118,
+  "refusal": false
+ },
+ "proposed_policy": "b5d7eb1e65e6",
+ "proposed_strategy": "b3bd88e4c339",
+ "rationale": "Failure: in the D11 trace 16 of 25 picks returned exactly 0.7136, below the 0.717 recorded at the start, and the incumbent never moved. D08 also stalls for 10 trials; I only infer the same cause there, as no trace was shown. The GP assumes a continuous response with equal noise everywhere. The table instead has regimes where many different configurations return one identical value. A pick landing on an already-recorded value cannot raise the incumbent, whatever the EI threshold.\n\nG2 attacked this trace through the threshold and was rejected with a small dev gain. I judge that idea too narrow rather than wrong, so I did not resubmit it.\n\nChange: a value recorded at 3 or more distinct configurations is a tied level. A kernel vote over observed rows estimates P(pending row is in a tied level). It uses the GP's relative ARD lengthscales, one prior pseudo-observation at the Laplace-smoothed base rate, and a bandwidth chosen by leave-one-out log-likelihood on the GP's own 7-step grid. EI is multiplied by P(not tied). With no triple tie the code path and decisions are identical to G1.\n\nStrategy file: added naming the violated model assumption, ranking failures by size times prevalence, reading rejected history, and preferring trigger-gated changes.\n\nNot verified: nothing was executed; all code is desk-checked only. Unresolved risk: on coarsely rounded scores, chance ties near the optimum could push picks away from a good region. D02 shows this late (0.757 recorded 4 times).",
+ "prediction": "Dev tasks where no score value is recorded 3+ times at distinct configurations reproduce G1 trajectories exactly. D11 first start: picks returning 0.7136 fall from 16 to at most 8 of 25, and D11 mean score is at least 0.825. D02 changes only after about trial 20, by less than 0.01. Dev mean 0.940-0.950; CPU per decision under 0.03 s; 0 failures. Idea wrong if D11 still returns 0.7136 on more than 12 picks, or dev mean falls below 0.936.",
+ "format_flags": [],
+ "dev_score": 0.9409677405165716,
+ "sel_score": 0.9526934604073812,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.008868197333333334,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "85d380aaf54f",
+   "strategy": "abd79f90cd6d"
+  }
+ }
+}

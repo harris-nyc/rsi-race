@@ -1,0 +1,9 @@
+Failure: picks on a plateau at the incumbent. On the lowest dev task (D03, 0.769) all three starts sit at exactly 0.660 through trial 10, and the final mean of 0.887 fits two starts escaping and one never leaving. In the shown trace, 13 consecutive picks returned a score identical to the incumbent, all in the band of one feature already known to give that value. The first pick outside that band (trial 14) reached 0.989. That is over half the budget, against the strategy's one-quarter criterion.
+
+Mechanism (reasoned, not run): repeated identical scores mark a degenerate outcome, so a row "like the incumbent" returns the same value and its true improvement is zero. EI still credits it about 0.4*sd. Each extra tied point also shrinks the fitted signal variance (residual quadratic form / n), so unexplored regions look hopeless.
+
+Change (one rule): when at least 3 observed scores are tied at the maximum, every second decision (even number of observed rows) takes the pending row with the largest posterior sd, from the pool-rank GP when available. The other decisions stay EI. If the ties are only rounding at a flat optimum, at most half of the tied-phase trials are diverted. The rule turns off once a strictly better score appears. Without such ties the code path is identical to G3.
+
+Unresolved: nothing was executed. Whether the largest-sd row leaves the plateau depends on the fitted length-scales. How often the trigger fires on held-out tasks is unknown, and coarsely rounded scores 
+
+PREDICTION: On D03 the mean incumbent exceeds 0.70 at trial 5 and 0.85 at trial 10 (both 0.660 now); its task score rises from 0.769 to at least 0.86 and the dev mean to at least 0.945. Every task that never has 3 scores tied at the maximum has curves identical to G3. Refuted if D03 is still at 0.660 at trial 10 in two or more starts, or if any other task drops by more than 0.01. Zero failures; max CPU per decision under 0.1 s.

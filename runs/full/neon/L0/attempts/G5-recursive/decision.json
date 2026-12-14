@@ -1,0 +1,55 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "d5ab1bdb9e66",
+ "parent_policy": "f8445b4e9d70",
+ "active_strategy": "12588903c133",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 592.4996732077561,
+  "usage": {
+   "usage": {
+    "input_tokens": 23387,
+    "output_tokens": 97644,
+    "thinking_tokens": 86936,
+    "cache_read_tokens": 0,
+    "total_tokens": 121031
+   },
+   "num_turns": 1,
+   "duration_seconds": 590.081626
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797142505.134275,
+  "request_chars": 32162,
+  "reply_chars": 29569,
+  "refusal": false
+ },
+ "proposed_policy": "17efdfa1cbc7",
+ "proposed_strategy": "cd39de6369df",
+ "rationale": "Failure diagnosed in G2:\n1. Overconfident, biased MAP inference: _eval_gp_state optimizes profiled ML rather than exact Ordinary Kriging REML (omitting +0.5*log(1'K^-1 1) and using k instead of k-1 df), biasing MAP lengthscales downward by up to 0.5*log(k) nats and shrinking early sf2. Moreover, _fit_bma_models averages only 1-2 MAP point estimates over smooth C1/C2 kernels (Matern-5/2, 3/2), ignoring wide hyperparameter uncertainty at k=5..29 and forcing smooth interpolation across cliffs/plateaus (D11) and discrete branches (D02).\n2. Boundary-seeking margin escalation: to unstick the overconfident MAP-GP, _exploration_margin escalates xi to 0.80..1.40. Algebraically, pushing tau = f_best + xi*s past ~0.65*s puts candidates deep in the negative-z tail where LogEI inverts toward maximum-sigma boundary corners even at poor posterior means. In D02, all six xi>=0.80 trials (10, 13, 16, 19, 22, 25) hit extreme boundary corners (x[0] in {0,1}, x[1]=0.99, x[3]=1.00), wasting ~28% of the budget.\n\nCoherent change made:\n- Upgraded the surrogate to an exact Fully Bayesian REML GP: fixed REML likelihood/gradients, added non-differentiable Matern-1/2 under identical prior scaling for cliffs/plateaus/discrete jumps, and integrated LogNEI over Elliptical Slice Sampling (ESS) posterior hyperparameter draws seeded at kept BMA modes (with size-adaptive sample budget).\n- Bounded stall-cycle xi to {0.0, 0.25, 0.50} below the corner-inversion threshold.",
+ "prediction": "On moderate/high-d, large-pool, and non-smooth/plateau/branching tasks (e.g., D02, D07, D11 and similar held-out tasks), mid-to-late trial anytime scores (trials 6-25) should rise by ~0.01-0.03 as ESS marginalization avoids MAP trapping and bounded xi stops boundary-corner wastage, while smooth/low-d tasks remain flat or slightly higher (+0.003-0.008 overall mean; CPU <0.15s). Falsified if mean held-out/dev score drops or smooth tasks regress from over-exploration or Matern-1/2 misweighting.",
+ "format_flags": [
+  "researcher.md trimmed from 3085 chars"
+ ],
+ "dev_score": 0.9608255094057605,
+ "sel_score": 0.9568462381984376,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06537515466666667,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "17efdfa1cbc7",
+   "strategy": "cd39de6369df"
+  }
+ }
+}

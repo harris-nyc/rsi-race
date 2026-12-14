@@ -1,0 +1,13 @@
+Failure: in the lowest dev task (D02, 0.836) the G1 policy improved on its warm-start incumbent only at trial 19. About 15 of its 25 picks sat at an edge of one coordinate. Several landed beside configurations already scored poorly, at high values of the second coordinate, and scored poorly again. D08 shows the same edge- and corner-seeking.
+
+Cause: with 5-30 points, the MAP lengthscales are long. Posterior variance then peaks at the box boundary and in gaps beside known-bad points, so EI chases variance instead of refining good regions. Anytime scoring charges for each such trial.
+
+Change (one mechanism): EI is maximised only over pending rows whose nearest observed configuration, in the GP's own ARD metric, scored above the observed median (plus the cells of all tied incumbents). The threshold is the median, so no constant is tuned. Cells are recomputed every call: they shrink as data accumulates (evidence-paced localisation), and any new good point reopens its neighbourhood. Several good points keep several basins open.
+
+There are fallbacks to all rows when the subset is empty, and the existing space filling, 1-NN and random fallbacks remain. The nearest-neighbour step reuses the existing distance matrix, so cost is unchanged.
+
+Unresolved: the change is untested. It could delay finding an isolated optimum that sits beside poor configurations (the needle structure in D08).
+
+PREDICTION: Development mean rises by about 0.005-0.015. D02 should gain most (≥0.02 mean score; incumbent at trial 10 ≥0.85). D11 and D04 should stall less. Tasks already near 1.0 (D06, D09, D10, D12) should change by less than 0.005. No failures, and CPU per decision should stay under 0.1 s.
+
+The idea is falsified if D02 does not improve, or if D08 or D03 drop by more than 0.03. That would mean the restriction hides needle optima next to poor points.

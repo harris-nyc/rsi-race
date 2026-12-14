@@ -1,0 +1,49 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "8923ae75b061",
+ "parent_policy": "e9c45a7e789b",
+ "active_strategy": "f4495c795576",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 141.03018804220483,
+  "usage": {
+   "input_tokens": 21734,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 8147,
+   "reasoning_output_tokens": 4957
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797138107.004216,
+  "request_chars": 20412,
+  "reply_chars": 12638,
+  "refusal": false
+ },
+ "proposed_policy": "770b05b8fed2",
+ "proposed_strategy": "809332a3a7ca",
+ "rationale": "The current policy can favor one coordinate or treat all coordinates jointly. Averaging expected improvements from single-coordinate hypotheses does not let either hypothesis learn two strong main effects together.\n\nD02 illustrates the potential cost. Trials 4 and 5 differ markedly in the second displayed coordinate and score 0.751 and 0.700. With that coordinate displayed as zero, trials 2 and 17 score 0.752 and 0.702 while the fourth coordinate also changes substantially. The initial incumbent survives 17 trials. Hidden features or interactions could also explain these differences.\n\nI added an additive two-coordinate covariance family. Each pair assigns 37.5% of variance to each main effect and retains the original 25% joint residual. All three families receive equal prior mass. The original behavior is preserved with fewer than three active coordinates or constant scores.\n\nAll pairs are fitted within the existing axis cap. Seeded posterior sampling bounds prediction work without shrinking the candidate pool. This approximation can introduce ranking variability. Runtime and performance remain unmeasured because development tools are prohibited.",
+ "prediction": "Across the supplied starts, I predict D02's mean trial-10 incumbent will rise from 0.847 to at least 0.860, with overall development score above 0.9540 and no failures. D05 and D08 should remain unchanged. A flat or lower D02 trial-10 result would weaken the proposed explanation for delayed discovery.",
+ "format_flags": [],
+ "dev_score": 0.9491044048152246,
+ "sel_score": 0.9448245612786214,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.04877986399999999,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "e9c45a7e789b",
+   "strategy": "f4495c795576"
+  }
+ }
+}

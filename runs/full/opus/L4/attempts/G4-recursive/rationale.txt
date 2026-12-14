@@ -1,0 +1,18 @@
+Loss accounting: summing (1 - incumbent) over the per-task table, trials 1-10 carry roughly 70% of the anytime loss. G2 and G3 both attacked edge-seeking through the GP hyperparameters (prior, then marginalization). Each gained about +0.0016 on dev and neither was promoted, so I changed a different component: the input geometry.
+
+Failure: distances use min-max scaled raw values. The D08 trace has configurations displayed at [0.00, 0.00] scoring 0.653, 0.757, 0.866 and 0.9995, and [0.94, 0.00] scoring both 1.0 and 0.653. Candidate mass is packed into a tiny slice of the coordinate range, so the GP sees one location with huge "noise". Its variance-driven EI then spends many picks on the sparse far side (x1 ≈ 0.8-0.95), all at the score floor. The same mechanism lets sparse box edges dominate EI on other tasks.
+
+Change: each column is replaced by its average-rank empirical CDF over the whole table (observed plus pending, which is identical at every call), then rescaled to [0, 1]. Distance then tracks candidate mass, which recovers the sampling coordinates.
+- Uniform columns are nearly unchanged.
+- Binary and one-hot columns stay 0/1.
+- Constant columns are dropped.
+
+The rest of the GP-EI is unchanged. Linear scaling is the fallback if the warp fails.
+
+Cost: d sorts of at most about 10k values per call, a few tens of ms.
+
+Unresolved: I could not run any code, so this is untested. Gains depend on how often unseen tasks have skewed columns.
+
+PREDICTION: Dev mean rises to at least 0.946. The gain comes mostly from tasks with clustered columns: D08 rises by at least 0.03, and D02 is not lower. Tasks with spread-out columns (D06, D09, D10, D12) each stay within ±0.005. Max CPU per decision stays under 0.15 s and there are 0 failures.
+
+Falsified if D08 does not improve, or if the dev mean stays at or below 0.943 (the G2/G3 level).

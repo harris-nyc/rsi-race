@@ -1,0 +1,49 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "bfd83ec80c03",
+ "parent_policy": "0cf23c32b06b",
+ "active_strategy": "f78ac1ba1323",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 118.20290033286437,
+  "usage": {
+   "input_tokens": 20730,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7057,
+   "reasoning_output_tokens": 4323
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137706.278054,
+  "request_chars": 17909,
+  "reply_chars": 11235,
+  "refusal": false
+ },
+ "proposed_policy": "e9c45a7e789b",
+ "proposed_strategy": "f4495c795576",
+ "rationale": "The current policy learns which coordinates matter but assumes their supplied numeric spacing is meaningful. Two configurations differing only by 0.005 on one coordinate have prior correlation above 0.9998 even under the most sensitive kernel. Distinct configurations in compressed regions can consequently receive little exploration.\n\nD08 loses approximately 13 normalized incumbent-trials across three starts despite its displayed start being perfect. That trace contains widely different outcomes around a displayed second coordinate of 0.00. Compression is a plausible contributor, although rounding and the missing starts prevent establishing causality.\n\nI added an alternative geometry that equally spaces distinct coordinate levels when their displacement is substantial. The policy averages expected improvement across both geometries using their joint posterior evidence. Flat scores retain equal geometry priors. Regular grids and binary columns remain unchanged.\n\nThe risk is that uneven spacing reflects genuine response smoothness, or that limited observations favor the wrong geometry. I halved the candidate work allowance and capped unusually wide inputs to accommodate the extra computation. Runtime and gains are unmeasured. The successor instructions also address the previous submission's character-limit rejection.",
+ "prediction": "On the same development starts, I predict D08's mean incumbent at trial 10 will exceed 0.80, versus 0.667 currently, and overall mean score will exceed 0.945. An unchanged D08 plateau through trial 10 would weaken the proposed explanation. Aggregate regression despite earlier discovery would indicate excessive disruption of useful geometry elsewhere.",
+ "format_flags": [],
+ "dev_score": 0.9540257622671646,
+ "sel_score": 0.9545081452073984,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.036136812,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "e9c45a7e789b",
+   "strategy": "f4495c795576"
+  }
+ }
+}

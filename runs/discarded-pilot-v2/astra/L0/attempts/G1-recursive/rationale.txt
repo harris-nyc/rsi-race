@@ -1,0 +1,9 @@
+The current policy gives every candidate nearest to a best observation the same prediction. Its tie-break then samples that region without distinguishing well-covered points from informative ones. D03's first start spends all 25 decisions on two score levels without improving. D05's successful example hides substantial delays across starts, with a mean incumbent of only 0.438 at trial 10 despite reaching 1.000 by trial 20.
+
+I replaced this rule with expected improvement averaged over Gaussian-process hypotheses about feature relevance. A joint kernel captures interactions, while axis-dominant alternatives can learn that a single coordinate explains much of the variation. Marginal likelihood adjusts their weights. Midrank normal scores handle unknown scales and ties. With completely flat observations, acquisition reduces to uncertainty-driven coverage.
+
+This directly targets delayed discoveries while retaining local exploitation when observations support it. The strategy now explicitly checks plateau behavior and discrepancies between example traces and aggregate results.
+
+Unresolved risks include misleading feature relevance from small samples, excessive exploration on nearly solved tasks, and missing good candidates when the work cap requires subsampling. Runtime and performance are unverified because development tools are prohibited.
+
+PREDICTION: On the same development starts, I predict the average trial-10 incumbent across D03 and D05 increases from 0.549 to at least 0.620, and the overall anytime mean exceeds 0.916 with no failures. A trial-10 average at or below 0.549 would contradict the proposed early-discovery benefit, even if final incumbents improve.

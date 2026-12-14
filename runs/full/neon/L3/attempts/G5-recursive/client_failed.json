@@ -1,0 +1,32 @@
+{
+ "ok": false,
+ "client": "antigravity",
+ "client_version": "1.5.30",
+ "model_requested": "gemini-4-neon-high",
+ "model_reported": [],
+ "effort": "high",
+ "duration_s": 2.1501924167387187,
+ "exit_code": 3,
+ "usage": {
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cache_read_tokens": 0,
+   "total_tokens": 0
+  },
+  "num_turns": 1,
+  "duration_seconds": 0
+ },
+ "tool_events": 0,
+ "tool_event_samples": [],
+ "refusal": false,
+ "infra_error": "client exited 3:  20s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 20s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"34865861-3372-4d52-bae7-c5416602f0f2-1\"}\n",
+ "stderr_tail": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 20s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 20s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"34865861-3372-4d52-bae7-c5416602f0f2-1\"}\n",
+ "simulated": false,
+ "request_sha": "82a01d0e3207",
+ "model_switched": false,
+ "started_at": 1797194422.644471,
+ "request_chars": 41361,
+ "reply_chars": 0
+}

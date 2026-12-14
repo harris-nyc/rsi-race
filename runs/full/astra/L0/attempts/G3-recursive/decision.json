@@ -1,0 +1,51 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "29faeac57961",
+ "parent_policy": "f8fd5ff0115f",
+ "active_strategy": "9974af157fd7",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 120.19846716616303,
+  "usage": {
+   "input_tokens": 22052,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7094,
+   "reasoning_output_tokens": 3643
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139778.0551722,
+  "request_chars": 21536,
+  "reply_chars": 13870,
+  "refusal": false
+ },
+ "proposed_policy": "f04061901672",
+ "proposed_strategy": "175d3152f829",
+ "rationale": "D03 contributes about 23% of the current development deficit. Its mean incumbent stays at 0.660 through trial five. In the illustrated start, seven successive choices reproduce the initial maximum. The fourth displayed coordinate separates the initial poor and better observations, yet the search moves only gradually toward smaller values before a substantial improvement at trial eight.\n\nThe stationary kernel can lose directional evidence beyond sampled regions. For example, in warped coordinates, the axis-kernel similarity advantage of 0.70 over 0.95 falls from about 0.43 at 0.65 to 0.17 at 0.20.\n\nI added a linear covariance component whose strength is the fraction of observations tying the incumbent after excluding one winner. It shares learned feature weights, excludes unvarying observed axes and incorporates the corresponding predictive variance. This lets directional evidence persist beyond a plateau. Unique maxima and completely flat histories retain the original policy.\n\nThe added covariance is positive semidefinite and contributes at most one unit of marginal variance. Its scoring cost fits the existing pair budget. No execution was permitted. The unresolved risk is that repeated maxima indicate genuine saturation, making additional boundary exploration wasteful.",
+ "prediction": "On the same development starts, I predict D03's mean incumbent at trial five will exceed 0.75, versus 0.660 currently. Decisions with a unique maximum or completely flat history should match the parent on identical inputs. The main regression risk is delayed refinement on tasks with repeated near-optimal scores. I expect zero invalid episodes.",
+ "format_flags": [
+  "researcher.md trimmed from 3036 chars"
+ ],
+ "dev_score": 0.9669059137688727,
+ "sel_score": 0.94276035078408,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.017226236444444442,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f8fd5ff0115f",
+   "strategy": "9974af157fd7"
+  }
+ }
+}

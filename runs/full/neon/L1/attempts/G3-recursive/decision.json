@@ -1,0 +1,56 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "b48233543d8e",
+ "parent_policy": "af71f8fbb64f",
+ "active_strategy": "23108b800f32",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 707.9803802911192,
+  "usage": {
+   "usage": {
+    "input_tokens": 21732,
+    "output_tokens": 61350,
+    "thinking_tokens": 53349,
+    "cache_read_tokens": 0,
+    "total_tokens": 83082
+   },
+   "num_turns": 1,
+   "duration_seconds": 705.94865
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797188089.7782578,
+  "request_chars": 27399,
+  "reply_chars": 22395,
+  "refusal": false
+ },
+ "proposed_policy": "54cd227f7ebb",
+ "proposed_strategy": "c96aa2b0a3e9",
+ "rationale": "Failure diagnosed: G2 operates on raw linearly min-max scaled [0, 1] features, causing severe boundary compression whenever log-spaced continuous hyperparameters (e.g., learning rates, regularization strengths, kernel scales) span multiple orders of magnitude. In the D11 trace, features 2 and 3 remain collapsed at 0.00\u20130.01 across all 30 evaluations: squared distances fall below the GP lengthscale lower bound and prior, leaving the ARD GP blind to those dimensions and stalling all 25 trials (0.823). On 2D log-spaced grids like D08 (stuck at 0.667 through trial 10 before jumping to 1.000) and D05, linear scaling stretches the sparse upper-right corner over most of Euclidean [0, 1]^2, causing both maximin fallback and GP uncertainty to oversample that plateau before entering the dense compressed region.\n\nChange made: Added a modular, pool-invariant shifted-log unwarping stage (_warp_features) applied before both maximin fallback and GP fitting. Because X_observed U X_pending is invariant across an episode, each non-binary column's sorted unique pool values are compared against a uniform grid. When uniformity RMSE indicates strong lower- or upper-boundary compression (and no inactive sentinel point mass is present at the opposite boundary), we fit eps in u(x; eps) = log(1 + x/eps) / log(1 + 1/eps) (or its 1 - x mirror) via two-stage grid search seeded with the exact median inverse eps = m^2 / (1 - 2m), applying the warp only when it cuts RMSE by at least 40%. Binary, uniform, sy",
+ "prediction": "Unwarping boundary-compressed columns will break the full-episode stall on D11 (substantially raising its incumbent well before trial 25) and accelerate plateau escape on low-d log-scaled landscapes like D08 (reaching 1.000 by trials 5-10 instead of 11-15), while leaving clean/already-strong tasks (D01, D06, D09, D10, D12) within ~0.005 of G2 and improving mean held-out selection score with zero policy failures and mean CPU/decision under 0.015s.",
+ "format_flags": [
+  "rationale trimmed from 1572 chars",
+  "researcher.md trimmed from 3177 chars"
+ ],
+ "dev_score": 0.9540418895333852,
+ "sel_score": 0.9578535233951063,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.010222115111111114,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "54cd227f7ebb",
+   "strategy": "c96aa2b0a3e9"
+  }
+ }
+}

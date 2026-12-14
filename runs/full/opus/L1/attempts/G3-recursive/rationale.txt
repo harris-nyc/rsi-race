@@ -1,0 +1,19 @@
+Failure: features are min-max scaled from the configurations. A hyperparameter on a skewed or log-like scale stored linearly ends up with almost every configuration packed near one end. In the D11 trace, two columns are 0.00/0.01 for nearly every pick. The GP, whose lengthscale prior median is about 4*sqrt(d), treats such columns as constant and cannot separate the configurations. It then resamples one region: 8 of 25 picks return the identical score, and the incumbent never moves from the warm start (0.821 at every checkpoint).
+
+Change: before the unchanged GP + log-EI step, replace each feature by its mid-rank empirical CDF over the whole table (observed + pending, the same set on every call), rescaled to [0,1]. This is nonparametric input warping, the input-side twin of the existing output copula. It is monotone. Binary and one-hot columns stay at {0,1}. Evenly spread columns stay near the identity, so tasks without skewed features should barely change. It adds no tuned constants. Cost is one sort per column, a few ms at m=10k.
+
+Unresolved:
+- Nothing was run, so the code is hand-checked only.
+- The traces show only 6 features, so the evidence of skew is partial.
+- Edge-seeking on D02 was left alone on purpose, since a fix for it was rejected.
+- Warping discards raw spacing on unevenly gridded linear features, which could hurt there.
+
+PREDICTION: - Dev mean ≥ 0.935.
+- D11 incumbent rises above 0.821 by trial 25 in at least 2 of 3 starts.
+- D01, D06, D09, D10, D12 each stay within ±0.01 of their current scores.
+- Zero failures, and max CPU per decision < 0.1 s.
+
+The idea is wrong if:
+- D11 stays at 0.821, or
+- the dev mean drops below 0.925, or
+- the score loss concentrates on tasks with evenly spread features.

@@ -1,0 +1,48 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "715e6b601482",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 120.72929979208857,
+  "usage": {
+   "input_tokens": 19258,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7145,
+   "reasoning_output_tokens": 4460
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797136740.765672,
+  "request_chars": 12372,
+  "reply_chars": 10789,
+  "refusal": false
+ },
+ "proposed_policy": "9251d03ee11c",
+ "proposed_strategy": "7412b48c68e4",
+ "rationale": "The current policy assigns every candidate in a winning nearest-neighbour region the same prediction. Its random tie-break ignores both conflicting nearby observations and how thoroughly a region has been searched. In the D03 trace, all 25 decisions return one of two score levels without improving the initial incumbent. D05 also exposes a diagnostic problem: its displayed start scores 0.968 while its across-start mean is 0.690.\n\nI replaced the decision rule with expected improvement under a regularized Gaussian process. The covariance learns feature relevance with shrinkage toward equal weights. Blending relative scores and tied ranks limits sensitivity to extreme values. Predictive uncertainty directs exploration, including maximum-variance selection when all observations tie. This should distinguish promising unexplored regions from repeatedly sampled plateaus.\n\nThe strategy now requires checking trace representativeness and the ordering induced by tied predictions. The policy bounds fitting iterations, candidate counts, dimensions and temporary arrays. These bounds can exclude useful candidates in unusually large spaces. No execution or timing checks were permitted, so numerical behavior, CPU compliance and performance remain unverified.",
+ "prediction": "On the same development starts, I predict D03's mean incumbent at trial 15 will exceed 0.70, versus 0.660 currently, and the overall anytime mean will exceed 0.918. An unchanged D03 plateau through trial 15 would weaken the proposed exploration mechanism even if the aggregate improves.",
+ "dev_score": 0.9183715558073766,
+ "sel_score": 0.9371562002969546,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.012998730666666668,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "9251d03ee11c",
+   "strategy": "7412b48c68e4"
+  }
+ }
+}

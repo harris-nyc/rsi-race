@@ -1,0 +1,13 @@
+Nothing was executed; the change was checked by reading only.
+
+Failure: once good picks cluster, trials keep going to far or known-mediocre regions. In the D02 trace, 6 of the last 17 picks leave the good region and none improves. The GP is zero-mean after standardizing, so an unexplored point is predicted at the sample mean of observed scores. The policy oversamples good regions, so that mean is biased upward, more with every exploiting pick. Example: 12 clustered picks at +0.67 and 8 scattered at -1.0 give mean 0. EI far away (sigma 1, incumbent 1) is 0.083 against about 0.045 beside the incumbent, so it explores.
+
+Change (one component, the prior mean): a constant mean m = 1'C^-1 y / (1'C^-1 1 + 1), with a unit normal prior in standardized units, clipped to the observed range. A tight cluster counts roughly once, so in the example m is about -0.5 and far EI drops to about 0.03. m is profiled inside the marginal likelihood; the existing analytic gradient stays exact by the envelope theorem. For evenly spread points m = 0 and the policy is unchanged.
+
+This starts from the active policy and drops G3's assumption that the worst task's plateau is common.
+
+Unresolved: the traces cannot show whether the best configuration lies in an unexplored region; if it does, this change hurts. D11's plateau is not addressed.
+
+researcher.md now ranks mechanisms by breadth and carries a ledger with ordered runner-ups.
+
+PREDICTION: Dev: 0 failures, max CPU/decision under 0.05 s. Incumbent after trials 1 and 3 moves by less than 0.02 on every task, because the mean estimate stays near 0 while points are spread. D02 and D07 mean scores each rise by at least 0.01; dev mean lands in 0.952-0.960. D11 stays within 0.02 of 0.863. If D03 or D04 fall by more than 0.02, late exploration was needed and the diagnosis is wrong.

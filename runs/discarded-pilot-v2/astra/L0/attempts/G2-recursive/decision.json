@@ -1,0 +1,38 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "e3178907bb75",
+ "parent_policy": "0cf23c32b06b",
+ "active_strategy": "f78ac1ba1323",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 130.6189544587396,
+  "usage": {
+   "input_tokens": 20722,
+   "cached_input_tokens": 5888,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 7097,
+   "reasoning_output_tokens": 4153
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797137575.5297122,
+  "request_chars": 17893,
+  "reply_chars": 11960,
+  "refusal": false
+ },
+ "status": "invalid",
+ "reason": "rejected before running: researcher.md is 3021 chars (limit 3000)",
+ "accepted_next": {
+  "recursive": {
+   "policy": "0cf23c32b06b",
+   "strategy": "f78ac1ba1323"
+  }
+ }
+}

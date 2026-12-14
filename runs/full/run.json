@@ -1,0 +1,94 @@
+{
+ "order": [
+  [
+   "astra",
+   0
+  ],
+  [
+   "fable",
+   0
+  ],
+  [
+   "opus",
+   0
+  ],
+  [
+   "neon",
+   0
+  ],
+  [
+   "astra",
+   2
+  ],
+  [
+   "astra",
+   1
+  ],
+  [
+   "astra",
+   3
+  ],
+  [
+   "astra",
+   4
+  ],
+  [
+   "fable",
+   2
+  ],
+  [
+   "fable",
+   1
+  ],
+  [
+   "fable",
+   3
+  ],
+  [
+   "fable",
+   4
+  ],
+  [
+   "opus",
+   2
+  ],
+  [
+   "opus",
+   1
+  ],
+  [
+   "opus",
+   3
+  ],
+  [
+   "opus",
+   4
+  ],
+  [
+   "neon",
+   2
+  ],
+  [
+   "neon",
+   1
+  ],
+  [
+   "neon",
+   3
+  ],
+  [
+   "neon",
+   4
+  ]
+ ],
+ "manifest": "hpob-core",
+ "manifest_sha": "4086565d345e105478a9c4c8694194a00e79a295f204fd923d1a9a8d2690ff99",
+ "threshold": 0.001,
+ "simulated": false,
+ "cfg": {
+  "workers": 2
+ },
+ "headline": "both",
+ "final_split": "test",
+ "config": "full"
+}

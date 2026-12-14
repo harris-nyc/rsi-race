@@ -1,0 +1,288 @@
+=== FILE: policy.py ===
+"""Regularized Gaussian-process search with conditional coverage probes."""
+
+import numpy as np
+from scipy.linalg.lapack import dpotri
+from scipy.optimize import minimize
+from scipy.special import ndtr
+
+
+PRIOR_MASS = 2.0
+LENGTH = 1.0 / 3.0
+NUGGET = 0.02
+QUANTILE_WEIGHT = 0.75
+
+# On sustained runs of previously seen outcomes, reserve one decision
+# in three for covering gaps in influential individual coordinates.
+PROBE_PERIOD = 3
+COVERAGE_FRACTION = 0.75
+
+MAX_FEATURES = 256
+MAX_CANDIDATES = 24576
+MAX_PAIR_FEATURES = 8000000
+BLOCK_PAIR_FEATURES = 400000
+
+
+def _warp_inputs(x, a):
+    """Blend raw coordinates with endpoint-normalized empirical midranks."""
+    n = len(x)
+    for j in range(x.shape[1]):
+        values = np.concatenate((x[:, j], a[:, j]))
+        levels, inverse, counts = np.unique(
+            values, return_inverse=True, return_counts=True
+        )
+        if len(levels) <= 2:
+            continue
+
+        mid = np.cumsum(counts, dtype=float) - 0.5 * counts
+        mid -= mid[0]
+        mid /= mid[-1]
+
+        quantile = levels[0] + (levels[-1] - levels[0]) * mid
+        warped = levels + QUANTILE_WEIGHT * (quantile - levels)
+        mapped = warped[inverse.reshape(-1)]
+        x[:, j] = mapped[:n]
+        a[:, j] = mapped[n:]
+
+
+def _targets(y):
+    """Blend relative score differences with tie-preserving ranks."""
+    if np.max(y) == np.min(y):
+        return np.zeros(len(y), dtype=float)
+    scaled = y / np.max(np.abs(y))
+    span = np.ptp(scaled)
+    raw = (scaled - np.min(scaled)) / span
+    less = (y[:, None] > y[None, :]).sum(axis=1)
+    equal = (y[:, None] == y[None, :]).sum(axis=1)
+    rank = (less + 0.5 * (equal - 1)) / (len(y) - 1)
+    return 0.5 * (raw + rank)
+
+
+def _probe_due(y):
+    """Count consecutive post-initialization outcomes seen before."""
+    n = len(y)
+    if n < 5 + PROBE_PERIOD - 1 or np.max(y) == np.min(y):
+        return False
+
+    repeated = np.tril(y[:, None] == y[None, :], k=-1).any(axis=1)
+    last_new = int(np.flatnonzero(~repeated)[-1])
+    streak = n - 1 - max(4, last_new)
+    return (streak + 1) % PROBE_PERIOD == 0
+
+
+def _distances(a, b):
+    """Per-coordinate dissimilarities from a Matern 3/2 covariance."""
+    t = np.abs(a[:, None, :] - b[None, :, :])
+    t *= np.sqrt(3.0) / LENGTH
+    return np.maximum(0.0, 1.0 - (1.0 + t) * np.exp(-t))
+
+
+def _kernel(distances, weights):
+    return np.exp(-np.einsum("ijk,k->ij", distances, weights))
+
+
+def _state(distances, weights):
+    """Precision projected off an unknown constant mean."""
+    K = _kernel(distances, weights)
+    K.flat[::len(K) + 1] += NUGGET
+    L = np.linalg.cholesky(K)
+    logdet = 2.0 * np.log(np.diag(L)).sum()
+    inv, info = dpotri(L, lower=1)
+    if info != 0:
+        raise np.linalg.LinAlgError("Covariance inversion failed")
+    inv = np.tril(inv) + np.tril(inv, -1).T
+    v = inv.sum(axis=1)
+    s = v.sum()
+    h = v / s
+    P = inv - np.outer(v, h)
+    return K, logdet, P, h, s
+
+
+def _fit(x, y):
+    """Shrink log feature weights toward an exchangeable prior."""
+    n, d = x.shape
+    distances = _distances(x, x)
+    prior = PRIOR_MASS / d
+    flat = np.ptp(y) == 0.0
+    theta = np.zeros(d)
+
+    if not flat:
+        def objective(t):
+            weights = prior * np.exp(t)
+            K, logdet, P, h, s = _state(distances, weights)
+            b = np.einsum("ij,j->i", P, y)
+            scale = max(float(np.dot(y, b)) / (n - 1), 1e-14)
+            loss = 0.5 * (
+                logdet + np.log(s) + (n - 1) * np.log(scale)
+                + np.dot(t, t)
+            )
+            sensitivity = P - np.outer(b, b) / scale
+            grad = t - 0.5 * weights * np.einsum(
+                "ij,ijk->k", sensitivity * K, distances
+            )
+            return float(loss), grad
+
+        result = minimize(
+            objective, theta, jac=True, method="L-BFGS-B",
+            bounds=[(-3.0, 3.0)] * d,
+            options={"maxiter": 12, "maxfun": 24, "maxls": 8,
+                     "ftol": 1e-6, "gtol": 1e-4}
+        )
+        if np.all(np.isfinite(result.x)) and np.isfinite(result.fun):
+            theta = result.x
+
+    weights = prior * np.exp(theta)
+    _, _, P, h, s = _state(distances, weights)
+    b = np.einsum("ij,j->i", P, y)
+    mean = float(np.dot(h, y))
+    scale = max(float(np.dot(y, b)) / (n - 1), 1e-14)
+    return weights, P, h, s, b, mean, scale, flat
+
+
+def _acquisition(a, x, best, fit, coverage=None):
+    weights, P, h, s, b, mean, scale, flat = fit
+    distances = _distances(a, x)
+    if coverage is not None:
+        # Each coordinate has its own nearest observed value. A novel
+        # combination of already covered levels earns no coverage bonus.
+        nearest = np.min(distances, axis=1)
+        coverage[:] = np.max(nearest * weights, axis=1)
+
+    cross = _kernel(distances, weights)
+    del distances
+
+    projected = np.einsum("ij,jk->ik", cross, P)
+    var = (1.0 + 1.0 / s
+           - 2.0 * np.einsum("ij,j->i", cross, h)
+           - np.einsum("ij,ij->i", projected, cross))
+    var = np.maximum(var, 1e-14)
+
+    if flat:
+        value = var
+    else:
+        improvement = mean + np.einsum("ij,j->i", cross, b) - best
+        sd = np.sqrt(scale * var)
+        z = improvement / sd
+        value = (improvement * ndtr(z)
+                 + sd * np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi))
+        value = np.maximum(value, 0.0)
+
+    value[np.max(cross, axis=1) >= 1.0 - 1e-14] = -np.inf
+    return value
+
+
+def suggest(X_observed, y_observed, X_pending, seed) -> int:
+    rng = np.random.default_rng(int(seed) % (1 << 64))
+    observed = np.asarray(X_observed)
+    pending = np.asarray(X_pending)
+    m, d = pending.shape
+    n = len(observed)
+    if m == 1:
+        return 0
+    if d == 0:
+        return int(rng.integers(m))
+
+    if d > MAX_FEATURES:
+        cols = np.sort(rng.choice(d, MAX_FEATURES, replace=False))
+    else:
+        cols = np.arange(d)
+
+    limit = min(MAX_CANDIDATES,
+                max(1, MAX_PAIR_FEATURES // (n * len(cols))))
+    if m > limit:
+        rows = rng.choice(m, limit, replace=False)
+    else:
+        rows = np.arange(m)
+
+    x = np.asarray(observed[:, cols], dtype=float)
+    a = np.asarray(pending[np.ix_(rows, cols)], dtype=float)
+    active = (np.maximum(x.max(axis=0), a.max(axis=0))
+              > np.minimum(x.min(axis=0), a.min(axis=0)))
+    if not np.any(active):
+        return int(rows[rng.integers(len(rows))])
+
+    x = np.array(x[:, active], dtype=float, order="C", copy=True)
+    a = np.array(a[:, active], dtype=float, order="C", copy=True)
+    _warp_inputs(x, a)
+
+    raw_y = np.asarray(y_observed, dtype=float).reshape(-1)
+    probe = _probe_due(raw_y)
+    y = _targets(raw_y)
+    best = float(np.max(y))
+
+    try:
+        fit = _fit(x, y)
+        block = max(1, min(2048, BLOCK_PAIR_FEATURES // (n * x.shape[1])))
+        values = np.empty(len(rows))
+        coverage = np.empty(len(rows)) if probe else None
+
+        for start in range(0, len(rows), block):
+            end = min(start + block, len(rows))
+            out = coverage[start:end] if probe else None
+            values[start:end] = _acquisition(
+                a[start:end], x, best, fit, out
+            )
+
+        if probe:
+            eligible = np.isfinite(values) & np.isfinite(coverage)
+            if np.any(eligible):
+                largest = np.max(coverage[eligible])
+                if largest > 1e-14:
+                    # Retain expected improvement to select the other
+                    # coordinates within the high-coverage candidate set.
+                    keep = eligible & (
+                        coverage >= COVERAGE_FRACTION * largest
+                    )
+                    values[~keep] = -np.inf
+
+    except np.linalg.LinAlgError:
+        values = np.empty(len(rows))
+        block = max(1, BLOCK_PAIR_FEATURES // (n * x.shape[1]))
+        for start in range(0, len(rows), block):
+            dist = _distances(a[start:start + block], x).sum(axis=2)
+            values[start:start + block] = dist.min(axis=1)
+
+    values[~np.isfinite(values)] = -np.inf
+    winners = np.flatnonzero(values == np.max(values))
+    return int(rows[winners[rng.integers(len(winners))]])
+=== FILE: researcher.md ===
+# Research strategy
+
+Optimize the mean incumbent across the entire episode on unseen tasks. Use only the evidence and tools explicitly authorized for this revision.
+
+1. Locate the opportunity.
+   - Check validity and resource failures first. Estimate each task's contribution to aggregate shortfall and the timing of that loss.
+   - Separate initialization difficulty from subsequent search failure. Compare individual traces with averages across starts. Discount decisions after reaching the optimum.
+   - Distinguish stagnant incumbents, repeated individual scores and a failure to discover new score levels. Printed equality may conceal small differences.
+
+2. Audit the previous hypothesis before proposing another.
+   - Identify the intended mechanism, its activation condition and its predicted downstream effect. Reconstruct the earliest possible changed decision from each usable trace.
+   - For conditional rules, estimate how often they activate, how many decisions they can change, and which episodes remain unaffected. Check whether a newly observed outcome resets the condition.
+   - Separate four possibilities: the rule rarely activates, it activates without changing the winner, it changes behavior without improving results, or its benefits are offset by regressions. State which distinctions the evidence permits.
+   - Treat promotion as aggregate evidence only. Compare with the preceding policy when comparable evidence exists.
+
+3. Diagnose candidate ordering.
+   - Read preprocessing, fitting, acquisition, subsampling and tie-breaking together. Construct a concrete example of two candidates whose relative ordering explains the suspected failure.
+   - Distinguish coverage of individual feature values from coverage of their combinations. For distance-based rules, examine feature spacing, repeated levels, learned sensitivity and uncertainty. Calculate a representative quantity when possible.
+   - Separate characteristics of selected configurations from those of the available pool. Consider an alternative explanation and identify missing evidence.
+
+4. Make one interpretable change.
+   - Specify which decisions should change and which should survive. Prefer using existing information over estimating many quantities from few observations.
+   - Explain behavior under sparse data, flat outcomes, noisy scores and discrete inputs. Avoid fitting constants to individual traces, aliases or promotion outcomes.
+   - If an earlier intervention missed its intended effect, address that mechanism before layering on another intervention.
+
+5. Audit and predict.
+   - Check determinism, row indexing, input mutation, tiny ranges, duplicates, constant features and one remaining candidate. Bound computation and temporary storage. Report untested assumptions.
+   - Predict a measurable decision change, a downstream incumbent change and a regression risk. Give a magnitude, an observation window and a result that would weaken the hypothesis.
+   - Update these instructions to fix a concrete weakness in the research process. Keep them general and self-contained.
+=== RATIONALE ===
+D03 accounts for about 40% of the dev shortfall. Its displayed start returns the same printed score on all 25 trials. Input warping broadened the fourth-coordinate search to 0.60–0.74, but the incumbent remained unchanged across all three starts. The initial poor observations lie at 0.94–0.96. The availability and quality of intervening configurations remain unknown.
+
+The current acquisition can reward unfamiliar combinations of familiar feature values while neglecting individual coordinate gaps. When outcomes repeatedly convey no new score levels, I reserve every third decision for a coverage probe. It measures each coordinate's distance to its nearest observed value, multiplies by learned sensitivity, and takes the largest contribution. Expected improvement selects among candidates attaining at least 75% of maximum coverage. A new score level resets the schedule.
+
+This preserves ordinary search on continuously varying outcomes and the existing variance criterion on completely flat observations. The probe reuses blockwise distances and adds no surrogate fits.
+
+The main risk is spending trials on irrelevant or genuinely poor gaps. Printed ties may also conceal distinct recorded scores that prevent activation. Timing and behavior are untested under the tool restriction. The revised strategy explicitly separates activation, changed decisions and performance effects.
+=== PREDICTION ===
+On D03's displayed start, I predict at least two choices outside the fourth-coordinate interval 0.60–0.74 by trial 15 and a three-start episode mean above 0.68. Broader coverage with an unchanged 0.660 incumbent would weaken the gap hypothesis. I expect identical decisions on episodes with no repeated recorded scores and no new validity failures.
+=== END ===

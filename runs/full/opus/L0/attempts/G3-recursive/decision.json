@@ -1,0 +1,86 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "f6d29bb23a04",
+ "parent_policy": "4cecbbf68fbe",
+ "active_strategy": "5c4de99982de",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 213.97417075000703,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13793,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 24693,
+    "output_tokens_details": {
+     "thinking_tokens": 16152
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13793,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 24693,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 13793,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13793
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6047246,
+   "num_turns": 1,
+   "duration_api_ms": 213407
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139822.820117,
+  "request_chars": 24712,
+  "reply_chars": 17994,
+  "refusal": false
+ },
+ "proposed_policy": "4d2c0f332610",
+ "proposed_strategy": "6b9ee37bc41e",
+ "rationale": "Failure: on D03 the plateau score 0.7574 is re-sampled in 13 of 25 trials. Reading the coordinates, the score falls monotonically in the 4th column:\n- values \u22640.29 give 0.82-0.84;\n- 0.39-0.46 give 0.79-0.80;\n- 0.53-0.85 give the plateau;\n- \u22650.92 give the 0.5755 floor.\n\nThe best pick (0.21) sits at the lowest value tried, yet the policy never pushed lower and kept drifting into 0.53-0.73. D02 shows the same shape in its 2nd column (high values give 0.70).\n\nCause: a zero-mean stationary GP reverts to the median away from data. It cannot extrapolate a trend toward the unexplored end of a column, so EI spends its variance on the broad plateau.\n\nChange: the kernel becomes SE_ARD + s\u00b7\u03a3_j \u03c1_j(x_j\u2212c_j)(x'_j\u2212c_j).\n- \u03c1 = softmax(1/\u2113_j\u00b2), so trend capacity follows ARD relevance. Total trend variance is bounded regardless of d (about s/12 at typical warped points).\n- c_j is the pool mean of each column.\n- s is fitted jointly by MAP with analytic gradients: prior median 1, upper bound 16, which allows a fully linear response.\n- With all-tied scores the trend is switched off, so the policy reduces to G2.\n\nWhy it should beat plain GP-EI: hyperparameter responses are often monotone with optima at a range end. The trend moves the posterior mean there, while relevance weighting and the fitted amplitude stop extra corner variance in irrelevant columns.\n\nUnresolved:\n- The policy is untested: no tools were allowed, and the gradients were checked by hand only.\n- It may over-explore corners or rare",
+ "prediction": "- Dev mean \u22650.945 (vs 0.9416), with 0 failures and max CPU per decision below 0.1 s.\n- The largest gain is on D03 (mean \u22650.82, vs 0.802), with fewer plateau re-picks.\n- No dev task drops by more than 0.02.\n- If the policy is not promoted, the likely cause is corner or rare-level over-exploration on high-d tasks, visible as early picks at column extremes.",
+ "format_flags": [
+  "rationale trimmed from 1515 chars",
+  "researcher.md trimmed from 3084 chars"
+ ],
+ "dev_score": 0.9535461074477988,
+ "sel_score": 0.9466477118909072,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.02294893422222222,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "4d2c0f332610",
+   "strategy": "6b9ee37bc41e"
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "c2cac5fcec13",
+ "parent_policy": "c66d537ab78b",
+ "active_strategy": "c9c9f43c4f94",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 261.3930729171261,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12225,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 28608,
+    "output_tokens_details": {
+     "thinking_tokens": 20673
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12225,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 28608,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 12225,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 12225
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6704706,
+   "num_turns": 1,
+   "duration_api_ms": 260785
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178193.8197381,
+  "request_chars": 22457,
+  "reply_chars": 17138,
+  "refusal": false
+ },
+ "proposed_policy": "96dc7aa4a870",
+ "proposed_strategy": "035ec276c5d7",
+ "rationale": "Failure: global GP-EI over-explores the boundary. Its dimension-scaled lengthscales stay long with 5\u201330 points, so the mean extrapolates trends to the edges, where variance is also largest.\n- D02 trace: 23 of 25 picks have the first feature \u22640.04 or \u22650.93, while all warm-start values lie in 0.05\u20130.57. The only improvement (trial 15) was a local move from the best warm-start point.\n- D11 trace: 22 of 25 picks sit at the extremes of the fifth feature, and one sub-incumbent plateau score is resampled 9 times. The incumbent is never beaten in any start.\n- Several tasks stall for 5\u201310 early trials.\n\nChange: one mechanism, the published trust-region rule. The GP and log-EI are unchanged. The EI argmax is restricted to pending rows inside a box around the incumbent.\n- Box size uses the GP lengthscales, normalised to geometric mean 1. Irrelevant features stay free; relevant ones stay near the incumbent.\n- Box length uses the published defaults (0.8 initial, 1.6 max, double after 3 improvements, halve after max(4,d) failures), rebuilt from row order.\n- An empty box doubles until it contains a row. Any error falls back to global EI.\n\nUnresolved:\n- Untested; no code was run.\n- Assumes observed rows are in chronological order. If not, the box length is wrong but stays valid.\n- Discrete columns the GP deems relevant are held at the incumbent's value, which can hurt if the warm-start best lies in the wrong basin.",
+ "prediction": "- Dev mean \u22650.94, with zero failures and CPU per decision <0.05 s.\n- D02 and D11 gain \u22650.03 each, mostly over trials 3\u201315.\n- Under half of D02 picks lie at a column extreme of the first feature (\u22640.05 or \u22650.95).\n- D04/D06/D09/D10/D12 change by <0.01.\n- The idea is wrong if D02/D11 do not improve, or if D08 or D05 drop by >0.03 (missed other basins).",
+ "format_flags": [],
+ "dev_score": 0.9085889333670659,
+ "sel_score": 0.9124697774943801,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.010764549777777778,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "c66d537ab78b",
+   "strategy": "c9c9f43c4f94"
+  }
+ }
+}

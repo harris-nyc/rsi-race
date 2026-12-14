@@ -1,0 +1,28 @@
+# Fixed before any model call. Changing anything here changes manifest hashes.
+budget:
+  n_init: 5          # identical warm start for every policy (official HPO-B init seeds where available)
+  n_trials: 15       # default from the brief. The headroom rule raised hpob-core to 25 (locked, see data/manifests/hpob-core.headroom.json)
+  n_seeds: 3         # paired initializations per task
+headroom_rule:
+  # Predeclared, baselines only, no model calls: use the first budget at which the best reference
+  # method (GP-EI, ExtraTrees or G0) beats random search by >= min_se_multiple paired standard errors
+  # on dev+selection tasks. If none qualifies, use the last candidate. Then lock the manifest.
+  candidates: [15, 25]
+  min_se_multiple: 2.0
+request_timeout_s: 1800        # raised 600 -> 1800 on Dec 13 13:40 ET: Neon replies took a median 500 s (max 592), so the 600 s cap was cutting off its slower replies; timed-out requests are never scored
+manifests:
+  hpob-core:             # primary experiment: HPO-B v3 native splits, disjoint by OpenML dataset
+    targets: {dev: 12, selection: 48, test: null}   # null = every eligible task
+    saturated_frac: 0.25
+    split_seed: 20261212
+  quicktune-smoke:       # offline pipeline validation (scripted contestants only)
+    targets: {dev: 12, selection: null, test: null}
+    group_split: {dev: 6, selection: 8, test: 16}
+    saturated_frac: 0.25
+    split_seed: 20261212
+  quicktune-transfer:    # out-of-domain held-out check after freezing: every eligible Quick-Tune task
+    n_trials: 25         # same budget the headroom rule locked for hpob-core
+    targets: {dev: 0, selection: 0, test: null}
+    group_split: {dev: 0, selection: 0, test: 30}
+    saturated_frac: 0.25
+    split_seed: 20261212

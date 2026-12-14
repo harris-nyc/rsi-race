@@ -1,0 +1,9 @@
+Diagnosis: G0 (1-NN + 0.1 random) loses heavily on three general regimes visible in dev traces: (1) flat/tied or plateaued landscapes (D05 early trials, D03 for 15+ trials) where 1-NN breaks ties randomly in Voronoi cells and fails to explore unseen feature levels (columns constant in observed data yet varying in X_pending); (2) multi-dimensional spaces with irrelevant features (D02, D07, D11) where isotropic distance dilutes signal; and (3) smooth/peaked landscapes (D01, D05, D07) where piecewise-constant 1-NN cannot extrapolate trends or zoom in efficiently.
+
+Change: Replace G0 with a dimension-scaled Bayesian Model Averaged GP with exact LogEI:
+- Input transform drops globally constant columns while preserving columns that vary in X_pending, blending raw [0,1] with empirical CDF ranks for non-binary features to handle skewed/log-spaced grids while leaving binary/one-hot columns intact.
+- Target transform applies C1 lower-tail log compression anchored at the median/upper spread to resist bad outliers without flattening peaks, falling back to maximin space-filling when all targets tie.
+- Surrogate averages multi-start MAP ARD Matern-5/2 and Matern-3/2 GPs with profiled GLS mean, analytically integrated IG(1.5,1.5) output scale, and dimension-scaled lengthscale priors (0.6*sqrt(d)).
+- Acquisition maximizes chunked, underflow-free BMA LogEI with Ordinary Kriging variance and denoised incumbents.
+
+PREDICTION: Dev mean should rise from 0.9109 to ~0.945-0.960 (beating the 0.936 GP-EI baseline on selection as well), with largest gains on plateaued/unseen-region tasks (D03 +0.10-0.20, D05 +0.15-0.25 via early maximin + smooth extrapolation) and multi-dimensional tasks (D02, D07, D11 +0.02-0.06) while staying near-optimal on already strong tasks (D06, D09, D10, D12) and <0.1s/decision. Hypothesis fails if high-d tasks degrade early due to ARD overfitting or if mean dev score drops below 0.935.

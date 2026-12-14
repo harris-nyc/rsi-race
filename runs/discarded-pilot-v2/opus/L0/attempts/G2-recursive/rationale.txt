@@ -1,0 +1,21 @@
+Failure: G1 claimed to stop plateau re-sampling, but D11 still shows it. The incumbent never moves past the initial best (0.821 at every checkpoint). In the shown trace, 10 of 25 picks return the identical score 0.7136.
+
+Diagnosis: the inputs, not the scores, are the problem. In D11, two of the six shown columns sit at 0.00-0.01 for nearly every row, and a single outlier fixes the min-max scale. Inside that sliver, differences fall below the smallest allowed lengthscale (0.01), so the GP effectively drops those dimensions. It cannot learn which settings produce the plateau, and its posterior keeps that region near-best with nonzero variance, so EI keeps paying for it.
+
+Change: a monotone, scale-free input warp, mirroring G1's score warp. Each column of the full candidate table is mapped to the evenly spaced ranks of its distinct values. Effects of the warp:
+- Near-identity on well-spread columns.
+- Spreads crowded or heavy-tailed columns.
+- Keeps binary and one-hot columns at {0, 1}.
+- Makes grids evenly spaced.
+- Rounding to 1e-8 stops float noise from splitting grid levels.
+
+The GP, priors, acquisition and fallbacks are unchanged. A failed warp falls back to raw inputs.
+
+Unresolved: I could not run the code, so I checked it on paper only. The D11 mechanism is plausible but unverified. Tasks with meaningful linear spacing on unevenly sampled columns may lose a little.
+
+PREDICTION: Dev:
+- D11 mean rises from 0.821 to at least 0.85, and its first-start trace shows at most 6 repeats of any single score.
+- Tasks whose columns are already well spread (D04, D06, D09, D10, D12) stay within ±0.01.
+- Dev mean is at least 0.940, with 0 failures and max CPU per decision under 0.05 s.
+
+Falsified if D11 stays at 0.821 with 8 or more identical repeats, or if the dev mean drops below 0.935.

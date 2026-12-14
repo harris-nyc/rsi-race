@@ -1,0 +1,86 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "ebdb800bd21d",
+ "parent_policy": "844d8cb9d762",
+ "active_strategy": "e553db97365b",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 241.96047962456942,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13730,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 26219,
+    "output_tokens_details": {
+     "thinking_tokens": 17902
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13730,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 26219,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 13730,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 13730
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6347305999999999,
+   "num_turns": 1,
+   "duration_api_ms": 240871
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797181341.3392231,
+  "request_chars": 25640,
+  "reply_chars": 18306,
+  "refusal": false
+ },
+ "proposed_policy": "ee8ed1e5ee19",
+ "proposed_strategy": "7661c4802644",
+ "rationale": "Failure: D03 (0.864) stays flat at 0.807 for trials 1-15 across starts.\n\nIn the trace, columns 2 and 6 are 0 in all 5 initial points and in every pick until trial 16. The stall breaks right after they are flipped: trial 18 reaches 0.989 with column 6 = 1.\n\nA column that is constant over the observed points gives the likelihood no information. Its lengthscale is pure prior, so the GP shrinks predictions for the other level toward the mean. Myopic EI keeps refining the explored slice, which here is a step-like plateau of tied 0.7574 scores.\n\nChange (component: coverage of zero-information columns; the item \"structure of categorical/conditional columns\" in the strategy):\n- A column qualifies if it is constant over the observed points and the fraction q of pending rows differing in it satisfies q \u00d7 (remaining trials) \u2265 1. That is, random search would expect to visit that slice at least once in the rest of the budget.\n- When a column qualifies, the pick is restricted to those rows. The one with the largest q wins.\n- The usual integrated-EI argmax chooses within the slice.\n- Each probe makes the column vary, so it cannot fire twice. Total probes are at most the number of such columns.\n- With no trigger, the code path and random-number use are identical to G4.\n- The restriction is honoured in every fallback.\n\nUnresolved:\n- The policy is untested, because no tools were allowed.\n- I cannot see whether D03's other starts share this pattern.\n- Unseen levels of categoricals that already ",
+ "prediction": "- Dev picks are identical to G4 on every decision where no observed-constant column qualifies. Tasks without such columns keep exactly their G4 scores.\n- D03's start-averaged incumbent at trial 5 rises above 0.807, and its task score rises by at least 0.03.\n- No new failures; max CPU per decision stays under 0.1 s.\n- Mean dev change is about +0.003 to +0.008, so held-out promotion is uncertain.",
+ "format_flags": [
+  "rationale trimmed from 1579 chars",
+  "researcher.md trimmed from 3191 chars"
+ ],
+ "dev_score": 0.9595871215503667,
+ "sel_score": 0.9536776326969031,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03731536666666667,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "ee8ed1e5ee19",
+   "strategy": "7661c4802644"
+  }
+ }
+}

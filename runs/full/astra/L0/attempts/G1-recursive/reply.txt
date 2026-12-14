@@ -1,0 +1,260 @@
+=== FILE: policy.py ===
+"""Sequential search by expected improvement under a shared covariance model."""
+
+import numpy as np
+from scipy.linalg import cholesky
+from scipy.linalg.lapack import dpotri
+from scipy.optimize import minimize
+from scipy.special import gammaln, ndtri, stdtr
+
+
+# A small residual variance allows nearby configurations to disagree.
+_NUGGET = 0.025
+# Prior degrees of freedom for the unknown response variance.
+_PRIOR_DF = 4.0
+# Matern 3/2 correlation with length scale one third of the feature range.
+_RATE = 3.0 * np.sqrt(3.0)
+
+# Bound the amount of work even on unusually large configuration tables.
+_MAX_ROWS = 24576
+_MAX_FEATURES = 256
+_PAIR_BUDGET = 10000000
+_BATCH = 2048
+
+
+def _targets(y):
+    """Blend relative score gaps with a tie-aware normal rank transform."""
+    if np.all(y == y[0]):
+        return np.zeros_like(y), True
+
+    raw = y / np.max(np.abs(y))
+    raw = raw - raw.min()
+    raw = raw - raw.mean()
+    raw = raw / max(np.sqrt(np.mean(raw * raw)), 1e-15)
+
+    below = np.sum(y[None, :] < y[:, None], axis=1)
+    equal = np.sum(y[None, :] == y[:, None], axis=1)
+    ranks = ndtri((below + 0.5 * equal) / len(y))
+    ranks -= ranks.mean()
+    ranks /= max(np.sqrt(np.mean(ranks * ranks)), 1e-15)
+
+    z = raw + ranks
+    z /= max(np.sqrt(np.mean(z * z)), 1e-15)
+    return z, False
+
+
+def _axis_kernel(a, b):
+    t = np.subtract.outer(a, b)
+    np.abs(t, out=t)
+    t *= _RATE
+    return (1.0 + t) * np.exp(-t)
+
+
+def _kernel(s):
+    # The first term shares evidence across individual features.
+    # The fourth power permits interactions and more localized effects.
+    s2 = s * s
+    return 0.5 * (s + s2 * s2)
+
+
+def _weights(theta):
+    w = np.exp(theta - np.max(theta))
+    return w / w.sum()
+
+
+def _factor(s):
+    c = _kernel(s)
+    c.flat[::len(c) + 1] += _NUGGET
+    lower = cholesky(c, lower=True, check_finite=False)
+    half_logdet = np.sum(np.log(np.diag(lower)))
+    inverse, info = dpotri(lower, lower=1)
+    if info != 0:
+        raise np.linalg.LinAlgError("Covariance inversion failed")
+    inverse = np.tril(inverse) + np.tril(inverse, -1).T
+    return inverse, half_logdet
+
+
+def _fit(parts, z, flat):
+    """Regularized feature relevance fit using only observed pairs."""
+    d, n, _ = parts.shape
+    df = n + _PRIOR_DF
+
+    def objective(theta):
+        w = _weights(theta)
+        s = np.einsum("h,hij->ij", w, parts, optimize=False)
+        inverse, half_logdet = _factor(s)
+        alpha = inverse @ z
+        scale_sum = _PRIOR_DF + z @ alpha
+
+        # Integrate out the response variance. A unit normal prior on
+        # log weights shrinks relevance toward equal weights.
+        value = (half_logdet + 0.5 * df * np.log(scale_sum)
+                 + 0.5 * np.dot(theta, theta))
+
+        g = 0.5 * (inverse - (df / scale_sum) * np.outer(alpha, alpha))
+        g *= 0.5 + 2.0 * s * s * s
+        dw = np.einsum("ij,hij->h", g, parts, optimize=False)
+        gradient = w * (dw - np.dot(w, dw)) + theta
+        return float(value), gradient
+
+    theta = np.zeros(d)
+    if not flat and d > 1:
+        result = minimize(
+            objective, theta, method="L-BFGS-B", jac=True,
+            bounds=[(-4.0, 4.0)] * d,
+            options={"maxiter": 12, "maxfun": 20, "maxls": 6,
+                     "ftol": 1e-6, "gtol": 1e-4}
+        )
+        if np.isfinite(result.fun) and np.all(np.isfinite(result.x)):
+            theta = result.x
+
+    w = _weights(theta)
+    s = np.einsum("h,hij->ij", w, parts, optimize=False)
+    inverse, _ = _factor(s)
+    alpha = inverse @ z
+    scale2 = (_PRIOR_DF + z @ alpha) / df
+    return w, inverse, alpha, scale2, df
+
+
+def _acquisition(x, observed, w, inverse, alpha, scale2, df, best, flat):
+    s = np.zeros((len(x), len(observed)))
+    for j in range(len(w)):
+        s += w[j] * _axis_kernel(x[:, j], observed[:, j])
+
+    cross = _kernel(s)
+    projected = np.einsum("ij,jk->ik", cross, inverse, optimize=False)
+    variance = 1.0 - np.einsum("ij,ij->i", projected, cross,
+                               optimize=False)
+    variance = np.maximum(variance, 1e-12)
+
+    # With identical responses there is no supported direction of
+    # improvement. Seek the least predictable available configuration.
+    if flat:
+        return variance
+
+    mean = np.einsum("ij,j->i", cross, alpha, optimize=False)
+    sigma = np.sqrt(scale2 * variance)
+    improvement = mean - best
+    t = improvement / sigma
+
+    # Expected positive improvement under the Student-t predictive law.
+    log_norm = (gammaln(0.5 * (df + 1.0)) - gammaln(0.5 * df)
+                - 0.5 * np.log(df * np.pi))
+    density = np.exp(log_norm - 0.5 * (df + 1.0)
+                     * np.log1p(t * t / df))
+    ei = (improvement * stdtr(df, t)
+          + sigma * ((df + t * t) / (df - 1.0)) * density)
+    return np.maximum(ei, 0.0)
+
+
+def suggest(X_observed, y_observed, X_pending, seed) -> int:
+    rng = np.random.default_rng(int(seed) % (1 << 64))
+    pending = np.asarray(X_pending)
+    observed = np.asarray(X_observed)
+    y = np.asarray(y_observed, dtype=float).reshape(-1)
+    m, d = pending.shape
+    n = len(y)
+
+    if m == 1:
+        return 0
+    if d == 0 or not np.all(np.isfinite(y)):
+        return int(rng.integers(m))
+
+    if d > _MAX_FEATURES:
+        columns = rng.choice(d, _MAX_FEATURES, replace=False)
+    else:
+        columns = np.arange(d)
+
+    count = min(m, _MAX_ROWS,
+                max(1, _PAIR_BUDGET // (n * len(columns))))
+    if count < m:
+        rows = rng.choice(m, count, replace=False)
+    else:
+        rows = np.arange(m)
+
+    xo = np.asarray(observed[:, columns], dtype=float)
+    xp = np.asarray(pending[np.ix_(rows, columns)], dtype=float)
+
+    # Constant columns carry no information about differences.
+    active = (np.maximum(xo.max(axis=0), xp.max(axis=0))
+              > np.minimum(xo.min(axis=0), xp.min(axis=0)))
+    if not np.any(active):
+        return int(rows[rng.integers(count)])
+    xo = xo[:, active]
+    xp = xp[:, active]
+
+    z, flat = _targets(y)
+    parts = np.empty((xo.shape[1], n, n))
+    for j in range(xo.shape[1]):
+        parts[j] = _axis_kernel(xo[:, j], xo[:, j])
+
+    try:
+        w, inverse, alpha, scale2, df = _fit(parts, z, flat)
+    except np.linalg.LinAlgError:
+        # Retain a deterministic coverage rule in case of numerical failure.
+        s = np.zeros((count, n))
+        for j in range(xo.shape[1]):
+            s += _axis_kernel(xp[:, j], xo[:, j])
+        return int(rows[np.argmin(s.max(axis=1))])
+
+    scores = np.empty(count)
+    best = float(z.max())
+    for start in range(0, count, _BATCH):
+        stop = min(start + _BATCH, count)
+        scores[start:stop] = _acquisition(
+            xp[start:stop], xo, w, inverse, alpha, scale2, df, best, flat
+        )
+
+    finite = np.isfinite(scores)
+    if not np.any(finite):
+        return int(rows[rng.integers(count)])
+    scores[~finite] = -np.inf
+    maximum = scores.max()
+    tolerance = 1e-12 * max(1.0, abs(maximum))
+    tied = np.flatnonzero(scores >= maximum - tolerance)
+    return int(rows[tied[rng.integers(len(tied))]])
+=== FILE: researcher.md ===
+# Research strategy
+
+Optimize average incumbent quality throughout the episode on unseen tasks. Preserve the interface, deterministic behavior and resource limits.
+
+## Diagnose the loss
+
+Check validity and worst-case decision cost first. Separate numerical failures and timeouts from unsuccessful choices.
+
+Compare early, middle and late incumbent gains. Estimate how much remaining score is available in each interval. Prioritize delays that affect many subsequent trials.
+
+Distinguish individual traces from averages across starts. A strong example can conceal a severe failure on other starts. Compare its early incumbent with the reported average before drawing conclusions. Treat rounded scores and coordinates as approximate.
+
+For a stalled trace, examine whether the observations distinguish candidates, whether the policy repeatedly samples a region with little remaining uncertainty, and whether it overlooks informative variation along individual features. Distinguish an initially flat response from a plateau reached after discovering a good region.
+
+## Make one revision
+
+State one failure mechanism and explain how the proposed change alters candidate ordering when that mechanism occurs. Identify an observable consequence that could disprove the explanation.
+
+Preserve successful behavior where possible. Consider the tradeoff between finding new promising regions and refining a known good one. Check how the proposed rule behaves with identical scores, a single exceptional score, conflicting nearby observations, irrelevant features and duplicate configurations.
+
+Use only information available at decision time. Avoid tuning to aliases, particular coordinates, score scales or the apparent identities of tasks.
+
+## Check feasibility
+
+Account separately for fitting on observed rows and scoring pending rows. Bound expensive work, temporary arrays and optimization iterations. Check numerical stability, deterministic tie handling and the mapping from candidate subsets back to original indices.
+
+When execution is unavailable, reason through the first decision, a flat history and the largest decision. Explicitly distinguish untested assumptions from measured results.
+
+## Evaluate and update
+
+Predict a quantitative change over a specified trial range and identify a plausible regression. Compare paired starts when available. Check whether an average gain comes from broad improvements or one exceptional task.
+
+A promotion result alone cannot identify which mechanism worked. Keep unresolved explanations provisional. Revise these instructions when the evidence reveals a recurring diagnostic or experimental blind spot.
+=== RATIONALE ===
+The current policy gives every candidate nearest to a top-scoring observation the same prediction. Random tie-breaking ignores both proximity and how thoroughly a region has been sampled. D03's first start spent all 25 decisions on two score levels without improving its incumbent. D05's illustrated start reached 0.842 immediately, yet its trial-one average was only 0.281. The successful example conceals substantial early-search losses.
+
+I replaced nearest-neighbor selection with expected improvement under a covariance model that shares evidence across individual features and their interactions. Regularized feature weights allow informative dimensions to gain influence. Predictive uncertainty rewards poorly explored configurations, including when all observed scores tie. Integrating over response variance accounts for uncertainty from the small sample.
+
+The strategy now explicitly checks whether individual traces represent the aggregate and distinguishes flat starts from later stalls.
+
+No execution was permitted. Runtime, numerical behavior and score gains remain unverified. The main risk is excessive exploration on noisy surfaces. Candidate subsampling also risks missing rare optima on unusually large tables.
+=== PREDICTION ===
+Across the same three development starts, I predict D05's mean trial-10 incumbent will exceed 0.55, compared with 0.438, and overall development score will exceed 0.918. A D05 trial-10 mean at or below 0.438 would contradict the predicted early-coverage benefit, even if the overall score improves.
+=== END ===

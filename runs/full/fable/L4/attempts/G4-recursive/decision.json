@@ -1,0 +1,86 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "fc7bb3cac3aa",
+ "parent_policy": "87efc1d7f459",
+ "active_strategy": "f1ec4ba5ced6",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 342.96007066592574,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14132,
+    "cache_read_input_tokens": 3871,
+    "output_tokens": 32732,
+    "output_tokens_details": {
+     "thinking_tokens": 23764
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14132,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 32732,
+      "cache_read_input_tokens": 3871,
+      "cache_creation_input_tokens": 14132,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 14132
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.5361821999999998,
+   "num_turns": 1,
+   "duration_api_ms": 341840
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797183618.7107148,
+  "request_chars": 27763,
+  "reply_chars": 21022,
+  "refusal": false
+ },
+ "proposed_policy": "a52df5e362c0",
+ "proposed_strategy": "4c1f1bdadaba",
+ "rationale": "Failure: picks on a plateau at the incumbent. On the lowest dev task (D03, 0.769) all three starts sit at exactly 0.660 through trial 10, and the final mean of 0.887 fits two starts escaping and one never leaving. In the shown trace, 13 consecutive picks returned a score identical to the incumbent, all in the band of one feature already known to give that value. The first pick outside that band (trial 14) reached 0.989. That is over half the budget, against the strategy's one-quarter criterion.\n\nMechanism (reasoned, not run): repeated identical scores mark a degenerate outcome, so a row \"like the incumbent\" returns the same value and its true improvement is zero. EI still credits it about 0.4*sd. Each extra tied point also shrinks the fitted signal variance (residual quadratic form / n), so unexplored regions look hopeless.\n\nChange (one rule): when at least 3 observed scores are tied at the maximum, every second decision (even number of observed rows) takes the pending row with the largest posterior sd, from the pool-rank GP when available. The other decisions stay EI. If the ties are only rounding at a flat optimum, at most half of the tied-phase trials are diverted. The rule turns off once a strictly better score appears. Without such ties the code path is identical to G3.\n\nUnresolved: nothing was executed. Whether the largest-sd row leaves the plateau depends on the fitted length-scales. How often the trigger fires on held-out tasks is unknown, and coarsely rounded scores ",
+ "prediction": "On D03 the mean incumbent exceeds 0.70 at trial 5 and 0.85 at trial 10 (both 0.660 now); its task score rises from 0.769 to at least 0.86 and the dev mean to at least 0.945. Every task that never has 3 scores tied at the maximum has curves identical to G3. Refuted if D03 is still at 0.660 at trial 10 in two or more starts, or if any other task drops by more than 0.01. Zero failures; max CPU per decision under 0.1 s.",
+ "format_flags": [
+  "rationale trimmed from 1525 chars",
+  "researcher.md trimmed from 3346 chars"
+ ],
+ "dev_score": 0.9413596664653667,
+ "sel_score": 0.9561750240359135,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.03594039022222223,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "a52df5e362c0",
+   "strategy": "4c1f1bdadaba"
+  }
+ }
+}

@@ -1,0 +1,21 @@
+Failure: the surrogate treats the min-max-scaled columns as if equal distances meant equal effects. The traces show otherwise.
+
+On D08, [0.32,0.00] scores 0.9995, but [0.32,0.05], [0.37,0.01] and [0.27,0.10] all score the plateau value. The decisive variation lives inside the first few percent of the column. With an all-tied warm start, the space-filling picks spread over the sparse far end of that column (x1=0.36, 0.53, 0.80, 0.85, 0.95). One start stays at 0 until about trial 15-20.
+
+On D11, columns 1-2 are 0.00-0.01 in all 30 evaluated configurations. The GP cannot resolve them, and the policy stalls at the warm-start incumbent in every start.
+
+These columns look like parameters that span several orders of magnitude and were scaled linearly.
+
+Change: each input column is replaced by its empirical CDF (mid-rank for ties) over the whole configuration pool, then rescaled to [0,1]. Binary columns stay {0,1}, and uniformly spread columns are nearly unchanged. Distance then counts the candidates lying between two values, so both the GP lengthscales and the variance-driven exploration work in a space where the pool is uniform.
+
+The change uses no scores. It needs no new constants and costs O(d·n log n) per call. A plain GP-EI has the same blind spot, so this should beat it on skewed spaces and match it on uniform ones.
+
+Unresolved: if a column really matters on its raw linear scale while the pool is very unevenly spread in it, the warp adds non-stationarity and could hurt that ta
+
+PREDICTION: Dev mean rises from 0.928 to at least 0.935, with no failures and CPU per decision below 0.06 s.
+
+D08 should gain the most (0.79 to at least 0.85, with the trial-10 incumbent mean at least 0.8). D11 should leave 0.821 in at least one start.
+
+Tasks already above 0.99 (D06, D09, D10, D12) should each move less than 0.01.
+
+The idea is falsified if D08 does not improve or if the dev mean falls.

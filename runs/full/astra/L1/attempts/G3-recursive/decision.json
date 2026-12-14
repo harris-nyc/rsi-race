@@ -1,0 +1,49 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "54979f595464",
+ "parent_policy": "29111a4ef3c7",
+ "active_strategy": "acdae4cab42e",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 100.27251062495634,
+  "usage": {
+   "input_tokens": 20761,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 6411,
+   "reasoning_output_tokens": 3350
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797179425.348192,
+  "request_chars": 19884,
+  "reply_chars": 12108,
+  "refusal": false
+ },
+ "proposed_policy": "1a07a372f35d",
+ "proposed_strategy": "a05570f96a5c",
+ "rationale": "D02 has a 0.130 final gap and 0.049 discovery delay. Its illustrated start scored 0.858, leaving about 0.803 for the other starts on average. On trials 2 and 3, configurations nearly identical in the six displayed coordinates scored 0.753 and 0.715. Two coordinates are hidden, so the full distance is uncertain.\n\nEvery existing kernel assumes the same small residual variance. If those locations were coincident, their rank-transformed contrast alone would force the fitted scale squared above 4 after trial 3. A local disagreement can therefore inflate uncertainty across the search space, encouraging costly exploration.\n\nI added one alternative residual regime with variance equal to half the spatial variance and prior probability 0.25. Observations determine its posterior weight. Its independent variation also enters expected improvement because the objective rewards recorded outcomes. The original kernels, response transformation and flat-response behavior remain intact.\n\nThis could oversmooth genuine sharp optima. It cannot improve decisions before any response contrast appears. The work cap counts both regimes, reducing candidate coverage on large inputs. Runtime and performance remain unverified because development tools were prohibited.",
+ "prediction": "On the same three D02 starts, I predict the mean incumbent at trial 10 will rise from 0.810 to at least 0.825 and the episode mean will exceed 0.830. An unchanged or lower trial-10 mean would contradict the proposed early benefit. I predict overall dev mean at least 0.9324 with zero policy failures.",
+ "format_flags": [],
+ "dev_score": 0.9271399398037969,
+ "sel_score": 0.9457393557296815,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.06041168755555556,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "1a07a372f35d",
+   "strategy": "a05570f96a5c"
+  }
+ }
+}

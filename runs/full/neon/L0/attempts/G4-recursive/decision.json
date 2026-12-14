@@ -1,0 +1,57 @@
+{
+ "step": "G4-recursive",
+ "gen": 4,
+ "branch": "recursive",
+ "request_sha": "dd49ea8a8ac3",
+ "parent_policy": "f8445b4e9d70",
+ "active_strategy": "12588903c133",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 592.1157169998623,
+  "usage": {
+   "usage": {
+    "input_tokens": 23353,
+    "output_tokens": 89634,
+    "thinking_tokens": 77344,
+    "cache_read_tokens": 0,
+    "total_tokens": 112987
+   },
+   "num_turns": 1,
+   "duration_seconds": 586.014166
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797141157.252734,
+  "request_chars": 32149,
+  "reply_chars": 34409,
+  "refusal": false
+ },
+ "proposed_policy": "506aa1b9272f",
+ "proposed_strategy": "997a7e3c177a",
+ "rationale": "Failure diagnosed: Most of G2's remaining regret comes from non-stationary, conditional/hierarchical, and flat-plateau landscapes (D02 0.856, D11 0.915, D07 0.924) where G2's surrogate family\u2014two stationary Euclidean ARD Matern GPs\u2014fails structurally:\n1. On flat plateaus (D11: 7 of the first 9 trials repeat y=0.7136 at x[3]>=0.50), a global lengthscale and output scale fitted to the active region inject phantom epistemic variance across irrelevant features on the plateau, keeping EI high there even under large stall margins.\n2. On conditional multi-branch spaces (D02: distinct branches activate x1, x3, or x6..x7), shared global lengthscales leak variance from features active in one branch into another, trapping exploitation around saturated local optima while stall margins throw trials into boundary corners.\n\nChange made: Augment G2's BMA-GP with a gap-randomized regression forest (active for k>=6) combined via exact out-of-sample Bayesian Stacking (Yao et al. 2018). Balanced OOB CV folds train trees that choose optimal variance-reducing splits over non-constant node features and sample thresholds uniformly inside each winning gap\u2014giving smooth uncertainty across unvisited gaps and near-zero epistemic variance on plateaus and saturated branches. Exact closed-form Ordinary Kriging LOO log-likelihoods and calibrated OOB forest log-likelihoods determine the mixture weight w_tree in [0, 0.95] under a GP-favoring prior (1.5*log(1-w)), separating epistemic from aleatoric variance i",
+ "prediction": "On dev and unseen held-out tasks with flat plateaus, cliffs, or conditional/hierarchical branches (e.g., D11 trials 3-15, D02 trials 7-25, D07 trials 5-20), stacking will assign substantial weight to the forest, cutting plateau/local-pocket stalls and lifting mean score on those tasks by ~0.01-0.04 while keeping smooth continuous tasks (D01, D04, D06, D08-D10, D12) within ~0.002 of G2 and max CPU under 0.15s. Hypothesis is falsified if forest OOB weighting destabilizes smooth tasks or fails to r",
+ "format_flags": [
+  "rationale trimmed from 1516 chars",
+  "prediction trimmed from 523 chars",
+  "researcher.md trimmed from 3216 chars"
+ ],
+ "dev_score": 0.9570305986587447,
+ "sel_score": 0.9485410125094219,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.07579832311111111,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "f8445b4e9d70",
+   "strategy": "12588903c133"
+  }
+ }
+}

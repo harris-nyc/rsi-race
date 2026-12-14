@@ -1,0 +1,85 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-fable-5-2",
+  "model_reported": [
+   "claude-fable-5-2"
+  ],
+  "effort": "high",
+  "duration_s": 274.11047112522647,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7483,
+    "cache_read_input_tokens": 3921,
+    "output_tokens": 27108,
+    "output_tokens_details": {
+     "thinking_tokens": 20660
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7483,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 27108,
+      "cache_read_input_tokens": 3921,
+      "cache_creation_input_tokens": 7483,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 7483
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 1.2048482,
+   "num_turns": 1,
+   "duration_api_ms": 272997
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797139452.305881,
+  "request_chars": 12372,
+  "reply_chars": 14378,
+  "refusal": false
+ },
+ "proposed_policy": "85d380aaf54f",
+ "proposed_strategy": "abd79f90cd6d",
+ "rationale": "Failure: the 1-NN rule has no uncertainty or trend. Every pending point whose nearest neighbour is the incumbent gets the same prediction, so the pick is a random draw from that cell. In the D03 trace it never improves on 0.660 across all 25 trials: it alternates between two known score levels and keeps sampling the region where feature 4 is above about 0.9, which had already returned the low value many times. In D05 it finds the optimum at trial 6 by chance, then spends trials 7\u201325 on a flat region; averaged over starts D05 is only 0.438 at trial 10. D02 and D11 plateau the same way.\n\nChange: replace the rule with Gaussian-process expected improvement.\n- **Kernel:** Matern-5/2 with a lengthscale per dimension.\n- **Fit:** MAP, by an isotropic grid plus fixed-count coordinate sweeps, with a lengthscale prior scaled by sqrt(d). No open-ended optimizer.\n- **Outputs:** low outliers clipped, then standardized.\n- **Acquisition:** EI over the best posterior mean; when all scores are equal it picks the highest-variance point.\n- **Safety:** any exception falls back to the old 1-NN rule.\n\nresearcher.md now asks for step-by-step trace reading, a check for silent fallback, and desk-checking code that cannot be run.\n\nUnresolved: no tools were permitted, so this code has never been executed. Correctness and timing (estimated under 0.1 s per decision) are desk-checked only. Constants come from general arguments, not tuning. If dev scores match the old policy on most tasks, suspect the fallb",
+ "prediction": "Dev mean rises from 0.911 to at least 0.930, with 0 failures and max CPU per decision under 0.3 s. The largest gains are on D03 (above 0.75, incumbent passing 0.660 before trial 15) and D05 (above 0.80). D02 and D11 end above their current 0.894 and 0.869 at trial 25. No task drops by more than 0.02. The idea is wrong if the dev mean is below 0.92 or D03 stays at or below 0.70. If CPU per decision stays near 0.001 s, the GP path is failing and falling back.",
+ "format_flags": [
+  "rationale trimmed from 1509 chars"
+ ],
+ "dev_score": 0.938228319010077,
+ "sel_score": 0.9532187593293489,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.007470594666666668,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "85d380aaf54f",
+   "strategy": "abd79f90cd6d"
+  }
+ }
+}

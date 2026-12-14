@@ -1,0 +1,9 @@
+The current fit assigns independent residual variance to recorded scores, but acquisition drops that variance when predicting whether a new recorded score will beat the incumbent. This disproportionately reduces expected improvement near well-observed, promising configurations.
+
+D02 and D11 contribute about 66% of development shortfall. On the displayed D11 start, seven of trials 12–24 had fourth coordinate at least 0.45, all scoring 0.7136, below the trial-10 incumbent of 0.7238. On D02, the displayed coordinates of trials 5 and 8 coincide despite a 0.034 score difference. Hidden coordinates limit conclusions about residual variation.
+
+I propagate the fitted residual into the predictive Student-t scale. Everything else remains unchanged. With four degrees of freedom, unit common scale and residual variance 0.09, a candidate with zero mean gap and latent variance 0.09 gains expected improvement from 0.150 to 0.212. A competitor with mean gap -1 and variance 1 moves from 0.171 to approximately 0.187. Their ordering reverses.
+
+The unresolved risk is that residual variance reflects model error or varies locally. The change could then overexploit a misleading incumbent. No execution was permitted, so performance and runtime remain unverified.
+
+PREDICTION: Untested. On identical nonflat development histories from trials 6–25, I predict at least 5% of choices change, with lower latent variance for at least 75% of changed choices. Across the 36 full development episodes, I predict mean score above 0.9650. A shift toward lower variance without a score gain would weaken the exploitation hypothesis.

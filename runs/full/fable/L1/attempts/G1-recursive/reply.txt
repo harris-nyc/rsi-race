@@ -1,0 +1,375 @@
+=== FILE: policy.py ===
+"""Generation 1 search policy: Gaussian-process surrogate with expected improvement.
+
+Replaces the 1-nearest-neighbour / epsilon-greedy rule. The old rule had no notion of
+uncertainty: when many observed scores tie (plateaus, two-valued tasks, a constant warm
+start) its prediction is the same for most of the pool and the choice degenerates to a
+random draw near already-tried points.
+
+Pipeline per decision (NumPy / SciPy only, deterministic given the seed):
+  1. Scores: soft-compress the low tail (monotone, scale-free), then standardize.
+     Very bad runs stay "bad" but no longer dominate the score scale.
+  2. Surrogate: zero-mean GP, Matern-5/2 kernel with one lengthscale per feature (ARD),
+     unit signal variance, learned noise. Hyperparameters by MAP (L-BFGS-B, analytic
+     gradient, two starts, hard iteration caps) with weak log-normal priors.
+  3. Acquisition: log expected improvement over the best observed score, evaluated on
+     every pending configuration in chunks (cost linear in pending rows).
+  4. Degenerate case (all observed scores equal): pick the pending configuration
+     farthest from everything tried (space-filling), since no trend exists yet.
+  5. Any numerical failure falls back to the previous nearest-neighbour rule, then to a
+     seeded random index, so a valid index is always returned.
+
+Constants (reasons do not depend on the development tasks):
+  LS_CENTER  0.5*sqrt(d): random points in the unit cube are about 0.41*sqrt(d) apart,
+             so the prior makes typical pairs moderately correlated.
+  NOISE_MU   -4 (log variance, about 2% of score variance): small, lets ties and rough
+             spots be absorbed instead of forcing tiny lengthscales.
+  LOW_TAIL   3: scores more than 3 x (best - median) below the median are compressed.
+"""
+import math
+
+import numpy as np
+from scipy.linalg import cho_solve, solve_triangular
+from scipy.optimize import minimize
+from scipy.special import ndtr
+
+LOW_TAIL = 3.0
+LS_CENTER = 0.5
+LS_SIGMA = 1.0
+LS_MIN = 0.05
+LS_MAX = 20.0
+NOISE_MU = -4.0
+NOISE_SIGMA = 1.0
+NOISE_MIN = 1e-6
+NOISE_MAX = 1.0
+JITTER = 1e-8
+CHUNK = 16384
+MAX_CAND = 150000
+OPT_MAXITER = 40
+OPT_MAXFUN = 80
+
+SQRT5 = math.sqrt(5.0)
+SQRT2PI = math.sqrt(2.0 * math.pi)
+LOG_SQRT2PI = math.log(SQRT2PI)
+BIG = 1e25
+
+
+def _warp_y(y):
+    """Monotone, scale-free score transform. Returns standardized scores or None if constant."""
+    y = np.array(y, dtype=float).ravel()
+    finite = np.isfinite(y)
+    if not finite.all():
+        if finite.any():
+            y[~finite] = y[finite].min()
+        else:
+            return None
+    top = float(y.max())
+    bot = float(y.min())
+    scale = max(abs(top), abs(bot), 1e-300)
+    if (top - bot) <= 1e-12 * scale:
+        return None
+    sd = float(y.std())
+    if not (sd > 0.0):
+        return None
+    med = float(np.median(y))
+    spread = top - med
+    if spread <= 1e-9 * sd:
+        spread = sd
+    lo = med - LOW_TAIL * spread
+    below = y < lo
+    if below.any():
+        y[below] = lo - spread * np.log1p((lo - y[below]) / spread)
+    mu = float(y.mean())
+    sd2 = float(y.std())
+    if not (sd2 > 0.0) or not np.isfinite(sd2):
+        return None
+    z = (y - mu) / sd2
+    if not np.all(np.isfinite(z)):
+        return None
+    return z
+
+
+def _matern(r2):
+    u = SQRT5 * np.sqrt(np.maximum(r2, 0.0))
+    return (1.0 + u + u * u / 3.0) * np.exp(-u)
+
+
+def _nll(theta, D, y, mu_l):
+    """Negative log posterior (up to a constant) and its gradient.
+
+    theta = [log lengthscale_1..d, log noise variance]; D has shape (d, k, k) holding
+    per-feature squared differences between observed points.
+    """
+    d = D.shape[0]
+    k = y.shape[0]
+    ll = theta[:d]
+    ln = float(theta[d])
+    w = np.exp(-2.0 * ll)
+    r2 = np.tensordot(w, D, axes=([0], [0]))
+    u = SQRT5 * np.sqrt(np.maximum(r2, 0.0))
+    e = np.exp(-u)
+    K = (1.0 + u + u * u / 3.0) * e
+    noise = math.exp(ln)
+    eye = np.eye(k)
+    try:
+        L = np.linalg.cholesky(K + (noise + JITTER) * eye)
+    except np.linalg.LinAlgError:
+        return BIG, np.zeros_like(theta)
+    alpha = cho_solve((L, True), y, check_finite=False)
+    Kinv = cho_solve((L, True), eye, check_finite=False)
+    val = 0.5 * float(y @ alpha) + float(np.log(np.diag(L)).sum())
+    G = np.outer(alpha, alpha) - Kinv
+    Kr = -(5.0 / 6.0) * (1.0 + u) * e
+    M = G * Kr
+    g_l = w * np.tensordot(D, M, axes=([1, 2], [0, 1]))
+    g_n = -0.5 * noise * float(np.trace(G))
+    zl = (ll - mu_l) / LS_SIGMA
+    zn = (ln - NOISE_MU) / NOISE_SIGMA
+    val += 0.5 * float(zl @ zl) + 0.5 * zn * zn
+    grad = np.empty(d + 1, dtype=float)
+    grad[:d] = g_l + zl / LS_SIGMA
+    grad[d] = g_n + zn / NOISE_SIGMA
+    if not np.isfinite(val) or not np.all(np.isfinite(grad)):
+        return BIG, np.zeros_like(theta)
+    return float(val), grad
+
+
+def _fit(Xo, y):
+    """MAP hyperparameters; always returns a finite theta inside the bounds."""
+    k, d = Xo.shape
+    XT = Xo.T
+    diff = XT[:, :, None] - XT[:, None, :]
+    D = diff * diff
+    sqrt_d = math.sqrt(d)
+    mu_l = math.log(LS_CENTER * sqrt_d)
+    lo_l = math.log(LS_MIN)
+    hi_l = math.log(LS_MAX * sqrt_d)
+    lo_n = math.log(NOISE_MIN)
+    hi_n = math.log(NOISE_MAX)
+    bounds = [(lo_l, hi_l)] * d + [(lo_n, hi_n)]
+    lower = np.array([b[0] for b in bounds], dtype=float)
+    upper = np.array([b[1] for b in bounds], dtype=float)
+
+    t0 = np.empty(d + 1, dtype=float)
+    t0[:d] = mu_l
+    t0[d] = NOISE_MU
+    t1 = np.empty(d + 1, dtype=float)
+    t1[:d] = mu_l - 1.0
+    t1[d] = NOISE_MU - 2.0
+    starts = [np.clip(t0, lower, upper), np.clip(t1, lower, upper)]
+
+    best_f = None
+    best_t = starts[0].copy()
+    for s in starts:
+        try:
+            res = minimize(_nll, s, args=(D, y, mu_l), jac=True, method="L-BFGS-B",
+                           bounds=bounds,
+                           options={"maxiter": OPT_MAXITER, "maxfun": OPT_MAXFUN})
+            th = np.clip(np.asarray(res.x, dtype=float), lower, upper)
+        except Exception:
+            th = s.copy()
+        if not np.all(np.isfinite(th)):
+            continue
+        f, _ = _nll(th, D, y, mu_l)
+        if not np.isfinite(f) or f >= BIG:
+            continue
+        if best_f is None or f < best_f:
+            best_f = f
+            best_t = th
+    return best_t
+
+
+def _posterior(Xo, y, Xc, theta):
+    """Posterior mean and latent variance at candidate rows Xc (chunked, linear in rows)."""
+    k, d = Xo.shape
+    inv_l = np.exp(-theta[:d])
+    noise = math.exp(float(theta[d]))
+    A = Xo * inv_l
+    dA = A[:, None, :] - A[None, :, :]
+    K = _matern((dA * dA).sum(-1))
+    eye = np.eye(k)
+    L = None
+    for jit in (JITTER, 1e-6, 1e-4, 1e-2):
+        try:
+            L = np.linalg.cholesky(K + (noise + jit) * eye)
+            break
+        except np.linalg.LinAlgError:
+            L = None
+    if L is None:
+        raise np.linalg.LinAlgError("kernel matrix not positive definite")
+    alpha = cho_solve((L, True), y, check_finite=False)
+    a2 = (A * A).sum(1)
+    m = Xc.shape[0]
+    mu = np.empty(m, dtype=float)
+    var = np.empty(m, dtype=float)
+    for s in range(0, m, CHUNK):
+        t = min(s + CHUNK, m)
+        B = Xc[s:t] * inv_l
+        r2 = (B * B).sum(1)[:, None] + a2[None, :] - 2.0 * (B @ A.T)
+        Ks = _matern(r2)
+        mu[s:t] = Ks @ alpha
+        V = solve_triangular(L, Ks.T, lower=True, check_finite=False)
+        var[s:t] = 1.0 - (V * V).sum(0)
+    var = np.maximum(var, 1e-10)
+    return mu, var
+
+
+def _log_ei(mu, sigma, best):
+    """Numerically stable log expected improvement (maximization)."""
+    z = (mu - best) / sigma
+    out = np.empty_like(z)
+    hi = z > -6.0
+    if hi.any():
+        zh = z[hi]
+        h = np.exp(-0.5 * zh * zh) / SQRT2PI + zh * ndtr(zh)
+        out[hi] = np.log(np.maximum(h, 1e-300))
+    lo = ~hi
+    if lo.any():
+        zl = z[lo]
+        z2 = zl * zl
+        iz2 = 1.0 / z2
+        out[lo] = -0.5 * z2 - LOG_SQRT2PI - np.log(z2) + np.log1p(-3.0 * iz2 + 15.0 * iz2 * iz2)
+    return out + np.log(sigma)
+
+
+def _min_sqdist(Xc, Xo):
+    m = Xc.shape[0]
+    out = np.empty(m, dtype=float)
+    o2 = (Xo * Xo).sum(1)
+    for s in range(0, m, CHUNK):
+        t = min(s + CHUNK, m)
+        B = Xc[s:t]
+        d2 = (B * B).sum(1)[:, None] + o2[None, :] - 2.0 * (B @ Xo.T)
+        out[s:t] = d2.min(axis=1)
+    return np.maximum(out, 0.0)
+
+
+def _clean(X):
+    X = np.asarray(X, dtype=float)
+    if not np.all(np.isfinite(X)):
+        X = np.nan_to_num(X, nan=0.5, posinf=1.0, neginf=0.0)
+    return X
+
+
+def _gp_suggest(Xo, y, Xp, rng):
+    m, d = Xp.shape
+    if m > MAX_CAND:
+        cand = np.sort(rng.choice(m, size=MAX_CAND, replace=False))
+        Xc = Xp[cand]
+    else:
+        cand = None
+        Xc = Xp
+
+    z = _warp_y(y)
+    if z is None or d == 0:
+        # No trend information yet: go where we know least (farthest from all tried points).
+        score = _min_sqdist(Xc, Xo)
+        score = score + 1e-9 * rng.random(score.shape[0])
+        j = int(np.argmax(score))
+        return j if cand is None else int(cand[j])
+
+    theta = _fit(Xo, z)
+    mu, var = _posterior(Xo, z, Xc, theta)
+    sigma = np.sqrt(var)
+    acq = _log_ei(mu, sigma, float(z.max()))
+    ok = np.isfinite(acq)
+    if not ok.any():
+        raise ValueError("no finite acquisition value")
+    acq = np.where(ok, acq, -np.inf)
+    acq = acq + 1e-9 * rng.random(acq.shape[0])
+    j = int(np.argmax(acq))
+    return j if cand is None else int(cand[j])
+
+
+def _nearest_fallback(Xo, y, Xp, rng):
+    d2 = (Xp * Xp).sum(1)[:, None] + (Xo * Xo).sum(1)[None, :] - 2.0 * (Xp @ Xo.T)
+    pred = y[np.argmin(d2, axis=1)]
+    pred = pred + 1e-12 * rng.random(len(pred))
+    return int(np.argmax(pred))
+
+
+def suggest(X_observed, y_observed, X_pending, seed):
+    rng = np.random.default_rng(seed)
+    Xp = np.asarray(X_pending, dtype=float)
+    m = int(Xp.shape[0])
+    if m <= 1:
+        return 0
+    try:
+        if Xp.ndim != 2:
+            Xp = Xp.reshape(m, -1)
+        Xp = _clean(Xp)
+        y = np.asarray(y_observed, dtype=float).ravel()
+        Xo = np.asarray(X_observed, dtype=float)
+        Xo = _clean(Xo.reshape(Xo.shape[0], -1))
+        k = min(Xo.shape[0], y.shape[0])
+        Xo = Xo[:k]
+        y = y[:k]
+    except Exception:
+        return int(rng.integers(m))
+    try:
+        idx = int(_gp_suggest(Xo, y, Xp, rng))
+        if 0 <= idx < m:
+            return idx
+    except Exception:
+        pass
+    try:
+        yf = np.where(np.isfinite(y), y, -np.inf)
+        idx = _nearest_fallback(Xo, yf, Xp, rng)
+        if 0 <= idx < m:
+            return idx
+    except Exception:
+        pass
+    return int(rng.integers(m))
+=== FILE: researcher.md ===
+# Research strategy (G1)
+
+Goal of each revision: raise the average anytime score on unseen tasks, not on the traces you were shown.
+
+0. Read the fixed rules first.
+   - Note which tools are allowed. If you cannot execute code, only make changes you can verify by reading: use well-understood components, write out the maths for every gradient or closed form, check array shapes line by line, cap every loop and optimizer, and keep a fallback chain that always returns a valid index.
+   - Say plainly in the rationale what was not executed or tested.
+
+1. Diagnose before editing.
+   - Find where the policy loses ground: early trials, late stalls, or task shapes (pool size, dimension, flat vs peaked scores).
+   - In every trace, check the score scale: constant warm start, many tied scores, very small score ranges, extreme low outliers, repeated picks next to already-tried points. Ask what the policy's rule degenerates to in each case.
+   - Separate failures (crash, timeout, invalid index) from weak choices. Fix failures first.
+   - Look at per-task scores, not only the mean. A change that helps a few tasks a lot and hurts many a little is usually overfit.
+
+2. Form one hypothesis and make one coherent change.
+   - State the mechanism: why should this find good configurations earlier?
+   - Compare against the reference methods named in the evidence. A revision needs a stated reason to match or beat the strongest standard one.
+   - Prefer changes that generalize: surrogate calibration, exploration that decays as evidence grows, robust handling of ties, outliers, one-hot columns and duplicates.
+   - Give every constant a reason that does not depend on the shown tasks. Never tune to them.
+
+3. Use the promotion signal.
+   - If the last revision was promoted: keep its structure and test one component at a time (score transform, lengthscale prior, noise prior, acquisition rule, degenerate-case rule). Change the component the per-task evidence points at.
+   - If it was not promoted: do not add machinery. Find the tasks where it lost to its predecessor, remove or simplify the responsible component, and check whether its prediction failed.
+   - If a prediction failed, say so and name the wrong assumption.
+
+4. Respect the budget.
+   - Count worst-case work for the largest pending set. Keep cost linear in pending rows, process large pools in chunks, cap optimizer iterations. Stay far below the CPU limit; library start-up and threading may be charged to you.
+   - Keep the code deterministic given the seed.
+
+5. Make a checkable prediction.
+   - Name the tasks or trial ranges that should improve, by roughly how much, the largest acceptable drop on any task, and the result that would show the idea was wrong.
+
+6. Change these instructions only where the evidence shows the process itself failed. Keep them general, short and free of task-specific facts.
+=== RATIONALE ===
+Failure: the 1-nearest-neighbour rule has no uncertainty and no trend model. When observed scores tie, its prediction is identical across most of the pool and the pick becomes a random draw near tried points. The two-valued task sat at 0.660 for 15+ trials while re-sampling both plateaus. The task with a constant warm start averaged 0.28 to 0.44 for ten trials. Two other tasks stalled below 0.90.
+
+Change: one coherent replacement, a calibrated GP surrogate with expected improvement.
+- Scores: low tail soft-compressed, then standardized.
+- Model: Matern-5/2 ARD GP, MAP hyperparameters under weak priors (lengthscale centred at 0.5*sqrt(d), small learned noise), L-BFGS-B with analytic gradients, two starts, capped iterations.
+- Acquisition: stable log-EI over all pending rows, chunked.
+- Constant scores: farthest-point pick.
+- Any numerical error falls back to the old rule, then to a seeded random index.
+
+Strategy file: adds a tools-and-verification step, a score-scale pathology check, use of the binary promotion signal (ablate if promoted, simplify if not), and worst-case cost counting.
+
+Unresolved:
+- No tools were allowed, so this code was never executed. Correctness rests on reading alone. A bug in the GP path would silently drop to the old rule.
+- Prior centres and LOW_TAIL are reasoned, not tuned.
+- I do not know whether SciPy import time or BLAS thread time is charged per decision. Expected cost is under 0.1 s for 10k pending rows.
+=== PREDICTION ===
+Dev mean rises from 0.911 to at least 0.93, with 0 failures and max CPU per decision under 0.3 s. Largest gains: D03 (to 0.75 or more, leaving the 0.660 plateau before trial 15), D05 and D11 (each +0.03 or more). No task drops by more than 0.02. The idea is wrong if the dev mean stays under 0.92 or D03 stays at or below 0.70. If per-task scores match the old policy exactly, the GP path is failing and the fallback is running.
+=== END ===

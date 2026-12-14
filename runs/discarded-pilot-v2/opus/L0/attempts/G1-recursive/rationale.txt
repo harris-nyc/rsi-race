@@ -1,0 +1,22 @@
+Failure: the 1-NN greedy policy cannot separate "predicted as good as the incumbent" from "likely to beat it", because it has no uncertainty estimate.
+
+- In D03 (first start), 10 of the 25 picks re-landed on the 0.7574 plateau and 11 on the 0.5755 level. The incumbent stayed at 0.660 normalized for the whole episode, and across starts D03 mean incumbent stays at 0.660 through trial 15.
+- D05 shows the same pattern: tiny score differences, and many picks returning the base value.
+
+The 10% random moves were too rare and undirected to escape.
+
+Change: replace 1-NN with a Gaussian-process surrogate and log expected improvement.
+- Rank-to-normal warping of scores makes the policy scale-free and robust to ties and outliers.
+- Matern-5/2 ARD kernel, MAP-fitted with analytic gradients. The lengthscale prior median scales as 0.5*sqrt(d) because unit-cube distances grow with sqrt(d).
+- Tried plateau regions get near-zero improvement value, so exploration goes to uncertain regions and decays as evidence grows.
+- Epsilon-random moves are removed.
+- Every numerical failure falls back to the old 1-NN rule, then to a random valid index.
+
+Unresolved: I wrote this code without running it (no tools allowed). The gradients, timing (estimated well under 0.1 s per decision) and the fallback path are unverified.
+
+PREDICTION: - Dev mean rises from 0.911 to at least 0.925, with 0 failures and max CPU under 0.3 s per decision.
+- D03 mean rises above 0.70 and its incumbent leaves 0.660 before trial 20 in at least 2 of 3 starts.
+- D05 rises above 0.80.
+- Already-high tasks (D06, D09, D10) drop by at most 0.01.
+
+The idea is falsified if D03 stays flat at 0.660, or if the dev mean falls below 0.911.

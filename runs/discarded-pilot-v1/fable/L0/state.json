@@ -1,0 +1,78 @@
+{
+ "model": "fable",
+ "lineage": 0,
+ "manifest_sha": "4086565d345e105478a9c4c8694194a00e79a295f204fd923d1a9a8d2690ff99",
+ "threshold": 0.001,
+ "g0": {
+  "policy": "97bd18b5d60b",
+  "strategy": "7ec6c6ebec18",
+  "sel_score": 0.9310821895566821
+ },
+ "branches": {
+  "recursive": {
+   "policy": "97bd18b5d60b",
+   "strategy": "7ec6c6ebec18",
+   "sel_score": 0.9310821895566821,
+   "history": [
+    {
+     "gen": 1,
+     "status": "invalid"
+    },
+    {
+     "gen": 2,
+     "status": "invalid"
+    }
+   ],
+   "last_attempt": {
+    "status": "invalid",
+    "reason": "rejected before running: researcher.md is 3019 chars (limit 3000)",
+    "dev": null
+   },
+   "effective_changes": 0,
+   "strategy_activations": 0,
+   "attempt_notes": [
+    {
+     "gen": 1,
+     "status": "invalid",
+     "rationale": "",
+     "prediction": "",
+     "dev_score": null
+    },
+    {
+     "gen": 2,
+     "status": "invalid",
+     "rationale": "",
+     "prediction": "",
+     "dev_score": null
+    }
+   ],
+   "accepted_by_gen": {
+    "1": {
+     "policy": "97bd18b5d60b",
+     "strategy": "7ec6c6ebec18"
+    },
+    "2": {
+     "policy": "97bd18b5d60b",
+     "strategy": "7ec6c6ebec18"
+    }
+   }
+  }
+ },
+ "done": [
+  "G1-recursive",
+  "G2-recursive"
+ ],
+ "files": {
+  "97bd18b5d60b": "\"\"\"Generation 0 search policy (identical starting point for every lab).\n\nNearest-neighbour greedy search with random exploration, NumPy only.\n\n  * With probability EPS, try a random untried configuration (exploration).\n  * Otherwise predict each untried configuration's score as the score of its nearest tried\n    configuration (1-nearest-neighbour), and try the one with the highest prediction.\n\nDeliberately simple and recognizable. On development + selection tasks (25 decisions) it scores\n0.925: above random search (0.905), level with an ExtraTrees ensemble (0.926) and below\nGaussian-process expected improvement (0.936), so a rewrite has to beat standard Bayesian\noptimization to show a gain over the frozen baselines. (Other settings of this family scored\n0.923-0.931, within noise; 0.1 was fixed before any model call.)\n\nConstant (fixed before any model call, not tuned):\n  EPS = 0.1   share of decisions that explore at random\n\"\"\"\nimport numpy as np\n\nEPS = 0.1\n\n\ndef suggest(X_observed, y_observed, X_pending, seed):\n    rng = np.random.default_rng(seed)\n    if rng.random() < EPS:\n        return int(rng.integers(len(X_pending)))\n    Xo = np.asarray(X_observed, dtype=float)\n    Xp = np.asarray(X_pending, dtype=float)\n    y = np.asarray(y_observed, dtype=float)\n    d = (Xp * Xp).sum(1)[:, None] + (Xo * Xo).sum(1)[None, :] - 2.0 * Xp @ Xo.T\n    pred = y[np.argmin(d, axis=1)]\n    pred = pred + 1e-12 * rng.random(len(pred))      # deterministic tie-break\n    return int(np.argmax(pred))\n",
+  "7ec6c6ebec18": "# Research strategy (G0)\n\nGoal of each revision: raise the average anytime score on unseen tasks, not on the traces you were shown.\n\n1. Diagnose before editing.\n   - Find where the current policy loses ground: early trials (weak first picks after the warm start), late trials (stalls near a local optimum), or specific task shapes (many vs few configurations, many vs few dimensions, flat vs peaked score distributions).\n   - Separate failures (crashes, timeouts, invalid indices) from weak choices. Fix failures first.\n   - Look at per-task scores, not only the mean. A change that helps a few tasks a lot and hurts many a little is usually overfit.\n\n2. Form one hypothesis and make one coherent change.\n   - State the mechanism: why should this choice find good configurations earlier?\n   - Prefer changes that generalize across search spaces: better surrogate calibration, sensible exploration that decays as evidence grows, robust handling of ties, outliers, categorical one-hot columns and duplicate configurations.\n   - Avoid tuning constants to the shown tasks. If you change a constant, give a reason that does not depend on these specific tasks.\n\n3. Respect the budget.\n   - Each decision must finish well within the CPU limit for the largest pending set. Cost grows with pending rows times observed rows; keep it linear in pending rows.\n   - Keep the code deterministic given the seed.\n\n4. Make a checkable prediction.\n   - Say which tasks or trial ranges should improve and roughly by how much, and what result would show the idea was wrong.\n\n5. Improve these instructions only where the evidence shows the process itself failed (for example, a repeated failure mode the strategy did not prompt you to check). Keep them general, short and free of task-specific facts.\n"
+ },
+ "flags": {
+  "model_switch": false,
+  "tool_use": 0,
+  "refusals": 0,
+  "infra_retries": 0,
+  "interrupted": 0
+ },
+ "simulated": false,
+ "created": 1797136738.6620312
+}

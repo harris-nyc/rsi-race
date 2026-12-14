@@ -1,0 +1,49 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 220.27453975006938,
+  "usage": {
+   "input_tokens": 19258,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 9158,
+   "reasoning_output_tokens": 6301
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177285.447971,
+  "request_chars": 12372,
+  "reply_chars": 11298,
+  "refusal": false
+ },
+ "proposed_policy": "29111a4ef3c7",
+ "proposed_strategy": "acdae4cab42e",
+ "rationale": "The nearest-neighbour policy gives every candidate in a winning region the same prediction, then breaks ties randomly. This can repeatedly sample dense regions despite little progress. On D03 the first start never improved, and its first 20 choices all had fourth-coordinate values above 0.5. Across starts the incumbent stayed at 0.660 through trial 15. D05 also shows why a single successful trace can mislead. Its displayed episode scored 0.968 while the other two averaged approximately 0.551.\n\nI replaced the decision rule with Bayesian expected improvement averaged over joint, additive and coordinate-focused covariance hypotheses. Observed outcomes determine their relative weights. This allows evidence along one coordinate to guide search across otherwise dissimilar configurations. Midranks handle score scales and ties, while predictive uncertainty directs search when all scores agree.\n\nThe strategy now explicitly separates discovery delay from terminal shortfall and checks trace representativeness.\n\nNo execution was permitted. Runtime and gains remain unverified. Coordinate-focused hypotheses could overvalue incidental correlations, and the work cap subsamples unusually large inputs.",
+ "prediction": "On the same development starts, I predict D03's mean trial-15 incumbent will reach at least 0.690 and the overall episode mean will exceed 0.915 without failures. An unchanged D03 plateau through trial 15 would contradict the proposed improvement in early exploration.",
+ "format_flags": [],
+ "dev_score": 0.9324087659989893,
+ "sel_score": 0.9400711810137995,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.05929475822222222,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "29111a4ef3c7",
+   "strategy": "acdae4cab42e"
+  }
+ }
+}

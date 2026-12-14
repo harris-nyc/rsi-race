@@ -1,0 +1,51 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "7046c6e1ee72",
+ "parent_policy": "b557de9429f6",
+ "active_strategy": "0857868d36fa",
+ "client": {
+  "client": "codex",
+  "client_version": "codex-cli 0.177.4",
+  "model_requested": "gpt-6.3-astra",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 180.36334408307448,
+  "usage": {
+   "input_tokens": 22334,
+   "cached_input_tokens": 10752,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 9609,
+   "reasoning_output_tokens": 5811
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178838.846854,
+  "request_chars": 23051,
+  "reply_chars": 15671,
+  "refusal": false
+ },
+ "proposed_policy": "eba8c36db4d0",
+ "proposed_strategy": "de78bcac6a06",
+ "rationale": "D02 and D11 account for about 64% of the total development shortfall. D02's traced start is representative of its mean. It found 0.847 at trial 2 and never improved. In 12 of the remaining 23 trials, its first coordinate was at most 0.01 or at least 0.99 at displayed precision. D11's trace is considerably better than its average, limiting what it explains.\n\nMy hypothesis is that the smooth covariance can extrapolate local trends too confidently and undervalue nearby alternatives when performance changes sharply. Hidden coordinates and pool composition are competing explanations.\n\nI added a regularized, learned mixture of smooth and exponential correlations, shared across the existing additive and joint components. Both correlations match at one fitted length. At one tenth of that length, an equal mixture reduces correlation from approximately 0.992 to 0.965, allowing more local uncertainty. The acquisition, target transform and flat-score behavior remain unchanged.\n\nThe risk is weaker exploitation of genuinely smooth objectives. The added exponential evaluations and analytic gradients are untested under the tool restriction. The existing work and memory caps remain in place.",
+ "prediction": "Untested. On the same D02 traced start, I predict at most 9 of trials 3\u201325 at the specified first-coordinate extremes, down from 12. Across all starts of D02 and D11, I predict a mean trial-15 incumbent above 0.870, versus 0.861 currently. Reduced boundary concentration without a score gain would weaken the proposed mechanism.",
+ "format_flags": [
+  "researcher.md trimmed from 3101 chars"
+ ],
+ "dev_score": 0.964452774027774,
+ "sel_score": 0.9508088307093492,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.035756552,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "eba8c36db4d0",
+   "strategy": "de78bcac6a06"
+  }
+ }
+}

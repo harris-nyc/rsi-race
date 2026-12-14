@@ -1,0 +1,83 @@
+{
+ "step": "G1-recursive",
+ "gen": 1,
+ "branch": "recursive",
+ "request_sha": "76cfe90669c8",
+ "parent_policy": "97bd18b5d60b",
+ "active_strategy": "7ec6c6ebec18",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 221.0660886252299,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8714,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 24576,
+    "output_tokens_details": {
+     "thinking_tokens": 19033
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8714,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 24576,
+      "cache_read_input_tokens": 649,
+      "cache_creation_input_tokens": 8714,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 8714
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.5613698,
+   "num_turns": 1,
+   "duration_api_ms": 220160
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797177007.1065118,
+  "request_chars": 12372,
+  "reply_chars": 12472,
+  "refusal": false
+ },
+ "proposed_policy": "3bb7792f0a1f",
+ "proposed_strategy": "196c5229f510",
+ "rationale": "Failure: G0's 1-NN surrogate has no uncertainty. When the best observed scores tie, predictions tie and it resamples neighbours of tied incumbents. D03 is a two-level step table: the incumbent sits at 0.660 from trial 1 to 15 while it alternates between the two known levels. D05 has an all-equal warm start: mean incumbent is 0.44 at trial 10 (one start reached 0.968, so it is high variance). Its 10% random steps are too rare and undirected to escape.\n\nChange: replace greedy point prediction with an uncertainty-aware model:\n- a Gaussian-copula rank transform of scores\n- a Matern-5/2 GP with ARD lengthscales fit by marginal likelihood under a dimension-scaled log-normal prior, profiled amplitude and a noise grid\n- selection by numerically stable log expected improvement\n\nWith tied incumbents, EI rewards unexplored, uncertain regions instead of near-duplicates. If all scores are equal it does max-min space filling. A try/except fallback returns G0's rule, then index 0.\n\nUnresolved: the code was never executed, because no tools were permitted. Bugs, timing and scores are unverified; the fallback guards only against crashes, not weak choices. Imports are NumPy plus scipy.special only. Estimated cost is under 0.1 s per decision for k<=30, d<=40, m~10k, also unmeasured.",
+ "prediction": "Dev mean rises from 0.911 to at least 0.925, with zero failures and max CPU per decision under 0.3 s.\n\nLargest gains:\n- D03: mean incumbent at trial 15 above 0.70 (G0: 0.660)\n- D05: trial-10 incumbent above 0.55 (G0: 0.438)\n\nNo dev task drops by more than 0.02.\n\nThe idea is wrong if D03 stays at 0.660 through trial 15 on average, or if the dev mean is below 0.92.",
+ "format_flags": [],
+ "dev_score": 0.9382081161077043,
+ "sel_score": 0.9265529149402282,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.012230038666666667,
+ "status": "rejected",
+ "reason": "valid but did not beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "97bd18b5d60b",
+   "strategy": "7ec6c6ebec18"
+  }
+ }
+}

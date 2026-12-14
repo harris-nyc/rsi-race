@@ -1,0 +1,9 @@
+Failure: 1-nearest-neighbour greedy cannot rank untried configurations when their nearest tried neighbours tie. On the lowest dev task it spent 25 trials inside a plateau whose points only equal the incumbent (0.660 flat through trial 15). On the second lowest, all five warm-start scores were identical, so its picks were effectively random (0.281 after trial 1, 0.438 after 10). Two other tasks stall below 0.90 after trial 10 for the same reason: no uncertainty, so no directed exploration.
+
+Change (one mechanism): replace the rule with a Gaussian-process surrogate plus log expected improvement. Ties at the incumbent now give low improvement near tried points and higher improvement farther away in regions predicted good. Identical warm starts reduce to max-uncertainty (farthest-point) picks. Scores far below the median are log-compressed so failed runs do not set the scale. Length-scales are per-column MAP estimates under a prior centred at 0.5*sqrt(d), found by a fixed grid and a capped coordinate search (at most ~512 small Cholesky factorizations per decision). Cost is linear in pending rows; any numerical error falls back to the old rule.
+
+researcher.md now requires verifying untested code first, reading traces for ties, scale and geometry, defensive coding without tools, and scoring the previous prediction.
+
+Unresolved: no tools were allowed, so the code has not been executed. CPU cost is estimated (well under 0.2 s), not measured. Prior centre, compression factor and noise
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.925 with 0 failures and max CPU per decision under 0.3 s. The two lowest tasks (D03, D05) gain most: mean incumbent after trial 10 exceeds 0.70 on D03 and 0.60 on D05 (was 0.660 and 0.438). Tasks already above 0.98 move by less than 0.01 either way. Refuted if the dev mean stays below 0.915, if D03 is still flat at 0.660 through trial 15, or if any episode hits the fallback or times out.

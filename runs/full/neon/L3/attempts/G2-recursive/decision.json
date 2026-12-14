@@ -1,0 +1,55 @@
+{
+ "step": "G2-recursive",
+ "gen": 2,
+ "branch": "recursive",
+ "request_sha": "b0159d5418b9",
+ "parent_policy": "64f75b922b02",
+ "active_strategy": "d5b1f2a367d0",
+ "client": {
+  "client": "antigravity",
+  "client_version": "1.5.30",
+  "model_requested": "gemini-4-neon-high",
+  "model_reported": [],
+  "effort": "high",
+  "duration_s": 521.9633769579232,
+  "usage": {
+   "usage": {
+    "input_tokens": 22792,
+    "output_tokens": 80588,
+    "thinking_tokens": 67972,
+    "cache_read_tokens": 0,
+    "total_tokens": 103380
+   },
+   "num_turns": 1,
+   "duration_seconds": 519.363587
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797182290.3573608,
+  "request_chars": 29107,
+  "reply_chars": 32610,
+  "refusal": false
+ },
+ "proposed_policy": "a50089967674",
+ "proposed_strategy": "6d9b3a8321d0",
+ "rationale": "Failure diagnosed: Across all five weak dev tasks (D02, D03, D04, D07, D11), G1 suffers from premature local-basin lock-in and miscalibrated surrogate uncertainty, stalling 5-20 trials inside one region or branch before escaping. Traces expose three coupled causes:\n1. Target-warp collapse: G1's 50% Gaussian rank warp + median-anchored soft clipping collapses as BO concentrates samples near a local peak (e.g. D02 trials 10-25), magnifying tiny 0.001-0.005 local fluctuations while flattening real gradients in other branches.\n2. Single-MAP ARD overconfidence and mean reversion: A single Mat\u00e9rn-5/2 ARD point estimate overfits spurious correlates at small k (e.g. D03 trials 7-12 stuck on col1=1) and reverts toward m0 instead of extrapolating strong monotone trends into unexplored regions (D03 trials 1-5).\n3. Myopic pure LogEI (xi=0): Repeatedly prefers tiny local nibbles over high-upside global exploration during stalls.\n\nCoherent change: Replace G1's single MAP GP + distorted target warp with a calibrated LOO-weighted Bayesian Multi-Kernel GP Ensemble (REML-fitted Iso/ARD Mat\u00e9rn-5/2, Iso/ARD Mat\u00e9rn-3/2, and Iso Mat\u00e9rn-3/2 + bounded Linear trend) using a non-collapsing quartile-anchored log-tail target transform (85% linear/log-tail, 15% rank), combined via exact BMA-LogEI with a stagnation-pulsed exploration margin xi that stays 0 while improving and pulses explore/exploit when stalled.",
+ "prediction": "On dev and unseen held-out tasks with multiple basins, categorical branches, or monotone plateaus (e.g. D02, D03, D04, D07, D11), G2 should escape local stalls 4-10 trials earlier, raising mean dev score by ~+0.010 to +0.025 (especially D02/D03/D07/D11) while keeping fast unimodal tasks (D01, D06, D08, D09, D10, D12) within ~0.003 and max CPU/decision under 0.15s. Hypothesis is falsified if mean selection/dev score fails to improve or fast unimodal tasks regress by >0.01 due to over-exploration.",
+ "format_flags": [
+  "researcher.md trimmed from 3051 chars"
+ ],
+ "dev_score": 0.9645086121557834,
+ "sel_score": 0.953847452910167,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.04080890133333333,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "a50089967674",
+   "strategy": "6d9b3a8321d0"
+  }
+ }
+}

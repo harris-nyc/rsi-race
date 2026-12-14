@@ -1,0 +1,11 @@
+Failure: in the D11 trace 16 of 25 picks returned exactly 0.7136, below the 0.717 recorded at the start, and the incumbent never moved. D08 also stalls for 10 trials; I only infer the same cause there, as no trace was shown. The GP assumes a continuous response with equal noise everywhere. The table instead has regimes where many different configurations return one identical value. A pick landing on an already-recorded value cannot raise the incumbent, whatever the EI threshold.
+
+G2 attacked this trace through the threshold and was rejected with a small dev gain. I judge that idea too narrow rather than wrong, so I did not resubmit it.
+
+Change: a value recorded at 3 or more distinct configurations is a tied level. A kernel vote over observed rows estimates P(pending row is in a tied level). It uses the GP's relative ARD lengthscales, one prior pseudo-observation at the Laplace-smoothed base rate, and a bandwidth chosen by leave-one-out log-likelihood on the GP's own 7-step grid. EI is multiplied by P(not tied). With no triple tie the code path and decisions are identical to G1.
+
+Strategy file: added naming the violated model assumption, ranking failures by size times prevalence, reading rejected history, and preferring trigger-gated changes.
+
+Not verified: nothing was executed; all code is desk-checked only. Unresolved risk: on coarsely rounded scores, chance ties near the optimum could push picks away from a good region. D02 shows this late (0.757 recorded 4 times).
+
+PREDICTION: Dev tasks where no score value is recorded 3+ times at distinct configurations reproduce G1 trajectories exactly. D11 first start: picks returning 0.7136 fall from 16 to at most 8 of 25, and D11 mean score is at least 0.825. D02 changes only after about trial 20, by less than 0.01. Dev mean 0.940-0.950; CPU per decision under 0.03 s; 0 failures. Idea wrong if D11 still returns 0.7136 on more than 12 picks, or dev mean falls below 0.936.

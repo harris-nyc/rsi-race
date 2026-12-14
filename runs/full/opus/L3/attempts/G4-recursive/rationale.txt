@@ -1,0 +1,9 @@
+Failure: wasted trials that change only uninformative columns. In the D03 trace, trials 1-11 held the influential feature 4 inside its already-measured plateau interval (0.54-0.75). They pushed the other columns to 0 or 1, and every trial returned the plateau value. In the D02 trace, 5 trials returned the floor. All 5 had feature 2 >= 0.57, and feature 1 alternated between extremes. The full ARD kernel treats every new column combination or corner as unexplored, so its posterior sd stays high there and EI keeps paying for it.
+
+Change (one mechanism): a hybrid covariance, (1-rho)*full ARD Matern + rho*weighted sum of 1-D Matern main effects. The weights are proportional to 1/l_j^2 and the lengthscales are shared. rho is fitted by MAP with analytic gradients and an extra start near rho=0.05. A measured column value now informs all rows that share it. Uncertainty concentrates in unseen ranges of the influential columns, not in corners of irrelevant ones. rho->0 recovers G2. This differs from rejected G3, which targeted the same stall through the mean function.
+
+A seeded row cap bounds the O(m*k*d) cost; no dev task reaches it.
+
+Unresolved: the code and gradients are hand-derived and were never executed (no tools). A gradient error would only weaken the MAP fit, but a runtime error would send every decision to the 1-NN fallback. Weighting between the two representations is still winner-take-all.
+
+PREDICTION: Dev mean >= 0.958 with 0 failures and max CPU/decision < 0.3 s. Average D03 incumbent at trial 10 rises from 0.770 to >= 0.85. Fewer plateau-valued picks in trials 1-11 (from 11 to <= 6). D02 floor-valued picks (<= 0.702) fall from 5 to <= 2 per start. Refuted if the D03 trial-10 incumbent is <= 0.78 or the dev mean is < 0.955. Policy failures would indicate a runtime bug in the new kernel code.

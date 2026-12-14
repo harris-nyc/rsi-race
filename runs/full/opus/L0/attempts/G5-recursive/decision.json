@@ -1,0 +1,85 @@
+{
+ "step": "G5-recursive",
+ "gen": 5,
+ "branch": "recursive",
+ "request_sha": "4be1189fb30c",
+ "parent_policy": "4d2c0f332610",
+ "active_strategy": "6b9ee37bc41e",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 235.85133283305913,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15231,
+    "cache_read_input_tokens": 2563,
+    "output_tokens": 28635,
+    "output_tokens_details": {
+     "thinking_tokens": 18367
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15231,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 28635,
+      "cache_read_input_tokens": 2563,
+      "cache_creation_input_tokens": 15231,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 15231
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.6950685999999999,
+   "num_turns": 1,
+   "duration_api_ms": 235367
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797140268.4555762,
+  "request_chars": 27281,
+  "reply_chars": 21488,
+  "refusal": false
+ },
+ "proposed_policy": "1b7ec4243c59",
+ "proposed_strategy": "daac8d779b4c",
+ "rationale": "Failure: on D03 the plateau score is re-sampled in 13+ of 25 trials. After the best pick (x4=0.17, x3\u22480.88, x5\u22481), later picks copy x3 and x5 but return x4 to 0.52\u20130.78. Plateau results already cover that x4 band across many x1/x3/x5 values. The product SE kernel only transfers information between points close in all relevant columns, so it cannot rule the band out at new combinations. The linear trend cannot represent a step or plateau either.\n\nI also found that G3's docstring claims softmax(1/l\u00b2), but the code computes normalised 1/l\u00b2 (ratio 7.7, not ~800, for l=0.36 vs 1). G4's \"too sharp\" premise was likely mistaken, so I left the trend unchanged and fixed the docstring.\n\nChange: a first-order additive kernel, a\u00b7(1/d)\u00b7\u03a3_j SE_1D(x_j; \u03bb_j), with its own lengthscales. The amplitude a is fitted by MAP (median 1), and one optimiser start sits near the G3 solution. The part is switched off when scores are tied. It is stationary, with prior variance a everywhere, so it adds no corner or binary-level bias. The mechanism: main effects, which tend to dominate hyperparameter responses, are learned from every observation. Bad bands are ruled out globally and incidental columns of the incumbent are not credited.\n\nGuard: if m\u00b7d > 1.5e6, EI is scored on a seeded subset.\n\nUnresolved: nothing was executed. The gradients and edge cases are hand-checked only. Effect on D02 and on held-out tasks is uncertain.",
+ "prediction": "Dev, three predictions:\n- D03 mean rises from 0.890 to \u22650.91, and its first-start trace returns the plateau score 0.7574 in \u226410 of 25 trials.\n- Dev mean \u22650.955, with no task more than 0.01 below G3 and 0 policy failures.\n- Max CPU per decision < 0.15 s.\n\nIf D03 improves but the dev mean falls, the additive prior is too strong for interaction-driven tasks.",
+ "format_flags": [
+  "researcher.md trimmed from 3400 chars"
+ ],
+ "dev_score": 0.9464979205264082,
+ "sel_score": 0.9497082114052947,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.041280099111111114,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "1b7ec4243c59",
+   "strategy": "daac8d779b4c"
+  }
+ }
+}

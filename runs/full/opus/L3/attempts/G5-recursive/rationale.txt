@@ -1,0 +1,13 @@
+Failure: stalls on a tied incumbent. In the D03 trace, the best warm-start score is shared by two configs. Trials 1-11 all returned exactly that value, and the first strict improvement came at trial 12. EI used best = the tied z, so candidates predicted at the plateau got EI ~ 0.4*sd: a tie scored like a near-win. The episode score counts only strict improvement. G3 and G4 attacked this through a trend mean and column relevance and were not promoted. This attempt changes the improvement target instead.
+
+Change: when two or more observations share the top score, EI is measured against the rank-normal level a single strictly best observation would hold (ndtri((k-0.5)/k), standardized like z). There is no tuned constant. The gap grows as ties accumulate, because average ranks pull the plateau down while the target stays put. With a unique incumbent the target equals the best, so behaviour is G2. EI is now computed in log space (asymptotic tail below u=-5), and the two representations are mixed with log weights. A raised target therefore cannot underflow everything to zero and fall back to UCB, which would chase the plateau again.
+
+Unresolved: nothing was run, per the no-tools rule; I hand-traced k=5 with a tie at the top. Risk: on coarsely quantized tasks with coincidental top ties, the policy may over-explore. The D02 floor picks at high values of one column are not addressed.
+
+PREDICTION: Dev tasks whose top score is never tied keep essentially the same picks (differences only from numeric EI ties).
+
+D03 rises to a mean of at least 0.90. In its shown start, at most 5 of trials 1-11 return the tied plateau value, and the first strict improvement comes by trial 7.
+
+Dev mean lands between 0.953 and 0.966.
+
+Refuted if D03 still logs 8 or more tied picks in trials 1-11, or if any task without top ties drops by more than 0.005.

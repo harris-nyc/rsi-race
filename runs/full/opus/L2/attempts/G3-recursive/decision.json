@@ -1,0 +1,85 @@
+{
+ "step": "G3-recursive",
+ "gen": 3,
+ "branch": "recursive",
+ "request_sha": "d01a95ed4576",
+ "parent_policy": "53702585bf02",
+ "active_strategy": "fbf4f1edabef",
+ "client": {
+  "client": "claude-code",
+  "client_version": "2.1.346 (Claude Code)",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": [
+   "claude-opus-5-5"
+  ],
+  "effort": "high",
+  "duration_s": 101.24215695913881,
+  "usage": {
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 11037,
+    "cache_read_input_tokens": 2513,
+    "output_tokens": 12153,
+    "output_tokens_details": {
+     "thinking_tokens": 5689
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11037,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 12153,
+      "cache_read_input_tokens": 2513,
+      "cache_creation_input_tokens": 11037,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 11037
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "total_cost_usd": 0.3318666,
+   "num_turns": 1,
+   "duration_api_ms": 100637
+  },
+  "tool_events": 0,
+  "model_switched": false,
+  "simulated": false,
+  "started_at": 1797178981.483166,
+  "request_chars": 20595,
+  "reply_chars": 14274,
+  "refusal": false
+ },
+ "proposed_policy": "657d7714c1d2",
+ "proposed_strategy": "14ff9391f013",
+ "rationale": "Failure: skewed input columns are invisible to the surrogate. In the lowest dev task (D11, 0.827, flat after trial 1 until ~20), two of the shown columns read only 0.00/0.01 across all 30 configurations. Min-max scaling packs most values of a log-like or heavy-tailed hyperparameter into a tiny interval. The GP lengthscale prior (centre 0.4*sqrt(d), sd 1 in log space) sits about 5 sd from resolving such a range. Distance-based uncertainty also treats those points as identical. So these hyperparameters are neither modelled nor explored. The prior centre was derived for roughly uniform marginals, which such columns violate.\n\nChange, input geometry only (G2 changed the surrogate and target transform):\n- Warp each column by its mid-rank empirical CDF over observed+pending configurations (the whole table, so the warp is fixed within an episode).\n- Rescale each warped column to [0, 1].\n- Round to 1e-9 first so float noise does not split categories.\n\nEffects:\n- Binary columns stay {0, 1}; uniform columns are nearly unchanged.\n- Skewed columns spread evenly.\n- The warp is monotone, so the order of every hyperparameter is preserved.\n\nSafety: the GP, acquisition, priors and fallbacks are unchanged. A warp failure falls back to the G2 path on raw inputs, then to nearest-neighbour. Cost is one sort per column per call.\n\nUnresolved:\n- Code is unexecuted.\n- The skew diagnosis rests on traces that show only the first 6 features.\n- D02's late slowness is not addressed.",
+ "prediction": "On dev, D11 should rise by at least 0.03 and D08 should not drop. Tasks with near-uniform columns (D01, D05, D06, D09, D10, D12) should move by less than 0.01. Mean dev should be about 0.945\u20130.955 with 0 failures and max CPU/decision under 0.05 s. The idea is falsified if D11 does not improve, or if the near-uniform tasks drop by more than 0.01. Held-out promotion is uncertain because the gain is concentrated in skewed-column tasks.",
+ "format_flags": [
+  "researcher.md trimmed from 3008 chars"
+ ],
+ "dev_score": 0.951760736803572,
+ "sel_score": 0.949489633512026,
+ "sel_valid": true,
+ "sel_policy_failures": 0,
+ "sel_infra_failures": 0,
+ "cpu_mean": 0.015475234222222222,
+ "status": "promoted",
+ "reason": "beat the current policy on held-out selection tasks",
+ "accepted_next": {
+  "recursive": {
+   "policy": "657d7714c1d2",
+   "strategy": "14ff9391f013"
+  }
+ }
+}

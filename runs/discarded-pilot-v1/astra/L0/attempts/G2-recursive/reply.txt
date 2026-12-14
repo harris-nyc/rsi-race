@@ -1,0 +1,252 @@
+=== FILE: policy.py ===
+"""Regularized Gaussian-process search with marginal input warping."""
+
+import numpy as np
+from scipy.linalg.lapack import dpotri
+from scipy.optimize import minimize
+from scipy.special import ndtr
+
+
+PRIOR_MASS = 2.0
+LENGTH = 1.0 / 3.0
+NUGGET = 0.02
+QUANTILE_WEIGHT = 0.75
+
+# Bounds on fitting and candidate scoring work.
+MAX_FEATURES = 256
+MAX_CANDIDATES = 24576
+MAX_PAIR_FEATURES = 8000000
+BLOCK_PAIR_FEATURES = 400000
+
+
+def _warp_inputs(x, a):
+    """Blend raw coordinates with endpoint-normalized empirical midranks.
+
+    Use the combined design so moving a row from pending to observed
+    leaves the transformation unchanged when the entire pool is scored.
+    Process one column at a time to bound temporary storage.
+    """
+    n = len(x)
+    for j in range(x.shape[1]):
+        values = np.concatenate((x[:, j], a[:, j]))
+        levels, inverse, counts = np.unique(
+            values, return_inverse=True, return_counts=True
+        )
+        if len(levels) <= 2:
+            continue
+
+        mid = np.cumsum(counts, dtype=float) - 0.5 * counts
+        mid -= mid[0]
+        mid /= mid[-1]
+
+        # Keep the original endpoints and some of the original spacing.
+        quantile = levels[0] + (levels[-1] - levels[0]) * mid
+        warped = levels + QUANTILE_WEIGHT * (quantile - levels)
+        mapped = warped[inverse.reshape(-1)]
+        x[:, j] = mapped[:n]
+        a[:, j] = mapped[n:]
+
+
+def _targets(y):
+    """Blend relative score differences with tie-preserving ranks."""
+    if np.max(y) == np.min(y):
+        return np.zeros(len(y), dtype=float)
+    scaled = y / np.max(np.abs(y))
+    span = np.ptp(scaled)
+    raw = (scaled - np.min(scaled)) / span
+    less = (y[:, None] > y[None, :]).sum(axis=1)
+    equal = (y[:, None] == y[None, :]).sum(axis=1)
+    rank = (less + 0.5 * (equal - 1)) / (len(y) - 1)
+    return 0.5 * (raw + rank)
+
+
+def _distances(a, b):
+    """Per-coordinate dissimilarities from a Matern 3/2 covariance."""
+    t = np.abs(a[:, None, :] - b[None, :, :])
+    t *= np.sqrt(3.0) / LENGTH
+    return np.maximum(0.0, 1.0 - (1.0 + t) * np.exp(-t))
+
+
+def _kernel(distances, weights):
+    return np.exp(-np.einsum("ijk,k->ij", distances, weights))
+
+
+def _state(distances, weights):
+    """Precision projected off an unknown constant mean."""
+    K = _kernel(distances, weights)
+    K.flat[::len(K) + 1] += NUGGET
+    L = np.linalg.cholesky(K)
+    logdet = 2.0 * np.log(np.diag(L)).sum()
+    inv, info = dpotri(L, lower=1)
+    if info != 0:
+        raise np.linalg.LinAlgError("Covariance inversion failed")
+    inv = np.tril(inv) + np.tril(inv, -1).T
+    v = inv.sum(axis=1)
+    s = v.sum()
+    h = v / s
+    P = inv - np.outer(v, h)
+    return K, logdet, P, h, s
+
+
+def _fit(x, y):
+    """Shrink log feature weights toward an exchangeable prior."""
+    n, d = x.shape
+    distances = _distances(x, x)
+    prior = PRIOR_MASS / d
+    flat = np.ptp(y) == 0.0
+    theta = np.zeros(d)
+
+    if not flat:
+        def objective(t):
+            weights = prior * np.exp(t)
+            K, logdet, P, h, s = _state(distances, weights)
+            b = np.einsum("ij,j->i", P, y)
+            scale = max(float(np.dot(y, b)) / (n - 1), 1e-14)
+            loss = 0.5 * (
+                logdet + np.log(s) + (n - 1) * np.log(scale)
+                + np.dot(t, t)
+            )
+            sensitivity = P - np.outer(b, b) / scale
+            grad = t - 0.5 * weights * np.einsum(
+                "ij,ijk->k", sensitivity * K, distances
+            )
+            return float(loss), grad
+
+        result = minimize(
+            objective, theta, jac=True, method="L-BFGS-B",
+            bounds=[(-3.0, 3.0)] * d,
+            options={"maxiter": 12, "maxfun": 24, "maxls": 8,
+                     "ftol": 1e-6, "gtol": 1e-4}
+        )
+        if np.all(np.isfinite(result.x)) and np.isfinite(result.fun):
+            theta = result.x
+
+    weights = prior * np.exp(theta)
+    _, _, P, h, s = _state(distances, weights)
+    b = np.einsum("ij,j->i", P, y)
+    mean = float(np.dot(h, y))
+    scale = max(float(np.dot(y, b)) / (n - 1), 1e-14)
+    return weights, P, h, s, b, mean, scale, flat
+
+
+def _acquisition(a, x, best, fit):
+    weights, P, h, s, b, mean, scale, flat = fit
+    cross = _kernel(_distances(a, x), weights)
+
+    projected = np.einsum("ij,jk->ik", cross, P)
+    var = (1.0 + 1.0 / s
+           - 2.0 * np.einsum("ij,j->i", cross, h)
+           - np.einsum("ij,ij->i", projected, cross))
+    var = np.maximum(var, 1e-14)
+
+    if flat:
+        value = var
+    else:
+        improvement = mean + np.einsum("ij,j->i", cross, b) - best
+        sd = np.sqrt(scale * var)
+        z = improvement / sd
+        value = (improvement * ndtr(z)
+                 + sd * np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi))
+        value = np.maximum(value, 0.0)
+
+    value[np.max(cross, axis=1) >= 1.0 - 1e-14] = -np.inf
+    return value
+
+
+def suggest(X_observed, y_observed, X_pending, seed) -> int:
+    rng = np.random.default_rng(int(seed) % (1 << 64))
+    observed = np.asarray(X_observed)
+    pending = np.asarray(X_pending)
+    m, d = pending.shape
+    n = len(observed)
+    if m == 1:
+        return 0
+    if d == 0:
+        return int(rng.integers(m))
+
+    if d > MAX_FEATURES:
+        cols = np.sort(rng.choice(d, MAX_FEATURES, replace=False))
+    else:
+        cols = np.arange(d)
+
+    limit = min(MAX_CANDIDATES,
+                max(1, MAX_PAIR_FEATURES // (n * len(cols))))
+    if m > limit:
+        rows = rng.choice(m, limit, replace=False)
+    else:
+        rows = np.arange(m)
+
+    x = np.asarray(observed[:, cols], dtype=float)
+    a = np.asarray(pending[np.ix_(rows, cols)], dtype=float)
+    active = (np.maximum(x.max(axis=0), a.max(axis=0))
+              > np.minimum(x.min(axis=0), a.min(axis=0)))
+    if not np.any(active):
+        return int(rows[rng.integers(len(rows))])
+
+    # Own the arrays before applying the coordinate transformation.
+    x = np.array(x[:, active], dtype=float, order="C", copy=True)
+    a = np.array(a[:, active], dtype=float, order="C", copy=True)
+    _warp_inputs(x, a)
+
+    y = _targets(np.asarray(y_observed, dtype=float).reshape(-1))
+    best = float(np.max(y))
+
+    try:
+        fit = _fit(x, y)
+        block = max(1, min(2048, BLOCK_PAIR_FEATURES // (n * x.shape[1])))
+        values = np.empty(len(rows))
+        for start in range(0, len(rows), block):
+            end = min(start + block, len(rows))
+            values[start:end] = _acquisition(a[start:end], x, best, fit)
+    except np.linalg.LinAlgError:
+        values = np.empty(len(rows))
+        block = max(1, BLOCK_PAIR_FEATURES // (n * x.shape[1]))
+        for start in range(0, len(rows), block):
+            dist = _distances(a[start:start + block], x).sum(axis=2)
+            values[start:start + block] = dist.min(axis=1)
+
+    values[~np.isfinite(values)] = -np.inf
+    winners = np.flatnonzero(values == np.max(values))
+    return int(rows[winners[rng.integers(len(winners))]])
+=== FILE: researcher.md ===
+# Research strategy
+
+Optimize the mean incumbent over the entire episode on unseen tasks. Use only evidence and tools explicitly authorized for this revision.
+
+1. Quantify the opportunity.
+   - Check validity and resource failures first.
+   - Compute each task's contribution to the aggregate shortfall from a perfect score. Identify how concentrated the loss is and how much improvement is possible in early, middle and late trials.
+   - Separate initialization difficulty from failure to improve. State when initial incumbents are unavailable.
+   - Compare individual traces with averages across starts. Discount decisions after reaching the optimum. Distinguish unchanged incumbents from repeated observed scores.
+
+2. Diagnose a decision mechanism.
+   - Read the complete rule, including preprocessing, fitting, acquisition, candidate subsampling and tie-breaking.
+   - Identify a specific decision pattern and explain how the rule could produce it. Give a competing explanation.
+   - Separate properties of the available configurations from properties of the configurations selected by the policy. Adaptive choices are biased evidence about the available pool. Printed coordinates and scores may conceal distinctions.
+   - For distance-based rules, examine how feature spacing, repeated levels and concentration affect both predictions and uncertainty. Calculate a representative distance or covariance when possible.
+   - Label assumptions that cannot be checked from the supplied evidence.
+
+3. Make one interpretable change.
+   - Specify which candidate ordering should change and which behavior should survive.
+   - Prefer changes that use available information without estimating many quantities from a small sample. Explain the behavior with flat scores and sparse observations.
+   - Preserve successful components unless the diagnosis implicates them. Avoid fitting constants to individual traces, aliases or binary promotion outcomes.
+   - When revisiting an earlier change, identify its intended mechanism and check whether the observed behavior supports that mechanism before adding complexity.
+
+4. Audit the implementation.
+   - Check determinism, original row indexing, input mutation, tiny score ranges, duplicates, constant features and one remaining candidate.
+   - Bound fitting, preprocessing, sorting and candidate evaluation costs, including temporary arrays.
+   - Report untested timing and numerical assumptions honestly.
+
+5. Make the experiment informative.
+   - Predict both a measurable change in decisions and a downstream change in incumbent performance. Give a magnitude and specify what would weaken the hypothesis.
+   - Distinguish a failure to change behavior from a behavior change that fails to improve scores. Examine regressions on previously strong tasks.
+   - Treat promotion as aggregate evidence only. Revise these instructions to address a concrete weakness in the research process. Keep them general and self-contained.
+=== RATIONALE ===
+Four tasks account for about 78% of the development shortfall. On D03's displayed start, all 25 choices have fourth coordinates between 0.65 and 0.72 and return the same printed score. The current kernel assigns only about 0.052 dissimilarity across that entire coordinate interval before weighting. A learned weight can change overall sensitivity but cannot independently resolve dense regions and sparse gaps within a feature.
+
+I changed only the input geometry. Each coordinate blends 75% endpoint-normalized empirical midrank with 25% original spacing, using observed and available candidate rows together. This expands densely populated intervals, retains some information about large gaps, and preserves binary features and balanced regular grids. The fitted covariance, target transform and acquisition remain unchanged in form.
+
+The diagnosis is uncertain. Selected coordinates do not establish the underlying pool density, and a genuine score plateau could explain the trace. D08's displayed start already reached the optimum at initialization, so it cannot establish an acquisition failure. Warping may hurt where raw distances are meaningful. Sorting is bounded by the existing candidate and feature caps and uses one column at a time. No execution or timing verification was permitted.
+=== PREDICTION ===
+On the same D03 first start, I expect at least two of 25 choices outside the fourth-coordinate interval [0.64, 0.73]. Across D02, D03, D08 and D11, I predict the mean trial-10 incumbent rises from 0.773 to at least 0.800. Greater coordinate spread without earlier incumbent gains would weaken the geometry hypothesis.
+=== END ===

@@ -1,0 +1,20 @@
+Failure: G0's 1-NN surrogate has no uncertainty. When the best observed scores tie, predictions tie and it resamples neighbours of tied incumbents. D03 is a two-level step table: the incumbent sits at 0.660 from trial 1 to 15 while it alternates between the two known levels. D05 has an all-equal warm start: mean incumbent is 0.44 at trial 10 (one start reached 0.968, so it is high variance). Its 10% random steps are too rare and undirected to escape.
+
+Change: replace greedy point prediction with an uncertainty-aware model:
+- a Gaussian-copula rank transform of scores
+- a Matern-5/2 GP with ARD lengthscales fit by marginal likelihood under a dimension-scaled log-normal prior, profiled amplitude and a noise grid
+- selection by numerically stable log expected improvement
+
+With tied incumbents, EI rewards unexplored, uncertain regions instead of near-duplicates. If all scores are equal it does max-min space filling. A try/except fallback returns G0's rule, then index 0.
+
+Unresolved: the code was never executed, because no tools were permitted. Bugs, timing and scores are unverified; the fallback guards only against crashes, not weak choices. Imports are NumPy plus scipy.special only. Estimated cost is under 0.1 s per decision for k<=30, d<=40, m~10k, also unmeasured.
+
+PREDICTION: Dev mean rises from 0.911 to at least 0.925, with zero failures and max CPU per decision under 0.3 s.
+
+Largest gains:
+- D03: mean incumbent at trial 15 above 0.70 (G0: 0.660)
+- D05: trial-10 incumbent above 0.55 (G0: 0.438)
+
+No dev task drops by more than 0.02.
+
+The idea is wrong if D03 stays at 0.660 through trial 15 on average, or if the dev mean is below 0.92.
